@@ -7,21 +7,32 @@ CC.tamuDari = function (undanganId) { return CC.env.db.all('TAMU').filter(functi
 CC.A['undangan.data'] = {
   fn: function (ctx, p) {
     var u = CC.milik(ctx, p.id), R = {}, N = {};
-    CC.env.db.all('RSVP').forEach(function (r) { if (r.undangan_id === u.id) R[r.tamu_id] = r; });
+    CC.env.db.all('RSVP').forEach(function (r) { if (r.undangan_id === u.id) (R[r.tamu_id] = R[r.tamu_id] || []).push(r); });
     var tamu = CC.tamuDari(u.id).map(function (t) {
-      var r = R[t.id]; N[t.id] = 1;
-      return { id: t.id, kode: t.kode, sapaan: t.sapaan, nama: t.nama, grup: t.grup, wa: t.nomor_wa, batas: t.batas_orang, kirim: t.status_kirim, buka: t.dibuka_pertama, status: t.status, hadir: r ? r.kehadiran : '', orang: r && r.kehadiran !== 'TIDAK' ? r.jumlah_orang : 0, jawab: r ? r.diperbarui_pada : '', masuk: t.hadir_pada, masuk_orang: t.hadir_jumlah };
+      var r = CC.gabungRsvp(R[t.id]); N[t.id] = 1;
+      return { id: t.id, kode: t.kode, sapaan: t.sapaan, nama: t.nama, grup: t.grup, wa: t.nomor_wa, batas: t.batas_orang, kirim: t.status_kirim, buka: t.dibuka_pertama, status: t.status, hadir: r ? r.kehadiran : '', orang: r && r.kehadiran !== 'TIDAK' ? r.jumlah_orang : 0, jawab: r ? r.diperbarui_pada : '', masuk: t.hadir_pada, masuk_orang: t.hadir_jumlah, maks: CC.jatah(t), alat: CC.alatTamu(t).length, jawaban: r && r.banyak ? r.banyak : undefined };
     });
     var ucapan = CC.env.db.all('UCAPAN').filter(function (x) { return x.undangan_id === u.id; }).reverse().map(function (x) { return { id: x.id, nama: x.nama, isi: x.isi, status: x.status, waktu: x.dibuat_pada }; });
     return { undangan: CC.undanganKeluar(u), tamu: tamu, ucapan: ucapan };
   }
+};
+/* jatah perangkat satu link: 1 untuk link pribadi, lebih untuk link grup */
+CC.jatah = function (t) { return Math.max(1, Math.floor(Number(t.maks_perangkat) || 1)); };
+CC.alatTamu = function (t) { var a = CC.util.json(t.perangkat, []); return Array.isArray(a) ? a : []; };
+CC.alatSah = function (v) { return typeof v === 'string' && /^[A-Za-z0-9]{16,32}$/.test(v) ? v : ''; };
+/* link grup bisa berisi beberapa jawaban (satu per perangkat): yang hadir dijumlahkan */
+CC.gabungRsvp = function (l) {
+  if (!l || !l.length) return null; if (l.length === 1 && !l[0].nama) return l[0];
+  var h = l.filter(function (r) { return r.kehadiran === 'HADIR'; }), a = l.slice().sort(function (x, y) { return x.diperbarui_pada < y.diperbarui_pada ? 1 : -1; }), k = h.length ? 'HADIR' : l.some(function (r) { return r.kehadiran === 'RAGU'; }) ? 'RAGU' : 'TIDAK';
+  return { kehadiran: k, jumlah_orang: l.reduce(function (s, r) { return s + (r.kehadiran === k ? r.jumlah_orang : 0); }, 0), diperbarui_pada: a[0].diperbarui_pada, banyak: a.map(function (r) { return { nama: r.nama || '', hadir: r.kehadiran, orang: r.kehadiran === 'TIDAK' ? 0 : r.jumlah_orang, waktu: r.diperbarui_pada }; }) };
 };
 CC.cekTamu = function (p) {
   var U = CC.util, f = {}, nama = U.teks(p.nama, 100).replace(/\s+/g, ' '), wa = U.wa(p.wa), b = p.batas === undefined || p.batas === '' || p.batas === null ? 2 : Math.floor(Number(p.batas));
   if (!nama) f.nama = 'Nama wajib diisi';
   if (wa === null) f.wa = 'Nomor WA tidak valid';
   if (!(b >= 1 && b <= 50)) f.batas = 'Isi 1 sampai 50';
-  return { salah: Object.keys(f).length ? f : null, data: { sapaan: U.teks(p.sapaan, 30), nama: nama, grup: U.teks(p.grup, 40), nomor_wa: wa || '', batas_orang: b } };
+  var d = {}; if (p.maks !== undefined && p.maks !== '' && p.maks !== null) { d.maks_perangkat = Math.floor(Number(p.maks)); if (!(d.maks_perangkat >= 1 && d.maks_perangkat <= 1000)) f.maks = 'Isi 1 sampai 1000'; }
+  return { salah: Object.keys(f).length ? f : null, data: Object.assign(d, { sapaan: U.teks(p.sapaan, 30), nama: nama, grup: U.teks(p.grup, 40), nomor_wa: wa || '', batas_orang: b }) };
 };
 CC.kodeBaru = function (dipakai) { var k; do { k = CC.env.acak(10); } while (dipakai[k]); dipakai[k] = 1; return k; };
 CC.kodeDipakai = function () { var m = {}; CC.env.db.all('TAMU').forEach(function (t) { m[t.kode] = 1; }); return m; };
@@ -39,6 +50,8 @@ CC.A['tamu.simpan'] = {
     CC.env.db.insert('TAMU', t); return { id: t.id };
   }
 };
+/* tamu ganti HP: daftar perangkat dikosongkan, pembuka berikutnya terdaftar lagi */
+CC.A['tamu.resetPerangkat'] = { tulis: true, fn: function (ctx, p) { var u = CC.milik(ctx, p.undangan_id), t = CC.tamuPunya(ctx, u, p.id); CC.env.db.update('TAMU', t.id, { perangkat: '' }); CC.catat(ctx, 'Reset perangkat tamu', CC.util.namaTamu(t), u.slug); return true; } };
 CC.A['tamu.impor'] = {
   tulis: true, fn: function (ctx, p) {
     var u = CC.milik(ctx, p.undangan_id), rid = CC.util.uid(p.rid) ? p.rid : CC.env.uuid().slice(0, 18), baris = Array.isArray(p.baris) ? p.baris : [];
@@ -87,10 +100,13 @@ CC.cariPublik = function (slug) {
   return semua.filter(function (u) { return u.slug === slug; })[0] || semua.filter(function (u) { return CC.util.json(u.slug_lama, []).indexOf(slug) > -1; })[0] || null;
 };
 /* Kode hanya berlaku untuk undangannya sendiri: slug DAN kode harus cocok. */
-CC.tamuPublik = function (p) {
+/* pemilik undangan & admin yang sedang masuk boleh membuka tanpa mengurangi jatah tamu */
+CC.pemilikMembuka = function (ctx, u) { var s = ctx && ctx.token ? CC.bacaSesi(ctx.token) : null; return !!s && (s.pengguna.id === u.pemilik_id || s.pengguna.peran === 'ADMIN'); };
+CC.tamuPublik = function (p, ctx) {
   var u = CC.cariPublik(p.slug); if (!u || u.status !== 'TERBIT') throw CC.galat('TIDAK_ADA', 'Undangan tidak tersedia.');
   var k = String(p.kode || ''), t = /^[A-Za-z0-9]{10}$/.test(k) ? CC.tamuDari(u.id).filter(function (x) { return x.kode === k && x.status === 'AKTIF'; })[0] : null;
   if (!t) throw CC.galat('TIDAK_ADA', 'Link undangan tidak dikenali.');
+  if (CC.privat(u) && CC.alatTamu(t).indexOf(CC.alatSah(p.alat) || '-') < 0 && !CC.pemilikMembuka(ctx, u)) throw CC.galat('TERKUNCI', 'Undangan ini hanya bisa dibuka di perangkat penerimanya.');
   return { u: u, t: t };
 };
 CC.A['publik.desain'] = {
@@ -99,47 +115,64 @@ CC.A['publik.desain'] = {
     if (!u) return { keadaan: 'TIDAK_ADA' };
     if (u.status !== 'TERBIT') return { keadaan: u.status === 'NONAKTIF' ? 'BERAKHIR' : 'BELUM' };
     var d = CC.env.desain.baca('UNDANGAN', u.id, 'TERBIT'); if (!d) return { keadaan: 'BELUM' };
-    return { keadaan: 'ADA', slug: u.slug, judul: u.judul_pratinjau || u.judul, gambar: u.gambar_pratinjau, tanggal: u.tanggal_acara, batas_rsvp: u.batas_rsvp, versi: u.versi_terbit, desain: d.isi };
+    var o = { keadaan: 'ADA', slug: u.slug, judul: u.judul_pratinjau || u.judul, gambar: CC.gambarWa(d.isi) || u.gambar_pratinjau, tanggal: u.tanggal_acara, batas_rsvp: u.batas_rsvp, versi: u.versi_terbit, desain: d.isi };
+    if (CC.privat(u) && !(ctx && ctx.boleh)) { o.keadaan = 'PRIVAT'; delete o.desain; delete o.batas_rsvp; }        // isi undangan tidak pernah dikirim sebelum perangkatnya diperiksa
+    return o;
   }
 };
+/* pintu undangan privat: memeriksa perangkat, mendaftarkannya bila jatah masih ada, lalu baru menyerahkan isi undangan */
+CC.masukPrivat = function (ctx, p, tulis) {
+  var u = CC.cariPublik(p.slug); if (!u || u.status !== 'TERBIT') return CC.A['publik.desain'].fn(ctx, p);
+  var beri = function (pemilik) { var d = CC.A['publik.desain'].fn({ boleh: true }, p), t = CC.A['publik.tamu'].fn(ctx, p); return Object.assign(d, { pemilik: pemilik ? 1 : 0, masuk: t }); }, tolak = function (a) { return { keadaan: 'TERKUNCI', alasan: a }; };
+  if (!CC.privat(u)) return beri(false); if (CC.pemilikMembuka(ctx, u)) return beri(true);
+  var k = String(p.kode || ''), t = /^[A-Za-z0-9]{10}$/.test(k) ? CC.tamuDari(u.id).filter(function (x) { return x.kode === k && x.status === 'AKTIF'; })[0] : null, alat = CC.alatSah(p.alat); if (!t) return tolak('TANPA_KODE'); if (!alat) return tolak('TANPA_SIMPAN');
+  var a = CC.alatTamu(t); if (a.indexOf(alat) > -1) return beri(false); if (a.length >= CC.jatah(t)) return tolak('PENUH'); if (!tulis) return undefined;
+  a.push(alat); CC.env.db.update('TAMU', t.id, { perangkat: JSON.stringify(a) }); return beri(false);
+};
+CC.A['publik.masuk'] = { publik: true, tulis: true, cepat: function (ctx, p) { return CC.masukPrivat(ctx, p, false); }, fn: function (ctx, p) { return CC.masukPrivat(ctx, p, true); } };
+/* RSVP: link pribadi satu jawaban; link grup di undangan privat satu jawaban per perangkat */
+CC.linkGrup = function (o) { return CC.privat(o.u) && CC.jatah(o.t) > 1; };
+CC.idRsvp = function (o, p) { return 'r-' + o.t.id + (CC.linkGrup(o) ? '-' + (CC.alatSah(p.alat) || 'pemilik') : ''); };
 CC.ucapanPublik = function (id) { return CC.env.db.all('UCAPAN').filter(function (x) { return x.undangan_id === id && x.status === 'TAMPIL'; }).slice(-60).reverse().map(function (x) { return { nama: x.nama, isi: x.isi, waktu: x.dibuat_pada }; }); };
 CC.A['publik.tamu'] = {
   publik: true, fn: function (ctx, p) {
     var o = null, u;
-    try { o = CC.tamuPublik(p); u = o.u; } catch (e) { u = CC.cariPublik(p.slug); if (!u || u.status !== 'TERBIT') return { tamu: null, ucapan: [] }; }
+    try { o = CC.tamuPublik(p, ctx); u = o.u; } catch (e) { if (e.code === 'TERKUNCI') return { tamu: null, ucapan: [] }; u = CC.cariPublik(p.slug); if (!u || u.status !== 'TERBIT') return { tamu: null, ucapan: [] }; }
     var r = null;
-    if (o) r = CC.env.db.all('RSVP').filter(function (x) { return x.tamu_id === o.t.id; })[0];
+    if (!o && CC.privat(u) && !CC.pemilikMembuka(ctx, u)) return { tamu: null, ucapan: [] };
+    if (o) r = CC.env.db.get('RSVP', CC.idRsvp(o, p));
     return {
-      tamu: o ? { nama: CC.util.namaTamu(o.t), batas: o.t.batas_orang, rsvp: r ? { kehadiran: r.kehadiran, jumlah: r.jumlah_orang } : null } : null,
+      tamu: o ? { nama: CC.util.namaTamu(o.t), batas: o.t.batas_orang, bersama: CC.linkGrup(o) ? 1 : 0, rsvp: r ? { kehadiran: r.kehadiran, jumlah: r.jumlah_orang, nama: r.nama || '' } : null } : null,
       ditutup: !!(u.batas_rsvp && u.batas_rsvp < CC.env.hariIni()), ucapan: CC.ucapanPublik(u.id)
     };
   }
 };
 CC.A['publik.dibuka'] = {
   publik: true, tulis: true,
-  cepat: function (ctx, p) { var o = CC.tamuPublik(p); return o.t.dibuka_pertama ? true : undefined; },
-  fn: function (ctx, p) { var o = CC.tamuPublik(p); if (!o.t.dibuka_pertama) CC.env.db.update('TAMU', o.t.id, { dibuka_pertama: CC.env.sekarang(), status_kirim: 'TERKIRIM' }); return true; }
+  cepat: function (ctx, p) { var o = CC.tamuPublik(p, ctx); return o.t.dibuka_pertama ? true : undefined; },
+  fn: function (ctx, p) { var o = CC.tamuPublik(p, ctx); if (!o.t.dibuka_pertama) CC.env.db.update('TAMU', o.t.id, { dibuka_pertama: CC.env.sekarang(), status_kirim: 'TERKIRIM' }); return true; }
 };
 CC.A['publik.rsvp'] = {
   publik: true, tulis: true, fn: function (ctx, p) {
-    var o = CC.tamuPublik(p), db = CC.env.db;
-    if (!CC.env.batas('r_' + o.t.kode, 12, 300)) throw CC.galat('BATAS', 'Terlalu sering mengubah jawaban. Coba lagi beberapa menit lagi.');
+    var o = CC.tamuPublik(p, ctx), db = CC.env.db, grup = CC.linkGrup(o), nama = grup ? CC.util.teks(p.nama, 60).replace(/\s+/g, ' ') : '';
+    if (!CC.env.batas('r_' + (grup ? CC.idRsvp(o, p) : o.t.kode), 12, 300)) throw CC.galat('BATAS', 'Terlalu sering mengubah jawaban. Coba lagi beberapa menit lagi.');
     if (o.u.batas_rsvp && o.u.batas_rsvp < CC.env.hariIni()) throw CC.galat('DITUTUP', 'Batas waktu konfirmasi sudah lewat.');
     if (['HADIR', 'TIDAK', 'RAGU'].indexOf(p.kehadiran) < 0) throw CC.galat('VALIDASI', 'Pilih kehadiran Anda.');
     var n = p.kehadiran === 'TIDAK' ? 0 : Math.floor(Number(p.jumlah));
     if (p.kehadiran !== 'TIDAK' && !(n >= 1 && n <= o.t.batas_orang)) throw CC.galat('VALIDASI', 'Jumlah orang 1 sampai ' + o.t.batas_orang + '.');
-    var id = 'r-' + o.t.id, d = { kehadiran: p.kehadiran, jumlah_orang: n, diperbarui_pada: CC.env.sekarang() };
+    if (grup && !nama) throw CC.galat('VALIDASI', 'Tulis nama Anda.');
+    var id = CC.idRsvp(o, p), d = { kehadiran: p.kehadiran, jumlah_orang: n, diperbarui_pada: CC.env.sekarang() }; if (grup) d.nama = nama;
     if (db.get('RSVP', id)) db.update('RSVP', id, d); else db.insert('RSVP', Object.assign({ id: id, undangan_id: o.u.id, tamu_id: o.t.id }, d));
-    return { kehadiran: d.kehadiran, jumlah: n };
+    return { kehadiran: d.kehadiran, jumlah: n, nama: nama };
   }
 };
 CC.A['publik.ucapan'] = {
   publik: true, tulis: true, fn: function (ctx, p) {
-    var o = CC.tamuPublik(p), isi = CC.util.teks(p.isi, 500), db = CC.env.db;
+    var o = CC.tamuPublik(p, ctx), isi = CC.util.teks(p.isi, 500), db = CC.env.db, grup = CC.linkGrup(o), jw = grup ? db.get('RSVP', CC.idRsvp(o, p)) : null;
     if (CC.util.uid(p.rid) && db.get('UCAPAN', p.rid)) return CC.ucapanPublik(o.u.id);
     if (!isi) throw CC.galat('VALIDASI', 'Tulis ucapan terlebih dahulu.');
-    if (db.all('UCAPAN').filter(function (x) { return x.tamu_id === o.t.id; }).length >= 5) throw CC.galat('BATAS', 'Maksimal 5 ucapan untuk setiap tamu.');
-    db.insert('UCAPAN', { id: CC.util.uid(p.rid) ? p.rid : CC.env.uuid(), undangan_id: o.u.id, tamu_id: o.t.id, nama: CC.util.namaTamu(o.t), isi: isi, status: 'TAMPIL', dibuat_pada: CC.env.sekarang() });
+    if (db.all('UCAPAN').filter(function (x) { return x.tamu_id === o.t.id; }).length >= 5 * (grup ? CC.jatah(o.t) : 1)) throw CC.galat('BATAS', 'Maksimal 5 ucapan untuk setiap tamu.');
+    db.insert('UCAPAN', { id: CC.util.uid(p.rid) ? p.rid : CC.env.uuid(), undangan_id: o.u.id, tamu_id: o.t.id, nama: (jw && jw.nama) || CC.util.namaTamu(o.t), isi: isi, status: 'TAMPIL', dibuat_pada: CC.env.sekarang() });
     return CC.ucapanPublik(o.u.id);
   }
 };

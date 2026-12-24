@@ -18,7 +18,7 @@ CC.bacaSesi = function (token) {
   return { pengguna: u, tokenBaru: (o.x - Date.now()) < CC.SESI_HARI * 432e5 ? CC.terbitkanToken(u) : null };
 };
 CC.konteks = function (a, req) {
-  if (a.publik) return { me: null };
+  if (a.publik) return { me: null, token: req.token || '' };
   var s = CC.bacaSesi(req.token);
   if (!s) throw CC.galat('AUTH', 'Sesi berakhir. Silakan masuk lagi.');
   if (a.admin && s.pengguna.peran !== 'ADMIN') throw CC.galat('DILARANG', 'Fitur ini hanya untuk admin.');
@@ -142,7 +142,7 @@ CC.A['admin.ringkas'] = {
 /* ---------- jenis acara */
 CC.jenisKeluar = function (j) { var J = CC.util.json; return { id: j.id, nama: j.nama, format_judul: j.format_judul, sebutan: j.sebutan, skema: J(j.skema_isian, []), bagian: J(j.bagian_bawaan, []), bawaan: J(j.bawaan, {}), status: j.status, urutan: j.urutan }; };
 CC.A['jenis.list'] = { fn: function (ctx) { return CC.env.db.all('JENIS_ACARA').filter(function (j) { return j.status === 'AKTIF' || ctx.me.peran === 'ADMIN'; }).sort(function (a, b) { return a.urutan - b.urutan; }).map(CC.jenisKeluar); } };
-CC.TIPE_BAGIAN = ['sampul', 'utama', 'pembuka', 'tokoh', 'hitung', 'kalender', 'cerita', 'susunan', 'lokasi', 'galeri', 'dresscode', 'video', 'amplop', 'rsvp', 'ucapan', 'tanya', 'penutup'];
+CC.TIPE_BAGIAN = ['sampul', 'utama', 'bebas', 'pembuka', 'tokoh', 'hitung', 'kalender', 'cerita', 'susunan', 'lokasi', 'galeri', 'dresscode', 'video', 'amplop', 'rsvp', 'ucapan', 'tanya', 'penutup'];
 CC.TIPE_ISIAN = ['teks', 'paragraf', 'tanggal', 'jam', 'foto', 'tautan'];
 CC.A['jenis.simpan'] = {
   admin: true, tulis: true, fn: function (ctx, p) {

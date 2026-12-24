@@ -12,14 +12,19 @@
   var draf = sp.get('draf'), m = window.__LINK__ || (/^\??\/?([a-z0-9-]{3,50})(?:\/([A-Za-z0-9]{0,40}))?(?:[&=].*)?$/.exec(decodeURIComponent(q.slice(1))) || []).slice(1), slug = m[0], kode = m[1] || '';
   siap(function () {
     if (!slug && !draf) return layar('Undangan tidak ditemukan', 'Periksa kembali link yang Anda terima.');
-    var aksi = function (a, p, baca) { return Jaringan.aksi(a, Object.assign({ slug: slug, kode: kode }, p), { baca: baca }); };
+    var alat = '', token = '', aksi = function (a, p, baca) { return Jaringan.aksi(a, Object.assign({ slug: slug, kode: kode }, alat ? { alat: alat } : {}, p), { baca: baca, token: token }); };
+    /* undangan privat: perangkat ini dikenali lewat tanda acak yang disimpan di browser */
+    var ingat = function (v) { var c = function () { return (/(?:^|;\s*)ud_alat2=([A-Za-z0-9]{16,32})/.exec(document.cookie) || [])[1] || ''; }, l = function () { try { return localStorage.getItem('ud_alat') || ''; } catch (e) { return ''; } }; if (v) { try { localStorage.setItem('ud_alat', v); } catch (e) { } document.cookie = 'ud_alat2=' + v + ';path=/;max-age=34560000;samesite=lax'; } return l() || c(); };
+    var kenali = function () { var h = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', v = ingat(); if (!/^[A-Za-z0-9]{16,32}$/.test(v)) { v = ''; crypto.getRandomValues(new Uint8Array(20)).forEach(function (b) { v += h[b % 56]; }); } var lokal = function () { return ingat(v); }; if (!KONFIG.VERCEL) return Promise.resolve(lokal()); return fetch('/api/alat?id=' + v, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (r) { if (!r.id) throw 0; ingat(r.id); return r.id; }).catch(lokal); };
+    var masukPrivat = function () { try { token = localStorage.getItem('ud_token') || ''; } catch (e) { } return kenali().then(function (v) { alat = v; return aksi('publik.masuk', {}, true); }); };
     /* desain & nama tamu diminta bersamaan dalam satu panggilan; di Vercel desain sudah menempel di halaman */
     var awal = window.__AWAL__, tamuJ, desainJ;
     if (draf) { desainJ = Jaringan.aksi('publik.draf', { draf: draf }, { baca: true }); tamuJ = Promise.resolve(null); }
     else if (awal) { desainJ = Promise.resolve(awal); tamuJ = aksi('publik.tamu', {}, true); }
     else { var g = Jaringan.aksi('batch', { calls: [{ action: 'publik.desain', payload: { slug: slug } }, { action: 'publik.tamu', payload: { slug: slug, kode: kode } }] }, { baca: true }).then(function (h) { if (!h[0].ok) throw new Error(h[0].error.message); return h; }); desainJ = g.then(function (h) { return h[0].data; }); tamuJ = g.then(function (h) { return h[1].ok ? h[1].data : null; }); }
     tamuJ.catch(function () { });
-    desainJ.then(function (d) {
+    desainJ.then(function (d) { if (d.keadaan !== 'PRIVAT') return d; return masukPrivat().then(function (x) { if (x.masuk) tamuJ = Promise.resolve(x.masuk); return x; }); }).then(function (d) {
+      if (d.keadaan === 'TERKUNCI') return layar('Undangan ini privat', { PENUH: 'Link ini sudah dibuka di perangkat lain, sehingga tidak bisa dibuka di sini. Bila Anda penerimanya dan baru berganti HP atau browser, silakan hubungi pengirim undangan.', TANPA_SIMPAN: 'Browser ini tidak mengizinkan penyimpanan data. Matikan mode penyamaran atau izinkan cookie, lalu coba lagi.' }[d.alasan] || 'Buka lewat link pribadi yang dikirimkan kepada Anda.', d.alasan === 'TANPA_SIMPAN');
       if (d.keadaan === 'BELUM') return layar('Undangan belum tersedia', 'Pemilik undangan masih menyiapkannya. Silakan buka lagi nanti.');
       if (d.keadaan === 'BERAKHIR') return layar('Undangan sudah berakhir', 'Terima kasih atas doa dan perhatian Anda.');
       if (d.keadaan !== 'ADA') return layar('Undangan tidak ditemukan', 'Periksa kembali link yang Anda terima.');
@@ -31,7 +36,7 @@
       }).mulai();
       window.S = S; tamuJ.then(function (t) { S.setTamu(draf ? { nama: 'Bapak Ahmad & Keluarga', batas: 3 } : t && t.tamu, t ? t.ucapan : [], t && t.ditutup); }).catch(function () { S.setTamu(null, [], false); });
       var idle = window.requestIdleCallback || function (f) { setTimeout(f, 1200); }; if (!(navigator.connection && navigator.connection.saveData)) idle(function () { S.siapkanMusik(); });
-      if (draf) { var p = document.createElement('div'); p.textContent = 'Pratinjau draf · berlaku 24 jam'; p.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:60;background:#1C2230;color:#fff;font:600 13px/28px system-ui;text-align:center;pointer-events:none'; document.body.appendChild(p); }
+      if (draf || d.pemilik) { var p = document.createElement('div'); p.textContent = draf ? 'Pratinjau draf · berlaku 24 jam' : 'Anda membuka sebagai pemilik · jatah tamu tidak berkurang'; p.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:60;background:#1C2230;color:#fff;font:600 13px/28px system-ui;text-align:center;pointer-events:none'; document.body.appendChild(p); }
     }).catch(function (e) { layar('Undangan tidak dapat dibuka', e.message, true); });
   });
 })();

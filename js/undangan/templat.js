@@ -5,6 +5,7 @@ var Templat = (function () {
   var DEF = {
     sampul: { label: 'Sampul', ikon: 'amplop', varian: [['tengah', 'Tengah'], ['amplop', 'Amplop'], ['bingkai', 'Foto berbingkai'], ['penuh', 'Foto penuh']], isi: [F('atas', 'Teks kecil'), F('judul', 'Judul'), F('tanggal', 'Tanggal'), F('foto', 'Foto', 'foto'), F('sapa', 'Sapaan tamu'), F('tombol', 'Tulisan tombol'), F('catatan', 'Catatan kecil')] },
     utama: { label: 'Halaman utama', ikon: 'foto', varian: [['penuh', 'Foto penuh'], ['bingkai', 'Bingkai lengkung'], ['oval', 'Bingkai oval'], ['teks', 'Tanpa foto']], isi: [F('atas', 'Teks kecil'), F('judul', 'Judul'), F('sub', 'Keterangan'), F('foto', 'Foto', 'foto')] },
+    bebas: { label: 'Kanvas bebas', ikon: 'edit', varian: [['satu', 'Satu layar'], ['setengah', 'Setengah layar'], ['panjang', 'Satu setengah layar']], isi: [] },
     pembuka: { label: 'Pembuka / ayat', ikon: 'kutip', varian: [['polos', 'Polos'], ['kartu', 'Kartu'], ['garis', 'Bergaris']], isi: [F('judul', 'Judul'), F('teks', 'Teks', 'paragraf'), F('sumber', 'Sumber')] },
     tokoh: { label: 'Mempelai / tokoh', ikon: 'orang', varian: [['tumpuk', 'Bersusun'], ['sejajar', 'Berdampingan'], ['kartu', 'Kartu']], isi: [F('judul', 'Judul'), F('teks', 'Teks', 'paragraf'), F('item', 'Orang', 'item', { satuan: 'orang', maks: 6, f: [F('foto', 'Foto', 'foto'), F('nama', 'Nama'), F('ket', 'Keterangan', 'paragraf'), F('ig', 'Instagram (tanpa @)')] })] },
     hitung: { label: 'Hitung mundur', ikon: 'jam', varian: [['kotak', 'Kotak'], ['lingkar', 'Lingkaran'], ['besar', 'Angka besar']], isi: [F('judul', 'Judul'), F('teks', 'Teks', 'paragraf'), F('tombol', 'Tulisan tombol kalender')] },
@@ -30,6 +31,7 @@ var Templat = (function () {
     switch (t) {
       case 'sampul': return { atas: j.sebutan || j.nama, judul: j.format_judul, tanggal: '{{tanggal|angka}}', foto: 'acara:foto_utama', sapa: 'Kepada Yth.', tombol: 'Buka Undangan', catatan: '' };
       case 'utama': return { atas: j.sebutan || j.nama, judul: j.format_judul, sub: '{{tanggal}}', foto: 'acara:foto_utama' };
+      case 'bebas': return {};
       case 'pembuka': return { judul: nikah ? "Assalamu'alaikum Wr. Wb." : 'Dengan penuh syukur', teks: b.ayat || 'Kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara kami.', sumber: b.sumber || '' };
       case 'tokoh': return { judul: nikah ? 'Mempelai' : j.nama, teks: '', item: salin(b.tokoh || [{ nama: j.format_judul, ket: '' }]) };
       case 'hitung': return { judul: 'Menuju Hari Bahagia', teks: '{{tanggal}}', tombol: 'Simpan ke Kalender' };

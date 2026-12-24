@@ -13,15 +13,15 @@ module.exports = async (req, res) => {
     else { try { d = await gas('publik.desain', { slug }); if (simpan.size > 300) simpan.clear(); simpan.set(slug, { t: Date.now(), d }); } catch (e) { d = c ? c.d : null; } }   // gagal: browser mengambil sendiri
   }
   let og = '';
-  if (d && d.keadaan === 'ADA') {
-    const host = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || ''), g = /^drv:([\w-]+):(jpg|png|webp):0$/.exec(d.gambar || ''), t = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d.tanggal || '');
+  if (d && /^(ADA|PRIVAT)$/.test(d.keadaan)) {
+    const g = /^drv:([\w-]+):(jpg|png|webp):0$/.exec(d.gambar || ''), t = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d.tanggal || '');
     const tgl = t ? new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(Date.UTC(+t[1], +t[2] - 1, +t[3]))) : '';
-    og = `<meta property="og:type" content="website"><meta property="og:title" content="Undangan ${esc(d.judul)}"><meta property="og:description" content="${esc(tgl ? tgl + '. ' : '')}Ketuk untuk membuka undangan Anda."><meta property="og:image" content="${g ? 'https://lh3.googleusercontent.com/d/' + g[1] + '=w1200' : esc(host) + '/ikon/pratinjau.jpg'}"><meta name="twitter:card" content="summary_large_image">`;
+    og = `<meta property="og:type" content="website"><meta property="og:title" content="Undangan ${esc(d.judul)}"><meta property="og:description" content="${esc(tgl ? tgl + '. ' : '')}Ketuk untuk membuka undangan Anda.">${g ? `<meta property="og:image" content="https://lh3.googleusercontent.com/d/${g[1]}=w1200">` : ''}${g && ((d.desain || {}).pratinjau || {}).ref === d.gambar ? '<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : ''}<meta name="twitter:card" content="${g ? 'summary_large_image' : 'summary'}">`;
   }
   const kepala = '<base href="/u/">' + `<script>window.__VERCEL__=1;window.__LINK__=${json([slug, /^[A-Za-z0-9]{10}$/.test(kode) ? kode : ''])};${d ? 'window.__AWAL__=' + json(d) : ''}</script>`;
   let h = html.replace('<meta charset="utf-8">', () => '<meta charset="utf-8">' + kepala);
   if (og) h = h.replace(/<!--OG-->[\s\S]*?<!--\/OG-->/, () => og).replace(/<title>.*?<\/title>/, () => `<title>Undangan ${esc(d.judul)}</title>`);
   res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  res.setHeader('Cache-Control', d && d.keadaan === 'ADA' ? 'public, max-age=0, s-maxage=30, stale-while-revalidate=600' : 'no-store');
+  res.setHeader('Cache-Control', d && d.keadaan === 'ADA' ? 'public, max-age=0, s-maxage=30, stale-while-revalidate=60' : 'no-store');
   res.status(d && d.keadaan === 'TIDAK_ADA' ? 404 : 200).send(h);
 };

@@ -27,7 +27,7 @@ function muatSkrip(u) { muatSkrip.c = muatSkrip.c || {}; return muatSkrip.c[u] |
 
 /* ---- Media: foto, gambar bergerak, musik, dan font. ref = 'drv:<id berkas>:<format>:<bergerak 0/1>' */
 var Media = {
-  MIME: { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', json: 'application/json', mp3: 'audio/mpeg', woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf' }, c: {},
+  MIME: { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', json: 'application/json', mp3: 'audio/mpeg', mp4: 'video/mp4', webm: 'video/webm', woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf' }, c: {},
   urai: function (ref) { var m = /^drv:([\w-]{5,80}):(\w{2,5}):([01])$/.exec(ref || ''); return m && this.MIME[m[2]] ? { id: m[1], f: m[2], gerak: m[3] === '1' } : null; },
   /* URL blob dari berkas asli. Disimpan di Cache browser, jadi hanya diunduh sekali. */
   muat: function (ref) {
