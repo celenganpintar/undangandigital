@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": { "api/u.js": { "includeFiles": "{u/index.html,js/config.js}" }, "api/media.js": { "includeFiles": "js/config.js" } },
+  "rewrites": [
+    { "source": "/:slug([a-z0-9][a-z0-9-]{1,48}[a-z0-9])/:kode([A-Za-z0-9]{10})", "destination": "/api/u?slug=:slug&kode=:kode" },
+    { "source": "/:slug([a-z0-9][a-z0-9-]{1,48}[a-z0-9])", "destination": "/api/u?slug=:slug" }
+  ],
+  "headers": [
+    { "source": "/(vendor|musik|ikon)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
+    { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }] }
+  ]
+}
