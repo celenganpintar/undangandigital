@@ -15,7 +15,7 @@ function gambarTemplat(t, atr) { return Media.urai(t.ref) ? '<img alt="" ' + (at
 /* memindahkan gaya (warna, font, latar, hiasan) dari sebuah desain; isi tulisan tidak disentuh */
 function pakaiGaya(x, d) {
   var p = {}, mg = x.tema && x.tema.magnet; d.bagian.forEach(function (b) { if (!p[b.tipe]) p[b.tipe] = b; }); x.tema = Templat.salin(d.tema); if (mg !== undefined) x.tema.magnet = mg;
-  x.bagian.forEach(function (b) { var n = p[b.tipe]; if (!n) return; ['varian', 'latar', 'tepi', 'gaya', 'anim', 'hiasan', 'kam', 'urut', 'blok'].forEach(function (f) { if (n[f] === undefined) delete b[f]; else b[f] = Templat.salin(n[f]); }); b.hiasan = b.hiasan || []; var ganti = {}; b.hiasan.forEach(function (h) { var i = 'h' + Templat.id(); ganti['h:' + h.id] = 'h:' + i; h.id = i; }); if (b.urut && Array.isArray(b.urut.l)) b.urut = JSON.parse(JSON.stringify(b.urut).replace(/"(h:[^"]+)"/g, function (m, k) { return '"' + (ganti[k] || k) + '"'; })); }); return x;
+  x.bagian.forEach(function (b) { var n = p[b.tipe]; if (!n) return; ['varian', 'latar', 'tepi', 'gaya', 'anim', 'hiasan', 'kam', 'urut', 'blok', 'kom'].forEach(function (f) { if (n[f] === undefined) delete b[f]; else b[f] = Templat.salin(n[f]); }); b.hiasan = b.hiasan || []; var ganti = {}; b.hiasan.forEach(function (h) { var i = 'h' + Templat.id(); ganti['h:' + h.id] = 'h:' + i; h.id = i; }); if (b.urut && Array.isArray(b.urut.l)) b.urut = JSON.parse(JSON.stringify(b.urut).replace(/"(h:[^"]+)"/g, function (m, k) { return '"' + (ganti[k] || k) + '"'; })); }); return x;
 }
 /* desain siap pakai dari sebuah template bawaan untuk jenis acara j */
 function desainBawaan(t, j) {

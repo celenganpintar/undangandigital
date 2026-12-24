@@ -1,5 +1,5 @@
 /* inti.js — mesin dashboard: data tampil seketika dari cache lalu disegarkan di latar, router, modal, dan alat bantu. */
-var U = CC.util, VERSI = '1.9.0';
+var U = CC.util, VERSI = '2.2.0';
 function esc(v) { return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -191,7 +191,7 @@ var Unggah = {
     });
   },
   kirim: function (h, jenis, o) {
-    o = o || {}; return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result.split(',')[1]); }; r.onerror = no; r.readAsDataURL(h.blob); }).then(function (b) { return Data.tulis('aset.unggah', { rid: h.rid || (h.rid = rid()), jenis: jenis, format: h.format, nama: o.nama || h.nama, gerak: h.gerak ? 1 : 0, b64: b, platform: o.platform ? 1 : 0, izin: o.izin ? 1 : 0, sumber: o.sumber || '' }, { batas: 90000, sesudah: [['aset.list', {}]] }); }).then(function (a) { var m = Media.urai(a.ref); Media.c[m.id] = Promise.resolve(URL.createObjectURL(h.blob)); return a; });
+    o = o || {}; return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result.split(',')[1]); }; r.onerror = no; r.readAsDataURL(h.blob); }).then(function (b) { return Data.tulis('aset.unggah', { rid: h.rid || (h.rid = rid()), jenis: jenis, format: h.format, nama: o.nama || h.nama, gerak: h.gerak ? 1 : 0, b64: b, platform: o.platform ? 1 : 0, izin: o.izin ? 1 : 0, sumber: o.sumber || '', kategori: o.kategori || '' }, { batas: 90000, sesudah: [['aset.list', {}]] }); }).then(function (a) { var m = Media.urai(a.ref); Media.c[m.id] = Promise.resolve(URL.createObjectURL(h.blob)); return a; });
   },
   /* pilih → kecilkan → kirim, untuk foto & gambar. Mengembalikan daftar aset */
   langsung: function (jenis, banyak, o) { var self = this; return this.pilih(jenis, banyak).then(function (fs) { if (!fs.length) return []; var t = toast('Mengunggah ' + (fs.length > 1 ? fs.length + ' berkas' : fs[0].name) + '…'), h = [], jaga = setInterval(function () { if (!t.isConnected) t = toast('Mengunggah… ' + h.length + ' dari ' + fs.length); }, 3000); return fs.slice(0, 20).reduce(function (p, f) { return p.then(function () { var jn = jenis === 'GAMBAR' ? (/\.jpe?g$/i.test(f.name) ? 'FOTO' : 'ANIMASI') : jenis; return self.siapkan(f, jn).then(function (x) { return self.kirim(x, jn, o); }).then(function (a) { h.push(a); }).catch(function (e) { toast(e.message, 'salah'); }); }); }, Promise.resolve()).then(function () { clearInterval(jaga); t.remove(); if (h.length) toast(h.length > 1 ? h.length + ' berkas terunggah' : 'Berkas terunggah'); return h; }); }); }
