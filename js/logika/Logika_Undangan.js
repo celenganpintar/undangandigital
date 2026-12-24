@@ -161,8 +161,25 @@ CC.templatBoleh = function (ctx, id, ubah) {
   if (!t || t.status === 'HAPUS' || !(t.pemilik_id === ctx.me.id || (!t.pemilik_id && (admin || (!ubah && t.status === 'TERBIT'))))) throw CC.galat('TIDAK_ADA', 'Template tidak ditemukan.');
   return t;
 };
-CC.A['template.list'] = { fn: function (ctx) { return CC.env.db.all('TEMPLATE').filter(function (t) { return t.status !== 'HAPUS' && (t.pemilik_id === ctx.me.id || (!t.pemilik_id && (t.status === 'TERBIT' || ctx.me.peran === 'ADMIN'))); }).reverse().map(function (t) { return { id: t.id, nama: t.nama, jenis_acara_id: t.jenis_acara_id, platform: !t.pemilik_id, kategori: t.kategori, warna: CC.util.json(t.warna, null), status: t.status }; }); } };
-CC.A['template.ambil'] = { fn: function (ctx, p) { CC.templatBoleh(ctx, p.id); var d = CC.env.desain.baca('TEMPLATE', p.id, 'TERBIT'); if (!d) throw CC.galat('TIDAK_ADA', 'Template tidak ditemukan.'); return d.isi; } };
+/* Empat template bawaan ada di kode frontend. Barisnya di tabel TEMPLATE baru dibuat saat admin mengubahnya:
+   versi 0 = desain asli, status ARSIP = disembunyikan, BUANG = dihapus tetapi bisa dipulihkan. */
+CC.KODE_BAWAAN = ['zaitun', 'biru', 'malam', 'mawar'];
+CC.kodeBawaan = function (id) { var m = /^bawaan-([a-z]+)$/.exec(id || ''); return m && CC.KODE_BAWAAN.indexOf(m[1]) > -1 ? m[1] : ''; };
+CC.templatUbah = function (ctx, id) {
+  if (CC.kodeBawaan(id) && !CC.env.db.get('TEMPLATE', id)) {
+    if (ctx.me.peran !== 'ADMIN') throw CC.galat('DILARANG', 'Hanya admin yang bisa mengubah template bawaan.');
+    var J = CC.env.db.all('JENIS_ACARA'), j = J.filter(function (x) { return x.id === 'pernikahan'; })[0] || J[0];
+    CC.env.db.insert('TEMPLATE', { id: id, nama: '', jenis_acara_id: j.id, pemilik_id: '', kategori: '', warna: '', status: 'TERBIT', versi: 0, diperbarui_pada: CC.env.sekarang(), gambar: '', depan: '' });
+  }
+  return CC.templatBoleh(ctx, id, true);
+};
+CC.templatKeluar = function (t) { return { id: t.id, kode: CC.kodeBawaan(t.id), nama: t.nama, jenis_acara_id: t.jenis_acara_id, platform: !t.pemilik_id, kategori: t.kategori, warna: CC.util.json(t.warna, null), status: t.status, versi: t.versi, gambar: t.gambar || '', depan: t.depan === undefined ? '' : String(t.depan) }; };
+CC.A['template.list'] = { fn: function (ctx) { var admin = ctx.me.peran === 'ADMIN'; return CC.env.db.all('TEMPLATE').filter(function (t) { return t.status !== 'HAPUS' && (t.pemilik_id === ctx.me.id || (!t.pemilik_id && (t.status === 'TERBIT' || admin || CC.kodeBawaan(t.id)))); }).reverse().map(CC.templatKeluar); } };
+/* template yang bisa dicoba pengunjung: bawaan tampil kecuali dimatikan, buatan sendiri tampil bila dinyalakan */
+CC.tampilDepan = function (t) { return !t.pemilik_id && t.status === 'TERBIT' && (CC.kodeBawaan(t.id) ? String(t.depan) !== '0' : String(t.depan) === '1'); };
+CC.templatDepan = function () { var a = CC.env.db.all('TEMPLATE').filter(function (t) { return !t.pemilik_id && (CC.kodeBawaan(t.id) || CC.tampilDepan(t)); }), n = 0; return a.reverse().filter(function (t) { return CC.kodeBawaan(t.id) || ++n <= 12; }).map(function (t) { var o = CC.templatKeluar(t); o.depan = CC.tampilDepan(t) ? '1' : '0'; return o; }); };
+CC.A['publik.templat'] = { publik: true, fn: function (ctx, p) { var t = CC.env.db.get('TEMPLATE', p.id), d = t && CC.tampilDepan(t) && t.versi > 0 && CC.env.desain.baca('TEMPLATE', t.id, 'TERBIT'), j; if (!d || !d.isi.bagian) throw CC.galat('TIDAK_ADA', 'Template ini tidak tersedia lagi.'); j = CC.env.db.get('JENIS_ACARA', t.jenis_acara_id); return { desain: d.isi, jenis: j ? CC.jenisKeluar(j) : null }; } };
+CC.A['template.ambil'] = { fn: function (ctx, p) { CC.templatBoleh(ctx, p.id); var d = CC.env.desain.baca('TEMPLATE', p.id, 'TERBIT'); if (!d || !d.isi.bagian) throw CC.galat('TIDAK_ADA', 'Template tidak ditemukan.'); return d.isi; } };
 CC.A['template.simpan'] = {
   tulis: true, fn: function (ctx, p) {
     var u = CC.milik(ctx, p.undangan_id), d = CC.env.desain.baca('UNDANGAN', u.id, 'DRAF'), nama = CC.util.teks(p.nama, 60), lama = p.id ? CC.templatBoleh(ctx, p.id, true) : null;
@@ -170,16 +187,41 @@ CC.A['template.simpan'] = {
     if (p.platform && ctx.me.peran !== 'ADMIN') throw CC.galat('DILARANG', 'Hanya admin yang bisa membuat template untuk semua orang.');
     if (!lama && !p.platform && CC.env.db.all('TEMPLATE').filter(function (t) { return t.pemilik_id === ctx.me.id && t.status !== 'HAPUS'; }).length >= 30) throw CC.galat('KUOTA', 'Maksimal 30 template pribadi.');
     var isi = JSON.parse(JSON.stringify(d.isi)); isi.acara = {}; delete isi.pratinjau;             // data pribadi pasangan & gambar WhatsApp-nya tidak ikut ke template
-    var t = { nama: nama, jenis_acara_id: u.jenis_acara_id, kategori: CC.util.teks(p.kategori, 30), warna: CC.warnaDari(isi), diperbarui_pada: CC.env.sekarang() }, id = lama ? lama.id : (CC.util.uid(p.rid) ? p.rid : CC.env.uuid());
+    var t = { nama: nama, jenis_acara_id: u.jenis_acara_id, kategori: CC.util.teks(p.kategori, 30), warna: CC.warnaDari(isi), gambar: /^drv:[\w-]{5,80}:(jpg|png|webp):0$/.test(p.gambar || '') ? p.gambar : '', diperbarui_pada: CC.env.sekarang() }, id = lama ? lama.id : (CC.util.uid(p.rid) ? p.rid : CC.env.uuid());
     if (!lama && CC.env.db.get('TEMPLATE', id)) return { id: id };
-    CC.env.desain.tulis('TEMPLATE', id, 'TERBIT', lama ? lama.versi + 1 : 1, '', isi);
+    CC.env.desain.tulis('TEMPLATE', id, 'TERBIT', lama ? lama.versi + 1 : 1, '', isi); if (lama) CC.buangDraf(id);
     if (lama) { t.versi = lama.versi + 1; CC.env.db.update('TEMPLATE', id, t); }
-    else { t.id = id; t.versi = 1; t.pemilik_id = p.platform ? '' : ctx.me.id; t.status = 'TERBIT'; CC.env.db.insert('TEMPLATE', t); }
+    else { t.depan = ''; t.id = id; t.versi = 1; t.pemilik_id = p.platform ? '' : ctx.me.id; t.status = 'TERBIT'; CC.env.db.insert('TEMPLATE', t); }
     CC.catat(ctx, 'Simpan template', nama, p.platform ? 'untuk semua' : 'pribadi');
     return { id: id };
   }
 };
-CC.A['template.ubah'] = { tulis: true, fn: function (ctx, p) { var t = CC.templatBoleh(ctx, p.id, true), s = ['TERBIT', 'ARSIP', 'HAPUS'].indexOf(p.status) > -1 ? p.status : t.status; CC.env.db.update('TEMPLATE', t.id, { status: s, nama: CC.util.teks(p.nama, 60) || t.nama, diperbarui_pada: CC.env.sekarang() }); return true; } };
+CC.A['template.ubah'] = { tulis: true, fn: function (ctx, p) {
+  var t = CC.templatUbah(ctx, p.id), bw = CC.kodeBawaan(t.id), s = ['TERBIT', 'ARSIP', 'HAPUS'].indexOf(p.status) > -1 ? p.status : t.status, u = { status: bw && s === 'HAPUS' ? 'BUANG' : s, nama: CC.util.teks(p.nama, 60) || t.nama, diperbarui_pada: CC.env.sekarang() };
+  if (p.depan !== undefined) { if (t.pemilik_id || ctx.me.peran !== 'ADMIN') throw CC.galat('DILARANG', 'Hanya template untuk semua pengguna yang bisa tampil di halaman depan.'); u.depan = p.depan ? '1' : '0'; }
+  CC.env.db.update('TEMPLATE', t.id, u); CC.catat(ctx, 'Ubah template', t.nama || t.id, u.status); return true;
+} };
+/* menyunting template di editor: perubahan masuk ke draf dulu, baru dipakai orang lain setelah disimpan sebagai template */
+CC.buangDraf = function (id) { if (CC.env.desain.baca('TEMPLATE', id, 'DRAF')) CC.env.desain.tulis('TEMPLATE', id, 'DRAF', Date.now(), '', {}); };
+CC.A['template.buka'] = { tulis: true, fn: function (ctx, p) {
+  var t = CC.templatUbah(ctx, p.id), d = CC.env.desain.baca('TEMPLATE', t.id, 'DRAF'), v = d ? d.versi : 0, dr = !!(d && d.isi.bagian), j = CC.env.db.get('JENIS_ACARA', t.jenis_acara_id) || CC.env.db.all('JENIS_ACARA')[0];
+  if (!dr) d = t.versi > 0 ? CC.env.desain.baca('TEMPLATE', t.id, 'TERBIT') : null;
+  return { templat: CC.templatKeluar(t), desain: d && d.isi.bagian ? d.isi : null, versi: v, draf: dr, jenis: CC.jenisKeluar(j) };
+} };
+CC.A['template.draf'] = { tulis: true, fn: function (ctx, p) {
+  var t = CC.templatUbah(ctx, p.id); if (p.buang) { CC.buangDraf(t.id); return true; }
+  var kini = CC.env.desain.baca('TEMPLATE', t.id, 'DRAF'), v = kini ? kini.versi : 0; if (kini && Number(p.versi) !== v && !p.paksa && !(p.rid_lalu && kini.rid === p.rid_lalu)) throw CC.galat('KONFLIK', 'Template ini sudah diubah di tab atau perangkat lain.');
+  var d = CC.bersihDesain(p.desain); d.acara = {}; delete d.pratinjau; CC.env.desain.tulis('TEMPLATE', t.id, 'DRAF', v + 1, CC.util.teks(p.rid, 48), d); return { versi: v + 1 };
+} };
+CC.A['template.terbit'] = { tulis: true, fn: function (ctx, p) {
+  var t = CC.templatUbah(ctx, p.id), d = CC.env.desain.baca('TEMPLATE', t.id, 'DRAF'); if (!d || !d.isi.bagian) d = CC.env.desain.baca('TEMPLATE', t.id, 'TERBIT'); if (!d || !d.isi.bagian) throw CC.galat('VALIDASI', 'Belum ada perubahan untuk disimpan.');
+  var nama = CC.util.teks(p.nama, 60), g = /^drv:[\w-]{5,80}:(jpg|png|webp):0$/.test(p.gambar || '') ? p.gambar : '', n = (t.versi || 0) + 1; if (!nama) throw CC.galat('VALIDASI', 'Nama template wajib diisi.', { nama: 'Wajib diisi' });
+  CC.env.desain.tulis('TEMPLATE', t.id, 'TERBIT', n, '', d.isi); CC.env.db.update('TEMPLATE', t.id, { nama: nama, kategori: CC.util.teks(p.kategori, 30), warna: CC.warnaDari(d.isi), gambar: g, versi: n, diperbarui_pada: CC.env.sekarang() }); CC.buangDraf(t.id); CC.catat(ctx, 'Simpan template', nama, t.pemilik_id ? 'pribadi' : 'untuk semua'); return { id: t.id };
+} };
+CC.A['template.asli'] = { admin: true, tulis: true, fn: function (ctx, p) {
+  if (!CC.kodeBawaan(p.id)) throw CC.galat('VALIDASI', 'Hanya template bawaan yang punya desain asli.'); var t = CC.templatUbah(ctx, p.id); CC.buangDraf(t.id);
+  CC.env.db.update('TEMPLATE', t.id, { nama: '', kategori: '', warna: '', gambar: '', versi: 0, status: 'TERBIT', diperbarui_pada: CC.env.sekarang() }); CC.catat(ctx, 'Kembalikan template asli', p.id, ''); return true;
+} };
 
 /* ---------- pustaka aset */
 CC.ASET = {

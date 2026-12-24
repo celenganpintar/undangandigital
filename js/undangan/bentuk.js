@@ -36,5 +36,8 @@ var Bentuk = (function () {
   }
   /* ikon kecil untuk panel editor */
   function ikon(n) { var d = D[n], t = d.t, w = t > 100 ? 100 / t * 80 : 80, hh = t > 100 ? 80 : 80 * t / 100, x = (100 - w) / 2, y = (100 - hh) / 2, a = ' fill="#8FA6CF" stroke="#4A6AA8" stroke-width="2"', s; if (d.p) s = '<polygon points="' + svgTitik(d.p.map(function (p) { return [x + p[0] * w / 100, y + p[1] * hh / 100]; })) + '"' + a + ' stroke-linejoin="round"/>'; else if (n === 'kubah') s = '<path d="M' + x + ' ' + (y + hh) + 'V' + (y + w / 2) + 'a' + w / 2 + ' ' + w / 2 + ' 0 0 1 ' + w + ' 0V' + (y + hh) + 'z"' + a + '/>'; else s = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" rx="' + (d.r ? w / 2 : w * d.sudut / 100) + '"' + (d.r ? ' ry="' + hh / 2 + '"' : '') + a + '/>'; return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true">' + s + '</svg>'; }
-  return { daftar: D, nama: nama, gaya: gaya, ikon: ikon };
+  /* filter foto: pilihan siap pakai + kecerahan, kontras, warna */
+  var SARING = [['', 'Asli', ''], ['hp', 'Hitam putih', 'grayscale(1)'], ['sepia', 'Sepia', 'sepia(.7)'], ['hangat', 'Hangat', 'sepia(.28) saturate(1.3)'], ['dingin', 'Dingin', 'saturate(.85) hue-rotate(14deg) brightness(1.05)'], ['cerah', 'Cerah', 'brightness(1.13) saturate(1.15)'], ['pudar', 'Pudar', 'contrast(.82) brightness(1.12) saturate(.75)'], ['drama', 'Dramatis', 'contrast(1.3) saturate(.8)']];
+  function saring(f) { if (!f || typeof f !== 'object') return ''; var x = SARING.filter(function (y) { return y[0] && y[0] === f.p; })[0], c = angka(f.c, 40, 170, 100), k = angka(f.k, 40, 170, 100), s = angka(f.s, 0, 200, 100); return [(x || [])[2], c !== 100 && 'brightness(' + c / 100 + ')', k !== 100 && 'contrast(' + k / 100 + ')', s !== 100 && 'saturate(' + s / 100 + ')'].filter(Boolean).join(' '); }
+  return { SARING: SARING, saring: saring, daftar: D, nama: nama, gaya: gaya, ikon: ikon };
 })();
