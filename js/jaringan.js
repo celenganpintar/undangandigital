@@ -46,9 +46,16 @@ var Media = {
   gambar: function (img, ref, lebar) {
     var u = this.urai(ref), self = this, asli = function () { img.onerror = null; return self.muat(ref).then(function (x) { img.src = x; }).catch(function () { img.classList.add('gagal'); }); };
     if (!u) return; if (KONFIG.DEMO || u.gerak || u.f === 'gif' || u.f === 'svg' || u.f === 'json') return asli();
+    if (this.c[u.id]) return asli();                               // baru diunggah atau sudah pernah dimuat: berkas asli sudah ada di browser
     img.referrerPolicy = 'no-referrer';
     img.onerror = function () { img.onerror = asli; img.src = 'https://drive.google.com/thumbnail?id=' + u.id + '&sz=w' + lebar; };
     img.src = 'https://lh3.googleusercontent.com/d/' + u.id + '=w' + lebar;
+    /* salinan kecil dari Google bisa menghitamkan bagian transparan. Hiasan dan logo (PNG/WebP) memakai berkas asli;
+       pemeriksaan ditunda sesaat karena gambar baru dipasang ke tempatnya setelah fungsi ini selesai. */
+    if (u.f === 'png' || u.f === 'webp') { var kecil = img.src, gagal = img.onerror; Promise.resolve().then(function () {
+      if (!img.closest('.hs-u,.lpg,.dp-logo,.dp-g')) return; img.onerror = null; img.removeAttribute('src');
+      return self.muat(ref).then(function (x) { img.src = x; }, function () { img.onerror = gagal; img.src = kecil; });
+    }); }
   },
   lebar: function (css) { var x = css * Math.min(window.devicePixelRatio || 1, 2.5); return x <= 480 ? 480 : x <= 800 ? 800 : 1200; }
 };
