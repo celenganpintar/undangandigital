@@ -144,3 +144,7 @@ html.magnet .und:not(.terkunci)>.bag::after{content:"";position:absolute;left:0;
 @media (prefers-reduced-motion:reduce){.und *,.und *::after{animation:none!important;transition:none!important}}
 /* layar tunggu & keadaan khusus */
 .layar{min-height:100svh;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:30px;font:400 17px/1.6 Georgia,serif;color:#4A5239;background:#F4EFE6}.layar h1{font-weight:400;font-size:28px;margin:0}.layar p{margin:0;max-width:32ch}.layar svg{width:86px;animation:denyut 2s ease-in-out infinite}
+/* elemen bentuk berisi foto atau warna */
+.hs-b{position:relative;width:100%}.bt-i,.bt-g{position:absolute;inset:0;overflow:hidden}.bt-g{overflow:visible;pointer-events:none;box-sizing:border-box}.hs .bt-i img{width:100%;height:100%;object-fit:cover}.hs .bt-g svg{position:absolute;inset:0;width:100%;height:100%}
+/* halaman undangan privat yang tampilannya diatur pemilik */
+.layar{position:relative}.layar h1,.layar p{overflow-wrap:anywhere;white-space:pre-line}.lpf{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.layar>:not(.lpf){position:relative}.lpk{display:grid;justify-items:center;gap:14px;padding:28px 24px;border-radius:22px;max-width:100%}.lpg{height:auto;max-width:100%;max-height:45vh;object-fit:contain;animation:denyut 2s ease-in-out infinite}.lpf.gagal,.lpg.gagal{display:none}

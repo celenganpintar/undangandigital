@@ -51,7 +51,7 @@ CC.setelan = function (k, d) { var r = CC.env.db.get('PENGATURAN', k); return r 
 CC.sayaPublik = function (u) { return { id: u.id, email: u.email, nama: u.nama, peran: u.peran, paket: u.paket, kuota_undangan: u.kuota_undangan, kuota_tamu: u.kuota_tamu, masa_aktif: u.masa_aktif }; };
 
 /* ---------- masuk */
-CC.A['auth.config'] = { publik: true, fn: function () { return { client_id: CC.env.clientId(), nama_aplikasi: CC.setelan('nama_aplikasi', 'Undangan Digital'), kontak_admin: CC.setelan('kontak_admin') }; } };
+CC.A['auth.config'] = { publik: true, fn: function () { return { client_id: CC.env.clientId(), nama_aplikasi: CC.setelan('nama_aplikasi', 'Undangan Digital'), kontak_admin: CC.setelan('kontak_admin'), beranda: CC.util.json(CC.setelan('beranda'), null) }; } };
 CC.A['auth.google'] = {
   publik: true, tulis: true,
   pra: function (ctx, p) { if (typeof p.kredensial !== 'string' || p.kredensial.length > 5000) throw CC.galat('VALIDASI', 'Login Google tidak valid.'); return CC.env.verifGoogle(p.kredensial); },
@@ -121,6 +121,23 @@ CC.A['pengaturan.simpan'] = {
     Object.keys(d).forEach(function (k) { if (CC.env.db.get('PENGATURAN', k)) CC.env.db.update('PENGATURAN', k, { nilai: d[k] }); else CC.env.db.insert('PENGATURAN', { id: k, nilai: d[k] }); });
     CC.env.setClientId(cid); CC.catat(ctx, 'Ubah pengaturan', 'Aplikasi', '');
     return true;
+  }
+};
+/* halaman depan untuk pengunjung. Hanya kolom yang dikenal yang disimpan; isian kosong tetap kosong. */
+CC.A['beranda.ambil'] = { admin: true, fn: function () { return { isi: CC.util.json(CC.setelan('beranda'), null), kontak_admin: CC.setelan('kontak_admin') }; } };
+CC.A['beranda.simpan'] = {
+  admin: true, tulis: true, fn: function (ctx, p) {
+    var U = CC.util, x = p.isi || {}, o = {}, f = {}, S = function (b, k, n) { return U.teks((x[b] || {})[k], n); }, W = function (v) { return /^#[0-9a-f]{6}$/i.test(v || '') ? String(v).toUpperCase() : ''; }, G = function (v) { return typeof v === 'string' && /^drv:[\w-]{5,80}:(jpg|png|webp|gif|svg):[01]$/.test(v) ? v : ''; }, T = function (v) { v = U.teks(v, 400); return /^https?:\/\/[^\s"'<>]+$/i.test(v) ? v : ''; }, L = function (b, n, fn) { var a = (x[b] || {}).item; return (Array.isArray(a) ? a : []).filter(function (i) { return i && typeof i === 'object'; }).slice(0, n).map(fn); }, u = x.umum || {};
+    o.umum = { logo: G(u.logo), gambar: G(u.gambar), font: /^[A-Za-z0-9 ]{2,40}$/.test(u.font || '') ? u.font : '' }; ['latar', 'tinta', 'aksen', 'dua'].forEach(function (k) { var w = W(u[k]); if (w) o.umum[k] = w; }); ['fitur', 'contoh', 'tentang', 'kontak'].forEach(function (k) { o.umum[k] = u[k] ? 1 : 0; });
+    o.beranda = { judul: S('beranda', 'judul', 90), sub: S('beranda', 'sub', 220), tombol: S('beranda', 'tombol', 24), tombol2: S('beranda', 'tombol2', 24), gambar: G((x.beranda || {}).gambar) };
+    o.fitur = { judul: S('fitur', 'judul', 80), sub: S('fitur', 'sub', 200), item: L('fitur', 6, function (i) { return { ikon: U.teks(i.ikon, 20), judul: U.teks(i.judul, 40), ket: U.teks(i.ket, 120) }; }).filter(function (i) { return i.judul || i.ket; }) };
+    o.contoh = { judul: S('contoh', 'judul', 80), sub: S('contoh', 'sub', 200), bawaan: (x.contoh || {}).bawaan ? 1 : 0, item: L('contoh', 8, function (i) { if (i.link && !T(i.link)) f.link = 'Link contoh "' + U.teks(i.nama, 40) + '" harus diawali https://'; return { gambar: G(i.gambar), nama: U.teks(i.nama, 40), link: T(i.link) }; }).filter(function (i) { return i.gambar; }) };
+    o.tentang = { judul: S('tentang', 'judul', 80), isi: S('tentang', 'isi', 900), gambar: G((x.tentang || {}).gambar) };
+    var wa = U.wa((x.kontak || {}).wa), em = S('kontak', 'email', 100), ig = S('kontak', 'ig', 60).replace(/^@|^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[\/?].*$/, ''), pt = S('kontak', 'peta', 400);
+    if (wa === null) f.wa = 'Nomor WhatsApp di Kontak tidak valid'; if (em && !/^[^\s@"'<>]+@[^\s@"'<>]+\.[^\s@"'<>]+$/.test(em)) f.email = 'Alamat email di Kontak tidak valid'; if (ig && !/^[\w.]{1,30}$/.test(ig)) f.ig = 'Nama akun Instagram tidak valid'; if (pt && !T(pt)) f.peta = 'Tautan Google Maps harus diawali https://';
+    if (Object.keys(f).length) throw CC.galat('VALIDASI', 'Periksa isian Halaman Depan.', f);
+    o.kontak = { judul: S('kontak', 'judul', 80), sub: S('kontak', 'sub', 200), wa: wa, email: em, ig: ig, alamat: S('kontak', 'alamat', 200), peta: T(pt), jam: S('kontak', 'jam', 80) }; o.masuk = { judul: S('masuk', 'judul', 80), sub: S('masuk', 'sub', 200) };
+    var n = JSON.stringify(o); if (CC.env.db.get('PENGATURAN', 'beranda')) CC.env.db.update('PENGATURAN', 'beranda', { nilai: n }); else CC.env.db.insert('PENGATURAN', { id: 'beranda', nilai: n }); CC.catat(ctx, 'Ubah halaman depan', 'Aplikasi', ''); return true;
   }
 };
 CC.A['pengaturan.sandi'] = {

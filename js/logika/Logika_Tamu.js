@@ -123,7 +123,7 @@ CC.A['publik.desain'] = {
 /* pintu undangan privat: memeriksa perangkat, mendaftarkannya bila jatah masih ada, lalu baru menyerahkan isi undangan */
 CC.masukPrivat = function (ctx, p, tulis) {
   var u = CC.cariPublik(p.slug); if (!u || u.status !== 'TERBIT') return CC.A['publik.desain'].fn(ctx, p);
-  var beri = function (pemilik) { var d = CC.A['publik.desain'].fn({ boleh: true }, p), t = CC.A['publik.tamu'].fn(ctx, p); return Object.assign(d, { pemilik: pemilik ? 1 : 0, masuk: t }); }, tolak = function (a) { return { keadaan: 'TERKUNCI', alasan: a }; };
+  var beri = function (pemilik) { var d = CC.A['publik.desain'].fn({ boleh: true }, p), t = CC.A['publik.tamu'].fn(ctx, p); return Object.assign(d, { pemilik: pemilik ? 1 : 0, masuk: t }); }, tolak = function (a) { return { keadaan: 'TERKUNCI', alasan: a, tampil: CC.util.json(u.layar_privat, null) }; };
   if (!CC.privat(u)) return beri(false); if (CC.pemilikMembuka(ctx, u)) return beri(true);
   var k = String(p.kode || ''), t = /^[A-Za-z0-9]{10}$/.test(k) ? CC.tamuDari(u.id).filter(function (x) { return x.kode === k && x.status === 'AKTIF'; })[0] : null, alat = CC.alatSah(p.alat); if (!t) return tolak('TANPA_KODE'); if (!alat) return tolak('TANPA_SIMPAN');
   var a = CC.alatTamu(t); if (a.indexOf(alat) > -1) return beri(false); if (a.length >= CC.jatah(t)) return tolak('PENUH'); if (!tulis) return undefined;
