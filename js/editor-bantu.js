@@ -32,7 +32,7 @@ Aksi.edRata = function (b) {
 /* ---------- garis bantu: menempel ke tepi/tengah bagian dan ke unsur lain. Tahan Alt untuk bebas. */
 function siapJepret(e, kec) {
   var S = elBag(), R = S.getBoundingClientRect(), W = S.clientWidth, H = S.clientHeight, X = [[W / 2, 0, H, 1], [0, 0, H], [W, 0, H]], Y = [[H / 2, 0, W, 1], [0, 0, W], [H, 0, W]], n = 0;
-  Array.from(S.querySelectorAll('.hs,[data-k]')).forEach(function (x) { if (x === e || (kec && kec.indexOf(x) > -1) || x.contains(e) || n > 60 || x.hidden || (E.k && e.classList.contains('bk') && x.dataset.k === E.k.k)) return; var q = kotakLayar(x, R); if (q.w < 2 || q.h < 2) return; n++; [q.l, q.l + q.w / 2, q.l + q.w].forEach(function (v) { X.push([v, q.t, q.t + q.h]); }); [q.t, q.t + q.h / 2, q.t + q.h].forEach(function (v) { Y.push([v, q.l, q.l + q.w]); }); });
+  Array.from(S.querySelectorAll('.hs,[data-k]')).forEach(function (x) { if (x === e || (kec && kec.indexOf(x) > -1) || x.contains(e) || n > 60 || x.hidden || x.ownerDocument.defaultView.getComputedStyle(x).visibility === 'hidden' || (E.k && e.classList.contains('bk') && x.dataset.k === E.k.k)) return; var q = kotakLayar(x, R); if (q.w < 2 || q.h < 2) return; n++; [q.l, q.l + q.w / 2, q.l + q.w].forEach(function (v) { X.push([v, q.t, q.t + q.h]); }); [q.t, q.t + q.h / 2, q.t + q.h].forEach(function (v) { Y.push([v, q.l, q.l + q.w]); }); });
   return { r: kotakLayar(e, R), X: X, Y: Y, S: S };
 }
 function jepret(J, dx, dy, tol) {
@@ -75,7 +75,7 @@ function ambilSalinan() {
 Aksi.edSalin = function () { var L = banyak(); if (L) { L = salinanBanyak(L); if (!L.length) return toast('Isi bawaan disalin satu per satu.'); KLIP = { L: L, b: E.b, n: 0 }; return toast(L.length + ' elemen disalin'); } if (!bisaSalin()) return toast('Ini tidak bisa disalin.'); KLIP = { L: [ambilSalinan()], b: E.b, n: 0 }; gambarBilah(); toast('Disalin'); };
 Aksi.edPotong = function () { if (banyak()) { Aksi.edSalin(); if (KLIP) KLIP.b = ''; return Aksi.bnHapus(); } var h = hs(); if (!h) return Aksi.edSalin(); if (h.kunci) return toast('Buka kuncinya dulu.'); KLIP = { L: [Templat.salin(h)], b: '', n: 0 }; Aksi.hsHapus(); };
 Aksi.edTempel = function () {
-  if (!KLIP) return; var b = bg(), S = elBag(), L = salinanBanyak(KLIP.L.map(function (h) { return { P: 'H', o: h }; })), g = 0; if (b.hiasan.length + L.length > 40) return toast('Maksimal 40 hiasan per halaman.', 'salah'); catat(); if (KLIP.b === E.b) g = 4 * ++KLIP.n;
+  if (!KLIP) return; var b = bg(), S = elBag(), L = salinanBanyak(KLIP.L.map(function (h) { return { P: 'H', o: h }; })), g = 0; if (b.hiasan.length + L.length > maksHias()) return toast('Maksimal ' + maksHias() + ' hiasan per halaman.', 'salah'); catat(); if (KLIP.b === E.b) g = 4 * ++KLIP.n;
   L.forEach(function (h) { h.id = 'h' + Templat.id(); h.kunci = 0; h.sembunyi = 0; if (L.length === 1) delete h.grup; if (g) { h.x = bulat(h.x + g); h.y = bulat(h.y + (h.dasar ? -g : g)); } else if (S && !h.dasar && h.y / 100 * S.clientWidth > S.clientHeight - 40) h.y = bulat(S.clientHeight / S.clientWidth * 40); b.hiasan.push(h); });
   gambarBagian(); berubah(); if (L.length > 1) return pilihBanyak(L.map(function (h) { return 'h:' + h.id; })); E.h = L[0].id; E.k = null; E.kanan = tabHias(L[0].aset); tandaiKanvas(); gambarKiri(); gambarKanan(); keKanvas(elHs(), true, true); sisiUnsur();
 };

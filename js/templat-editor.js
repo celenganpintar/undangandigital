@@ -10,7 +10,7 @@ function templatLain(l) { return (l || []).filter(function (t) { return !t.kode;
 function semuaTemplat(l) { return templatBawaan().concat(templatLain(l).filter(function (t) { return t.status === 'TERBIT'; })); }
 /* yang bisa dicoba pengunjung di halaman depan */
 function templatDepan() { return semuaTemplat(barisTemplat()).filter(function (t) { return t.depan; }); }
-function gambarTemplat(t, atr) { return Media.urai(t.ref) ? '<img alt="" ' + (atr || 'data-ref') + '="' + esc(t.ref) + '">' : t.gambar ? '<img src="' + t.gambar + '" alt="" loading="lazy">' : mini({ nama: t.nama, warna: t.warna }); }
+function gambarTemplat(t, atr) { return Media.urai(t.ref) ? '<img alt="" ' + (atr || 'data-ref') + '="' + esc(t.ref) + '">' : t.gambar ? '<img src="' + t.gambar + '" alt="">' : mini({ nama: t.nama, warna: t.warna }); }
 
 /* memindahkan gaya (warna, font, latar, hiasan) dari sebuah desain; isi tulisan tidak disentuh */
 function pakaiGaya(x, d) {
@@ -24,7 +24,9 @@ function desainBawaan(t, j) {
 }
 
 /* ---------- kartu dan menu di halaman Template */
-function kartuTemplat(t, a) { return '<button type="button" class="kartu tpl" data-t="' + esc(t.id) + '"' + (a ? ' data-a="' + a + '"' : '') + '><div class="gb">' + gambarTemplat(t) + '</div><div style="padding:12px 14px"><b>' + esc(t.nama) + '</b><p class="kcl redup">' + esc(t.ket || t.kategori || '') + '</p></div></button>'; }
+function kartuTemplat(t, a) { return '<button type="button" class="kartu tpl" data-t="' + esc(t.id) + '"' + (a ? ' data-a="' + a + '"' : '') + '><div class="gb">' + (Media.urai(t.ref) ? mini({ nama: t.nama, warna: t.warna }) : '') + gambarTemplat(t) + '</div><div style="padding:12px 14px"><b>' + esc(t.nama) + '</b><p class="kcl redup">' + esc(t.ket || t.kategori || '') + '</p></div></button>'; }
+/* gambar kartu diambil lebih dulu di latar, supaya menu Template langsung terisi saat pertama dibuka */
+function siapkanGambarTemplat() { if (siapkanGambarTemplat.sudah || !Sesi.token) return; var L = templatLain(barisTemplat()).concat(templatBawaan()).filter(function (t) { return Media.urai(t.ref); }).slice(0, 16); if (!L.length) return; siapkanGambarTemplat.sudah = true; var w = document.createElement('div'); w.hidden = true; w.setAttribute('aria-hidden', 'true'); document.body.appendChild(w); L.forEach(function (t, i) { setTimeout(function () { var g = new Image(); w.appendChild(g); Media.gambar(g, t.ref, 480); }, i * 150); }); setTimeout(function () { w.remove(); }, 40000); }
 function bolehTemplat(t) { return t.platform ? Sesi.admin() : true; }
 function kartuKelola(t) {
   if (!bolehTemplat(t)) return kartuTemplat(t, 'lihatTemplat'); return '<div class="tpl-w' + (t.status === 'TERBIT' ? '' : ' mati') + '">' + kartuTemplat(t, 'lihatTemplat') + '<button type="button" class="tb i tpl-m" data-a="menuTemplat" data-m="' + esc(t.id) + '" aria-label="Kelola template ' + esc(t.nama) + '">' + ik('titik') + '</button>' + (Sesi.admin() && t.depan && t.status === 'TERBIT' ? '<span class="tpl-d">Halaman depan</span>' : '') + '</div>';

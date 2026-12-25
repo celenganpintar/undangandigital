@@ -4,7 +4,7 @@ var RX_DATA = /\{\{\s*[a-z0-9_]+\s*(?:\|\s*[a-z]+\s*)?\}\}/g, NOL = '\u200B';
 
 /* ---------- daftar data acara yang bisa disisipkan */
 function labelData() { var L = { tamu: 'Nama tamu' }; E.jenis.skema.forEach(function (s) { L[s.k] = s.label; }); return L; }
-function nilaiData(t) { return U.isi(t, Object.assign({}, E.d.acara, { tamu: 'Bapak Ahmad & Keluarga' }), labelData()); }
+function nilaiData(t) { return U.isi(t, Object.assign({}, St3 && St3.acara || E.d.acara, { tamu: 'Bapak Ahmad & Keluarga' }), labelData()); }
 function daftarData() {
   var L = [], f = String(E.jenis.format_judul || ''), S = E.jenis.skema, isi = function (v) { var n = U.isi(v, Object.assign({}, E.d.acara, { tamu: 'Bapak Ahmad & Keluarga' })).trim(); return /[^\s&]/.test(n) ? n : ''; };
   if ((f.match(RX_DATA) || []).length > 1) L.push({ t: /pria/.test(f) ? 'Nama kedua mempelai' : 'Nama di judul', v: f, c: 'pengantin pasangan nama berdua' });
@@ -23,6 +23,8 @@ function Ketik(e, o) {
   var s = this, d = e.ownerDocument; s.e = e; s.o = o; s.u = []; s.r = []; s.a = s.z = 0; s.lepasan = [];
   var on = function (t, n, f) { t.addEventListener(n, f); s.lepasan.push(function () { t.removeEventListener(n, f); }); };
   e.contentEditable = 'true'; e.spellcheck = false; e.setAttribute('role', 'textbox'); e.setAttribute('autocapitalize', 'sentences'); if (o.baris) e.setAttribute('aria-multiline', 'true');
+  /* mengetuk label data: kursor diletakkan sesudahnya, jadi kotak selalu siap diketik */
+  on(e, 'click', function (y) { var l = y.target.closest && y.target.closest('.lbd'); if (!l || d.activeElement === e && !d.getSelection().isCollapsed) return; e.focus({ preventScroll: true }); s.atur(s.jarak(l, 0, true)); s.pilih(); });
   on(e, 'beforeinput', function (y) { s.sebelum(y); });
   on(e, 'input', function (y) { y.stopPropagation(); if (s.sendiri) return; var q = s.baca(e); if (q.t.length > o.maks) { q.t = q.t.slice(0, o.maks); q.G = q.G.slice(0, o.maks); s.t = q.t; s.G = q.G; s.lukis(); s.atur(q.t.length); return s.kabari(); } if (q.t === s.t && q.G.join() === s.G.join()) return; s.catat('ketik'); s.t = q.t; s.G = q.G; s.pilih(); s.kabari(); if (!s.susun) s.saran(); });
   on(e, 'compositionstart', function () { s.susun = true; }); on(e, 'compositionend', function () { s.susun = false; s.pilih(); s.saran(); });
@@ -152,7 +154,7 @@ document.addEventListener('mousedown', function (e) { if (E && E.sn && e.target.
 function isianKetik(p, o) { return '<div class="ktk" data-p="' + p + '" data-baris="' + (o.area || '') + '" data-maks="' + (o.area ? 3000 : 500) + '" data-ph="' + esc(o.ph || '') + '" aria-label="' + esc(o.label) + '"' + (o.area ? ' style="min-height:' + (o.area * 24 + 22) + 'px"' : '') + '></div><button type="button" class="tb k t dt" data-a="blData" data-ke="' + p + '">' + ik('tambah') + 'Data</button>'; }
 function pasangIsian(w) {
   $$('.ktk[data-p]', w).forEach(function (e) {
-    if (e.__k) return; var p = e.dataset.p, H = p === 'H.tk'; e.__k = new Ketik(e, { baris: !!e.dataset.baris, maks: +e.dataset.maks, kaya: H, ambil: function () { return H ? hs() || {} : { tk: lihat(p) }; },
+    if (e.__k || /^D\.bagian\./.test(e.dataset.p)) return; var p = e.dataset.p, H = p === 'H.tk'; e.__k = new Ketik(e, { baris: !!e.dataset.baris, maks: +e.dataset.maks, kaya: H, ambil: function () { return H ? hs() || {} : { tk: lihat(p) }; },
       simpan: function (tk, tr) { catat(p); if (H) { var h = hs(); if (!h) return; if (tr) h.tr = tr; else delete h.tr; } tulis(p, tk); terapkan(p); }, selesai: function () { }, hias: function (s, g) { if (g.b) s.style.fontWeight = 700; if (g.i) s.style.fontStyle = 'italic'; } });
     e.addEventListener('focus', function () { if (E && E.sn) akhiriSunting(); });
   });

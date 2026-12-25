@@ -47,7 +47,7 @@ function gambarBilah() {
     var teks = h.aset === 'teks', btk = Bentuk.nama(h.aset), wr = /^orn:/.test(h.aset) ? (Ornamen.daftar[h.aset.slice(4)] || { warna: [] }).warna : [];
     if (teks) s += T('edit', 'Edit', 'teks', 'H.tk') + t('huruf', 'Font', 'data-a="edFont" data-p="H.ts.f" data-k="1"') + W('Warna', 'H.ts.w', w0.utama) + (innerWidth <= 900 || innerWidth >= 1480 ? t('data', 'Data', 'data-a="blData"') : '') + uk('H.ts.uk', 7, 3.9, 1) + alat('H.ts') + t('spasi', 'Spasi', 'data-a="blSpasi"') + t('efek', 'Efek', 'data-a="blEfek"');
     else if (btk) s += t('foto', (h.bt || {}).foto ? 'Ganti foto' : 'Isi foto', 'data-a="edFoto" data-p="H.bt.foto"') + W('Warna', 'H.bt.w', w0.aksen) + T('kotak', 'Bentuk', 'bentuk') + flt + uk('H.lebar', 30);
-    else s += (wr.length ? W('Warna', 'H.warna.0', (h.warna || wr)[0]) : '') + flt + uk('H.lebar', 30) + t('balik', 'Balik', 'data-a="hsBalik"');
+    else s += t('segar', 'Ganti', 'data-a="edGanti"') + (wr.length ? W('Warna', 'H.warna.0', (h.warna || wr)[0]) : '') + flt + uk('H.lebar', 30) + t('balik', 'Balik', 'data-a="hsBalik"');
     s += S + t('r-tengah', 'Ratakan', 'data-a="blRata"') + (teks && innerWidth > 900 && innerWidth < 1480 ? '' : t('lapis', 'Lapisan', 'data-a="blLapis"')) + T('geser4', 'Posisi', 'posisi') + T('bunga', 'Animasi', 'gerak') + S + (teks || btk ? rol : '') + dh + lain;
   } else if (k) {
     var foto = /^(wf|ft|sbk|amp)/.test(k.split('_').pop()), isi = isianBlok(b, k), tx = teksBlok(k), mt = nilaiBlok().sembunyi;

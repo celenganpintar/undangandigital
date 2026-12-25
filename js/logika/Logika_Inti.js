@@ -73,7 +73,7 @@ CC.A['auth.darurat'] = {
     return { token: CC.terbitkanToken(u) };
   }
 };
-CC.A['auth.boot'] = { fn: function (ctx) { return { me: CC.sayaPublik(ctx.me), nama_aplikasi: CC.setelan('nama_aplikasi', 'Undangan Digital'), kontak_admin: CC.setelan('kontak_admin'), pesan_wa: CC.setelan('pesan_wa', CC.PESAN_WA) }; } };
+CC.A['auth.boot'] = { fn: function (ctx) { return { me: CC.sayaPublik(ctx.me), batas_hiasan: CC.BATAS_HIASAN, nama_aplikasi: CC.setelan('nama_aplikasi', 'Undangan Digital'), kontak_admin: CC.setelan('kontak_admin'), pesan_wa: CC.setelan('pesan_wa', CC.PESAN_WA) }; } };
 CC.A['auth.keluarSemua'] = { tulis: true, fn: function (ctx) { CC.env.db.update('PENGGUNA', ctx.me.id, { sesi_min: Date.now() }); return true; } };
 CC.A['profil.simpan'] = { tulis: true, fn: function (ctx, p) { var n = CC.util.teks(p.nama, 80); if (!n) throw CC.galat('VALIDASI', 'Nama wajib diisi.', { nama: 'Wajib diisi' }); CC.env.db.update('PENGGUNA', ctx.me.id, { nama: n }); return true; } };
 

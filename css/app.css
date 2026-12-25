@@ -91,3 +91,6 @@ input[type=checkbox]{width:19px;height:19px;accent-color:var(--biru);flex:none;m
 @media(max-width:760px){.lp2{grid-template-columns:minmax(0,1fr)}.lpv{order:-1}.lp2.ketik .lpv{position:relative}.badan:has(.lpv){scroll-padding-top:258px}.lpv .layar{min-height:0;height:240px;padding:12px;font-size:12px;gap:6px}.lpv .layar h1{font-size:19px}.lpv .lpg{max-height:110px}.lpv .lpk{padding:14px 12px;gap:8px}}
 /* kelola template */
 .tpl-w{position:relative;min-width:0;display:grid}.tpl-w.mati>.tpl{opacity:.6}.tpl-m{position:absolute;right:10px;top:10px;border-radius:50%;box-shadow:0 4px 14px rgba(20,30,50,.18)}.tpl-d{position:absolute;left:10px;top:14px;background:#1C2230;color:#fff;font-size:12px;font-weight:600;border-radius:99px;padding:4px 11px;pointer-events:none}
+
+/* v2.9.0: warna template tampil dulu, gambarnya menyusul di atasnya */
+.tpl .gb>*{grid-area:1/1;min-width:0;min-height:0}.tpl .gb>img{position:relative;z-index:1}

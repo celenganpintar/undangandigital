@@ -1,5 +1,5 @@
 /* sw.js — hanya menyimpan berkas tampilan dashboard. Data dari server dan halaman undangan tidak pernah disimpan di sini. Naikkan VERSI setiap rilis. */
-var VERSI = 'ud-2.7.0';
+var VERSI = 'ud-2.9.0';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x.indexOf('ud-') === 0 && x !== VERSI; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {

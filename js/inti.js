@@ -1,5 +1,5 @@
 /* inti.js — mesin dashboard: data tampil seketika dari cache lalu disegarkan di latar, router, modal, dan alat bantu. */
-var U = CC.util, VERSI = '2.7.0';
+var U = CC.util, VERSI = '2.9.0';
 function esc(v) { return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -183,11 +183,11 @@ var Unggah = {
   svg: function (t) { var d = new DOMParser().parseFromString(t, 'image/svg+xml'), r = d.documentElement; if (d.querySelector('parsererror') || r.nodeName.toLowerCase() !== 'svg') throw new Error('Berkas SVG tidak bisa dibaca.'); Array.from(d.querySelectorAll('script,foreignObject,iframe,embed,object,audio,video')).forEach(function (e) { e.remove(); }); Array.from(d.querySelectorAll('*')).forEach(function (e) { Array.from(e.attributes).forEach(function (a) { if (/^on/i.test(a.name) || (/href$/i.test(a.name) && !/^(#|data:image\/(png|jpe?g|webp);)/i.test(a.value.trim())) || /javascript:/i.test(a.value)) e.removeAttribute(a.name); }); }); if (!r.getAttribute('viewBox') && r.getAttribute('width')) r.setAttribute('viewBox', '0 0 ' + parseFloat(r.getAttribute('width')) + ' ' + parseFloat(r.getAttribute('height') || r.getAttribute('width'))); return new XMLSerializer().serializeToString(d); },
   kecilkan: function (h, jenis) {
     var url = URL.createObjectURL(h.blob), g = new Image(); return new Promise(function (ok, no) { g.onload = ok; g.onerror = function () { no(new Error('Gambar tidak bisa dibaca.')); }; g.src = url; }).then(function () {
-      var maks = jenis === 'FOTO' || jenis === 'LATAR' ? 1600 : 1100, k = Math.min(1, maks / Math.max(g.naturalWidth, g.naturalHeight)), foto = jenis === 'FOTO' || jenis === 'LATAR';
+      var maks = 1600, k = Math.min(1, maks / Math.max(g.naturalWidth, g.naturalHeight)), foto = jenis === 'FOTO' || jenis === 'LATAR';
       if (k === 1 && h.blob.size < 200000) { URL.revokeObjectURL(url); return h; }
       var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(g.naturalWidth * k)); c.height = Math.max(1, Math.round(g.naturalHeight * k)); var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(g, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
       var coba = function (m, q) { return new Promise(function (ok) { c.toBlob(ok, m, q); }); }, turun = function (m, q) { return coba(m, q).then(function (b) { return b && b.type === m && b.size > 500000 && q > .5 ? turun(m, q - .12) : b; }); };
-      return turun('image/webp', .84).then(function (b) { if (b && b.type === 'image/webp') return { b: b, f: 'webp' }; return foto ? turun('image/jpeg', .84).then(function (y) { return { b: y, f: 'jpg' }; }) : coba('image/png').then(function (y) { return { b: y, f: 'png' }; }); }).then(function (r) { if (r.b && (r.b.size < h.blob.size || k < 1)) { h.blob = r.b; h.format = r.f; } return h; });
+      return turun('image/webp', .84).then(function (b) { if (b && b.type === 'image/webp') return { b: b, f: 'webp' }; return foto ? turun('image/jpeg', .84).then(function (y) { return { b: y, f: 'jpg' }; }) : coba('image/png').then(function (y) { if (y && y.size > 1900000 && Math.max(c.width, c.height) > 1100) { var n = 1100 / Math.max(c.width, c.height), c2 = document.createElement('canvas'); c2.width = Math.round(c.width * n); c2.height = Math.round(c.height * n); var x2 = c2.getContext('2d'); x2.imageSmoothingQuality = 'high'; x2.drawImage(c, 0, 0, c2.width, c2.height); c = c2; return coba('image/png').then(function (r) { return { b: r, f: 'png' }; }); } return { b: y, f: 'png' }; }); }).then(function (r) { if (r.b && (r.b.size < h.blob.size || k < 1)) { h.blob = r.b; h.format = r.f; } return h; });
     });
   },
   kirim: function (h, jenis, o) {

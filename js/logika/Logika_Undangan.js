@@ -18,6 +18,7 @@ CC.cekSlug = function (s, kecuali) {
 };
 
 /* Menyaring desain dari browser: hanya struktur & ukuran wajar yang diterima. Nilai CSS dan tautan diperiksa lagi saat ditampilkan. */
+CC.BATAS_HIASAN = 80;
 CC.bersihDesain = function (d) {
   var n = 0;
   function saring(v, dalam) {
@@ -37,7 +38,7 @@ CC.bersihDesain = function (d) {
   o.bagian.forEach(function (b) {
     if (!b || CC.TIPE_BAGIAN.indexOf(b.tipe) < 0) throw CC.galat('VALIDASI', 'Ada bagian yang tidak dikenal.');
     if (!b.id || id[b.id]) b.id = 'b' + CC.env.acak(8); id[b.id] = 1;
-    b.hiasan = (Array.isArray(b.hiasan) ? b.hiasan : []).slice(0, 40);
+    b.hiasan = (Array.isArray(b.hiasan) ? b.hiasan : []).slice(0, CC.BATAS_HIASAN);
   });
   o.acara = o.acara && typeof o.acara === 'object' && !Array.isArray(o.acara) ? o.acara : {};
   if (JSON.stringify(o).length > 400000) throw CC.galat('VALIDASI', 'Desain terlalu besar.');

@@ -44,12 +44,13 @@ var Media = {
   },
   /* Foto diam lewat CDN gambar Google (ukuran mengikuti layar); bila gagal, pakai jalur cadangan. */
   gambar: function (img, ref, lebar) {
-    var u = this.urai(ref), self = this, asli = function () { img.onerror = null; return self.muat(ref).then(function (x) { img.src = x; }).catch(function () { img.classList.add('gagal'); }); };
+    var u = this.urai(ref), self = this, coba = 0, awal = null, asli = function () { img.onerror = null; return self.muat(ref).then(function (x) { img.classList.remove('gagal'); img.onerror = ulang; img.src = x; }).catch(ulang); }, ulang = function () { img.onerror = null; img.classList.add('gagal'); if (coba++ < 4) setTimeout(function () { if (img.isConnected && !img.naturalWidth) { img.classList.remove('gagal'); (awal || asli)(); } }, 900 * coba); };
+    /* Drive kadang menolak atau menggantung permintaan pertama: tiap langkah punya batas tunggu, lalu semuanya dicoba lagi beberapa kali */
+    var pasang = function (src, lalu) { img.onerror = lalu; img.src = src; setTimeout(function () { if (img.getAttribute('src') === src && img.isConnected && img.loading !== 'lazy' && !img.naturalWidth) lalu(); }, 5000); };
     if (!u) return; if (KONFIG.DEMO || u.gerak || u.f === 'gif' || u.f === 'svg' || u.f === 'json') return asli();
     if (this.c[u.id]) return asli();                               // baru diunggah atau sudah pernah dimuat: berkas asli sudah ada di browser
     img.referrerPolicy = 'no-referrer';
-    img.onerror = function () { img.onerror = asli; img.src = 'https://drive.google.com/thumbnail?id=' + u.id + '&sz=w' + lebar; };
-    img.src = 'https://lh3.googleusercontent.com/d/' + u.id + '=w' + lebar;
+    awal = function () { pasang('https://lh3.googleusercontent.com/d/' + u.id + '=w' + lebar, function () { pasang('https://drive.google.com/thumbnail?id=' + u.id + '&sz=w' + lebar, asli); }); }; awal();
     /* salinan kecil dari Google bisa menghitamkan bagian transparan. Hiasan dan logo (PNG/WebP) memakai berkas asli;
        pemeriksaan ditunda sesaat karena gambar baru dipasang ke tempatnya setelah fungsi ini selesai. */
     if (u.f === 'png' || u.f === 'webp') { var kecil = img.src, gagal = img.onerror; Promise.resolve().then(function () {
@@ -57,7 +58,7 @@ var Media = {
       return self.muat(ref).then(function (x) { img.src = x; }, function () { img.onerror = gagal; img.src = kecil; });
     }); }
   },
-  lebar: function (css) { var x = css * Math.min(window.devicePixelRatio || 1, 2.5); return x <= 480 ? 480 : x <= 800 ? 800 : 1200; }
+  lebar: function (css) { var x = css * Math.min(window.devicePixelRatio || 1, 2.5); return x <= 480 ? 480 : x <= 800 ? 800 : x <= 1200 ? 1200 : 1600; }
 };
 
 /* ---- Font: pilihan Google Fonts + font unggahan sendiri */
