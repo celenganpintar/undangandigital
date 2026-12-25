@@ -18,7 +18,9 @@ module.exports = async (req, res) => {
     const tgl = t ? new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(Date.UTC(+t[1], +t[2] - 1, +t[3]))) : '';
     og = `<meta property="og:type" content="website"><meta property="og:title" content="Undangan ${esc(d.judul)}"><meta property="og:description" content="${esc(tgl ? tgl + '. ' : '')}Ketuk untuk membuka undangan Anda.">${g ? `<meta property="og:image" content="https://lh3.googleusercontent.com/d/${g[1]}=w1200">` : ''}${g && ((d.desain || {}).pratinjau || {}).ref === d.gambar ? '<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : ''}<meta name="twitter:card" content="${g ? 'summary_large_image' : 'summary'}">`;
   }
-  const kepala = '<base href="/u/">' + `<script>window.__VERCEL__=1;window.__LINK__=${json([slug, /^[A-Za-z0-9]{10}$/.test(kode) ? kode : ''])};${d ? 'window.__AWAL__=' + json(d) : ''}</script>`;
+  /* warna latar loading buatan sendiri dipasang sejak cat pertama, sebelum skrip berjalan */
+  const tm = d && (d.desain ? d.desain.tema : d.muat ? { muat: d.muat.m, warna: d.muat.warna } : null), hx = (v) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : '', lt = tm && tm.muat && tm.muat.on ? hx(tm.muat.lt) || hx((tm.warna || {}).latar) : '';
+  const kepala = '<base href="/u/">' + (lt ? `<style id="lmb">body,#undangan>#tunggu{background:${lt}!important}</style>` : '') + `<script>window.__VERCEL__=1;window.__LINK__=${json([slug, /^[A-Za-z0-9]{10}$/.test(kode) ? kode : ''])};${d ? 'window.__AWAL__=' + json(d) : ''}</script>`;
   let h = html.replace('<meta charset="utf-8">', () => '<meta charset="utf-8">' + kepala);
   if (og) h = h.replace(/<!--OG-->[\s\S]*?<!--\/OG-->/, () => og).replace(/<title>.*?<\/title>/, () => `<title>Undangan ${esc(d.judul)}</title>`);
   res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('X-Robots-Tag', 'noindex, nofollow');

@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var root = document.getElementById('undangan'), q = location.search, sp = new URLSearchParams(q);
-  document.getElementById('tunggu').innerHTML = Ornamen.svg('segel') + '<p>Membuka undangan…</p>';
   function layar(j, t, ulang) { root.className = ''; root.innerHTML = '<div class="layar">' + Ornamen.svg('zaitun') + '<h1></h1><p></p></div>'; root.querySelector('h1').textContent = j; root.querySelector('p').textContent = t; if (ulang) { var b = document.createElement('button'); b.textContent = 'Coba lagi'; b.style.cssText = 'font:inherit;min-height:48px;padding:8px 26px;border-radius:99px;border:1.5px solid #4A5239;background:#4A5239;color:#fff'; b.onclick = function () { location.reload(); }; root.querySelector('.layar').appendChild(b); } }
+  if (!sp.has('bingkai') && document.getElementById('tunggu')) document.getElementById('tunggu').innerHTML = Ornamen.svg('segel') + '<p>Membuka undangan…</p>';
   /* Kanvas editor & galeri template: induknya yang menggambar */
   if (sp.has('bingkai')) { root.textContent = ''; window.siapBingkai = true; if (parent !== window && parent.saatBingkaiSiap) parent.saatBingkaiSiap(window); return; }
   function siap(f) { if (KONFIG.DEMO) muatSkrip('js/demo.js').then(function () { return Demo.siap(); }).then(f).catch(function (e) { layar('Undangan tidak dapat dibuka', e.message, true); }); else f(); }
@@ -28,7 +28,8 @@
       if (d.keadaan === 'BELUM') return layar('Undangan belum tersedia', 'Pemilik undangan masih menyiapkannya. Silakan buka lagi nanti.');
       if (d.keadaan === 'BERAKHIR') return layar('Undangan sudah berakhir', 'Terima kasih atas doa dan perhatian Anda.');
       if (d.keadaan !== 'ADA') return layar('Undangan tidak ditemukan', 'Periksa kembali link yang Anda terima.');
-      document.title = 'Undangan ' + d.judul; root.textContent = '';
+      document.title = 'Undangan ' + d.judul; LayarMuat.selesai(root, draf ? '' : slug, d.desain, function () {
+      root.textContent = '';
       var S = Undangan.tampil(root, d.desain, {
         judul: d.judul, memuatTamu: !draf, kode: kode, contoh: false,
         kirimRsvp: function (p) { return aksi('publik.rsvp', p); }, kirimUcapan: function (p) { return aksi('publik.ucapan', p); },
@@ -37,6 +38,7 @@
       window.S = S; tamuJ.then(function (t) { S.setTamu(draf ? { nama: 'Bapak Ahmad & Keluarga', batas: 3 } : t && t.tamu, t ? t.ucapan : [], t && t.ditutup); }).catch(function () { S.setTamu(null, [], false); });
       var idle = window.requestIdleCallback || function (f) { setTimeout(f, 1200); }; if (!(navigator.connection && navigator.connection.saveData)) idle(function () { S.siapkanMusik(); });
       if (draf || d.pemilik) { var p = document.createElement('div'); p.textContent = draf ? 'Pratinjau draf · berlaku 24 jam' : 'Anda membuka sebagai pemilik · jatah tamu tidak berkurang'; p.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:60;background:#1C2230;color:#fff;font:600 13px/28px system-ui;text-align:center;pointer-events:none'; document.body.appendChild(p); }
+      });
     }).catch(function (e) { layar('Undangan tidak dapat dibuka', e.message, true); });
   });
 })();

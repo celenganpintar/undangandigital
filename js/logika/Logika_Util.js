@@ -40,6 +40,12 @@ CC.util = {
     });
   },
   namaTamu: function (t) { return ((t.sapaan ? t.sapaan + ' ' : '') + t.nama).trim(); },
+  /* layar loading buatan sendiri: hanya bagian yang boleh tampil sebelum undangan dibuka. null = pakai bawaan */
+  muat: function (d) {
+    var m = d && d.tema && d.tema.muat, o, a = (d && d.acara) || {}, T = (d && d.tema) || {}; if (!m || typeof m !== 'object' || !m.on) return null; o = JSON.parse(JSON.stringify(m));
+    var ini = [a.panggilan_pria, a.panggilan_wanita, a.panggilan_anak, a.panggilan].map(function (n) { return String(n || '').trim().charAt(0).toUpperCase(); }).filter(Boolean).slice(0, 2).join(' & ');
+    return { m: o, teks: this.isi(String(m.teks || ''), a).trim().slice(0, 200), ini: ini, warna: T.warna || {}, font: { judul: (T.font || {}).judul || '' } };
+  },
   uid: function (v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{8,48}$/.test(v); },
   json: function (s, d) { try { var o = JSON.parse(s); return o === null || o === undefined ? d : o; } catch (e) { return d; } }
 };

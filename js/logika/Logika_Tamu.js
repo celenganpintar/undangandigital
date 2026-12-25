@@ -116,7 +116,7 @@ CC.A['publik.desain'] = {
     if (u.status !== 'TERBIT') return { keadaan: u.status === 'NONAKTIF' ? 'BERAKHIR' : 'BELUM' };
     var d = CC.env.desain.baca('UNDANGAN', u.id, 'TERBIT'); if (!d) return { keadaan: 'BELUM' };
     var o = { keadaan: 'ADA', slug: u.slug, judul: u.judul_pratinjau || u.judul, gambar: CC.gambarWa(d.isi) || u.gambar_pratinjau, tanggal: u.tanggal_acara, batas_rsvp: u.batas_rsvp, versi: u.versi_terbit, desain: d.isi };
-    if (CC.privat(u) && !(ctx && ctx.boleh)) { o.keadaan = 'PRIVAT'; delete o.desain; delete o.batas_rsvp; }        // isi undangan tidak pernah dikirim sebelum perangkatnya diperiksa
+    if (CC.privat(u) && !(ctx && ctx.boleh)) { o.keadaan = 'PRIVAT'; o.muat = CC.util.muat(o.desain); delete o.desain; delete o.batas_rsvp; }        // isi undangan tidak pernah dikirim sebelum perangkatnya diperiksa
     return o;
   }
 };
