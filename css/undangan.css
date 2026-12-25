@@ -198,3 +198,13 @@ html.magnet .und:not(.terkunci)>.bag::after{content:"";position:absolute;left:0;
 .b-sampul.v-kiri .isi{justify-content:flex-end;text-align:left;gap:20px}.b-sampul.v-kiri .sa{margin-top:auto}.b-sampul.v-kiri .sa,.b-sampul.v-kiri .sb{justify-items:start}.b-sampul.v-kiri .sapa{text-align:left;background:none!important;backdrop-filter:none;padding:0;border-left:3px solid var(--aksen);border-radius:0;padding-left:14px}.b-sampul.v-kiri .buka{width:auto}
 .b-sampul.v-bebas .isi{justify-content:flex-end}
 .lwt{position:absolute;z-index:900;top:max(14px,calc(env(safe-area-inset-top) + 8px));right:14px;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:rgba(12,14,22,.5);color:#fff!important;font:600 14.5px var(--fi);cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+.membuka *{animation-play-state:paused!important}
+
+/* v2.10.0: sampul dibuka dengan ketuk, geser, atau tahan */
+.b-sampul.cb-geser,.b-sampul.cb-tahan{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.b-sampul.cb-ketuk{cursor:pointer}.b-sampul.cb-geser{cursor:grab}
+.ajak-b{animation:ajakb 2.4s ease-in-out infinite}@keyframes ajakb{0%,60%,100%{scale:1}72%{scale:1.05}84%{scale:.985}}
+.b-sampul .tb.buka.ptj,.b-sampul .tb.buka.ptj span{color:var(--teks0)!important}.b-sampul .buka.ptj{width:auto;min-width:0;padding:10px 20px;border:1px solid color-mix(in srgb,var(--aksen0) 55%,transparent);border-radius:99px;background:color-mix(in srgb,var(--kartu) 94%,transparent);font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,.14)}.ptj svg{color:var(--aksen0)}.und:not(.edit) .pt-geser svg{animation:geserb 1.8s ease-in-out infinite}@keyframes geserb{0%,100%{translate:-5px 0}50%{translate:5px 0}}
+.und:not(.edit) .hs[data-pr=gulungan]>.hs-g{clip-path:inset(50% 0)}.und:not(.edit) .hs[data-pr=muncul]>.hs-g{opacity:0}.edit .hs[data-pr=gulungan]>.hs-g{opacity:.3}.edit .hs[data-pr=muncul]>.hs-g{opacity:.6}
+@media (max-height:660px){.b-sampul.v-bebas:has(.ptj) .sapa{padding-block:8px}.b-sampul.v-bebas:has(.ptj) .nt{font-size:20px}.b-sampul.v-bebas:has(.ptj) .sb{gap:9px}}
+@media (prefers-reduced-motion:reduce){.ajak-b,.ptj svg{animation:none!important}}

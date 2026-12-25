@@ -1,5 +1,5 @@
 /* inti.js — mesin dashboard: data tampil seketika dari cache lalu disegarkan di latar, router, modal, dan alat bantu. */
-var U = CC.util, VERSI = '2.9.0';
+var U = CC.util, VERSI = '2.10.0';
 function esc(v) { return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }

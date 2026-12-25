@@ -51,7 +51,7 @@ Aksi.edRiwayat = function () {
 };
 
 /* ---------- elemen: bawaan digabung dengan koleksi yang diunggah admin untuk semua pengguna */
-var KATEGORI_ELEMEN = ['Bunga', 'Daun', 'Rangkaian', 'Bingkai', 'Bergerak', 'Aksen', 'Latar 3D', 'Orang', 'Lainnya'];
+var KATEGORI_ELEMEN = ['Bunga', 'Daun', 'Rangkaian', 'Sampul', 'Bingkai', 'Bergerak', 'Aksen', 'Latar 3D', 'Orang', 'Lainnya'];
 function kelompokElemen() {
   var K = {}, D = Ornamen.daftar, a = (Data.ada('aset.list', {}) || []).filter(function (x) { return x.platform && /^(ANIMASI|BINGKAI|LATAR|FOTO)$/.test(x.jenis); }), b = {}; a.forEach(function (x) { var g = x.kategori || (x.jenis === 'BINGKAI' ? 'Bingkai' : 'Lainnya'); (b[g] = b[g] || []).push({ r: x.ref, n: x.nama, h: x.format === 'json' ? ik('main') : '<img alt="" loading="lazy" data-ref="' + esc(x.ref) + '">' }); });
   Object.keys(D).forEach(function (k) { var g = D[k].kelompok; (K[g] = K[g] || []).push({ r: 'orn:' + k, n: D[k].label, h: Ornamen.svg(k) }); });
