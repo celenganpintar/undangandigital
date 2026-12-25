@@ -4,7 +4,7 @@ var Templat = (function () {
   var F = function (k, label, t, extra) { return Object.assign({ k: k, label: label, t: t || 'teks' }, extra); };
   var L = function (k, label, g) { return F(k, label, 'teks', { g: g, lj: 1 }); }, C = function (k, label, g) { return F(k, label, 'cek', { g: g, lj: 1 }); };
   var DEF = {
-    sampul: { label: 'Sampul', ikon: 'amplop', varian: [['tengah', 'Tengah'], ['amplop', 'Amplop'], ['bingkai', 'Foto berbingkai'], ['penuh', 'Foto penuh'], ['kartu', 'Kartu di tengah'], ['bulat', 'Foto bundar'], ['garis', 'Bingkai garis']], isi: [F('atas', 'Teks kecil'), F('judul', 'Judul'), F('tanggal', 'Tanggal'), F('foto', 'Foto', 'foto'), F('sapa', 'Sapaan tamu'), F('tombol', 'Tulisan tombol'), F('catatan', 'Catatan kecil')] },
+    sampul: { label: 'Sampul', ikon: 'amplop', varian: [['tengah', 'Tengah'], ['amplop', 'Amplop'], ['bingkai', 'Foto berbingkai'], ['penuh', 'Foto penuh'], ['kartu', 'Kartu di tengah'], ['bulat', 'Foto bundar'], ['garis', 'Bingkai garis'], ['atas', 'Foto di atas'], ['polaroid', 'Polaroid'], ['oval', 'Foto oval'], ['kiri', 'Rata kiri'], ['bebas', 'Bebas (kosong)']], isi: [F('atas', 'Teks kecil'), F('judul', 'Judul'), F('tanggal', 'Tanggal'), F('foto', 'Foto', 'foto'), F('sapa', 'Sapaan tamu'), F('tombol', 'Tulisan tombol'), F('catatan', 'Catatan kecil')] },
     utama: { label: 'Halaman utama', ikon: 'foto', varian: [['penuh', 'Foto penuh'], ['bingkai', 'Bingkai lengkung'], ['oval', 'Bingkai oval'], ['teks', 'Tanpa foto'], ['bulat', 'Foto bundar'], ['polaroid', 'Polaroid'], ['atas', 'Foto di atas']], isi: [F('atas', 'Teks kecil'), F('judul', 'Judul'), F('sub', 'Keterangan'), F('foto', 'Foto', 'foto')] },
     bebas: { label: 'Kanvas bebas', ikon: 'edit', varian: [['satu', 'Satu layar'], ['setengah', 'Setengah layar'], ['panjang', 'Satu setengah layar']], isi: [] },
     pembuka: { label: 'Pembuka / ayat', ikon: 'kutip', varian: [['polos', 'Polos'], ['kartu', 'Kartu'], ['garis', 'Bergaris'], ['kubah', 'Kubah'], ['bingkai', 'Bingkai ganda'], ['kutip', 'Tanda kutip']], isi: [F('judul', 'Judul'), F('teks', 'Teks', 'paragraf'), F('sumber', 'Sumber')] },
@@ -122,5 +122,12 @@ var Templat = (function () {
     var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice"><rect width="300" height="400" fill="' + langit + '"/><circle cx="' + (n === 'pria' || n == 3 ? 214 : 88) + '" cy="110" r="42" fill="' + (gelap ? '#F1E3B8' : '#fff') + '" opacity=".75"/><path d="M0 270Q70 210 150 252T300 226V400H0Z" fill="' + C(bukit, langit, .45) + '"/><path d="M0 312Q90 262 180 304T300 288V400H0Z" fill="' + bukit + '"/>' + isi + '<path d="M0 372Q80 346 160 366T300 356V400H0Z" fill="' + C(bukit, sil, .4) + '"/></svg>';
     return 'data:image/svg+xml,' + encodeURIComponent(s);
   }
-  return { DEF: DEF, KOM: KOM, TEMA: TEMA, buat: buat, kosong: kosong, bagianBaru: bagianBaru, denganContoh: denganContoh, ilustrasi: ilustrasi, id: id, salin: salin, hiasanBaru: function (aset) { var h = H('', 35, 20, 30); h.aset = aset; h.id = 'h' + id(); h.masuk = { p: 'membesar', d: 1, j: 0 }; h.depan = 1; return h; } };
+  /* tulisan + rentang gaya → potongan [{t, g}]; penanda {{...}} tidak pernah terbelah, rentang rusak diabaikan */
+  function ruas(tk, tr) {
+    tk = String(tk === undefined || tk === null ? '' : tk); var n = tk.length, G = [], o = [], i, m, rx = /\{\{[^{}]*\}\}/g; if (!Array.isArray(tr) || !tr.length || !n) return [{ t: tk }];
+    tr.slice(0, 200).forEach(function (r) { if (!r || typeof r !== 'object') return; var a = Math.max(0, Math.floor(+r.a) || 0), z = Math.min(n, Math.floor(+r.z) || 0), g = {}, ada = 0; ['w', 'f', 'b', 'i', 'uk'].forEach(function (k) { if (r[k] !== undefined && r[k] !== '' && r[k] !== null) { g[k] = r[k]; ada = 1; } }); if (ada) for (; a < z; a++) G[a] = g; });
+    while ((m = rx.exec(tk))) for (i = 1; i < m[0].length; i++) G[m.index + i] = G[m.index];
+    for (i = 0; i < n; i++) { if (i && G[i] === G[i - 1]) o[o.length - 1].t += tk[i]; else o.push(G[i] ? { t: tk[i], g: G[i] } : { t: tk[i] }); } return o;
+  }
+  return { ruas: ruas, DEF: DEF, KOM: KOM, TEMA: TEMA, buat: buat, kosong: kosong, bagianBaru: bagianBaru, denganContoh: denganContoh, ilustrasi: ilustrasi, id: id, salin: salin, hiasanBaru: function (aset) { var h = H('', 35, 20, 30); h.aset = aset; h.id = 'h' + id(); h.masuk = { p: 'membesar', d: 1, j: 0 }; h.depan = 1; return h; } };
 })();

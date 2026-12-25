@@ -2,7 +2,7 @@
 
 /* ---------- panel kecil yang menempel ke tombol bilah */
 var Pop = {
-  buka: function (b, n, isi) { var sama = this.el && this.n === n; this.tutup(); if (sama) return; var d = document.createElement('div'), r = b.getBoundingClientRect(); d.className = 'pop pop-' + n; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', { rata: 'Ratakan', spasi: 'Spasi' }[n] || 'Pilih elemen'); d.innerHTML = isi; document.body.appendChild(d); var w = d.offsetWidth, h = d.offsetHeight; d.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; d.style.top = Math.max(8, r.bottom + h + 14 > innerHeight ? r.top - h - 8 : r.bottom + 6) + 'px'; this.el = d; this.n = n; this.b = b; },
+  buka: function (b, n, isi) { var sama = this.el && this.n === n; this.tutup(); if (sama) return; var d = document.createElement('div'), r = b.getBoundingClientRect(); d.className = 'pop pop-' + n; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', { rata: 'Ratakan', lapis: 'Depan belakang', susun: 'Susun waktu', gw: 'Animasi', spasi: 'Spasi', data: 'Isi dari data' }[n] || 'Pilih elemen'); d.innerHTML = isi; document.body.appendChild(d); var w = d.offsetWidth, h = d.offsetHeight; d.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; d.style.top = Math.max(8, r.bottom + h + 14 > innerHeight ? r.top - h - 8 : r.bottom + 6) + 'px'; this.el = d; this.n = n; this.b = b; },
   tutup: function () { if (this.el) { this.el.remove(); this.el = null; if (typeof sorotU === 'function') sorotU(''); } }
 };
 document.addEventListener('pointerdown', function (e) { if (Pop.el && !Pop.el.contains(e.target) && !(e.target.closest && e.target.closest('[data-a=blRata],[data-a=blSpasi]'))) Pop.tutup(); }, true);
@@ -50,7 +50,7 @@ function hexDari(s) { var m = String(s).match(/[\d.]+/g); return m && m.length >
 /* gaya yang benar-benar terlihat, termasuk yang ikut tema */
 function gayaTulisan() {
   var h = hs(), e = h ? (elHs() || {}).__tx : elBlok(), o = h ? h.ts || {} : nilaiBlok(); if (!e) return null; var c = e.ownerDocument.defaultView.getComputedStyle(e), px = parseFloat(c.fontSize), g = { f: fontDari(c.fontFamily), w: hexDari(c.color), tebal: +c.fontWeight >= 600 ? 1 : 0, miring: c.fontStyle === 'italic' ? 1 : 0, rata: /center/.test(c.textAlign) ? 'center' : /right|end/.test(c.textAlign) ? 'right' : 'left', jarak: bulat((parseFloat(c.letterSpacing) || 0) / px), baris: bulat((parseFloat(c.lineHeight) || px * 1.25) / px) };
-  ['lt', 'lo', 'sudut', 'pad', 'byg', 'gw', 'gt'].forEach(function (k) { g[k] = o[k]; }); if (e.__lk) g.baris = Gerak.angka(o.baris, .8, 3, 1.25); return { g: g, px: px * (h ? 1 : Gerak.angka(o.s, .2, 5, 1)), dasar: px, W: e.closest('.und').clientWidth };
+  ['lt', 'lo', 'sudut', 'pad', 'byg', 'gw', 'gt'].forEach(function (k) { g[k] = o[k]; }); if (diblok('H.ts.w')) { g.tebal = lihat('H.ts.tebal') ? 1 : 0; g.miring = lihat('H.ts.miring') ? 1 : 0; } if (e.__lk) g.baris = Gerak.angka(o.baris, .8, 3, 1.25); return { g: g, px: px * (h ? 1 : Gerak.angka(o.s, .2, 5, 1)), dasar: px, W: e.closest('.und').clientWidth };
 }
 function bisaGaya() { var h = hs(); return h ? h.aset === 'teks' || !!Bentuk.nama(h.aset) : !!blokKini() && teksBlok(blokKini()); }
 Aksi.blGaya = function () { var h = hs(), b = h && Bentuk.nama(h.aset); E.rol = b ? { bt: Templat.salin(h.bt || {}), op: h.op, id: E.h } : Object.assign({ id: E.h || E.k.k }, gayaTulisan()); E.doc.body.classList.add('rol'); if (innerWidth <= 900) Aksi.edLipat(); gambarBilah(); };
@@ -75,7 +75,7 @@ function ambilSalinan() {
 Aksi.edSalin = function () { var L = banyak(); if (L) { L = salinanBanyak(L); if (!L.length) return toast('Isi bawaan disalin satu per satu.'); KLIP = { L: L, b: E.b, n: 0 }; return toast(L.length + ' elemen disalin'); } if (!bisaSalin()) return toast('Ini tidak bisa disalin.'); KLIP = { L: [ambilSalinan()], b: E.b, n: 0 }; gambarBilah(); toast('Disalin'); };
 Aksi.edPotong = function () { if (banyak()) { Aksi.edSalin(); if (KLIP) KLIP.b = ''; return Aksi.bnHapus(); } var h = hs(); if (!h) return Aksi.edSalin(); if (h.kunci) return toast('Buka kuncinya dulu.'); KLIP = { L: [Templat.salin(h)], b: '', n: 0 }; Aksi.hsHapus(); };
 Aksi.edTempel = function () {
-  if (!KLIP) return; var b = bg(), S = elBag(), L = salinanBanyak(KLIP.L.map(function (h) { return { P: 'H', o: h }; })), g = 0; if (b.hiasan.length + L.length > 40) return toast('Maksimal 40 hiasan per bagian.', 'salah'); catat(); if (KLIP.b === E.b) g = 4 * ++KLIP.n;
+  if (!KLIP) return; var b = bg(), S = elBag(), L = salinanBanyak(KLIP.L.map(function (h) { return { P: 'H', o: h }; })), g = 0; if (b.hiasan.length + L.length > 40) return toast('Maksimal 40 hiasan per halaman.', 'salah'); catat(); if (KLIP.b === E.b) g = 4 * ++KLIP.n;
   L.forEach(function (h) { h.id = 'h' + Templat.id(); h.kunci = 0; h.sembunyi = 0; if (L.length === 1) delete h.grup; if (g) { h.x = bulat(h.x + g); h.y = bulat(h.y + (h.dasar ? -g : g)); } else if (S && !h.dasar && h.y / 100 * S.clientWidth > S.clientHeight - 40) h.y = bulat(S.clientHeight / S.clientWidth * 40); b.hiasan.push(h); });
   gambarBagian(); berubah(); if (L.length > 1) return pilihBanyak(L.map(function (h) { return 'h:' + h.id; })); E.h = L[0].id; E.k = null; E.kanan = tabHias(L[0].aset); tandaiKanvas(); gambarKiri(); gambarKanan(); keKanvas(elHs(), true, true); sisiUnsur();
 };
@@ -94,7 +94,7 @@ Aksi.blPerataan = function (b) { var L = ['left', 'center', 'right'], g = gayaTu
 
 /* ---------- menu Lainnya (juga klik kanan di kanvas) */
 function daftarLain() {
-  var h = hs(), S = function (i, t, f, x) { return Object.assign({ ik: i, t: t, f: f }, x); }, lk = h && h.kunci; return [bisaSalin() && S('salin', 'Salin', Aksi.edSalin), KLIP && S('tempel', 'Tempel', Aksi.edTempel), S('pilih', 'Pilih banyak', Aksi.bnMulai), h && S('depan', 'Ke depan', Aksi.hsDepan), h && S('belakang', 'Ke belakang', Aksi.hsBelakang), h && S('balik', 'Balik', Aksi.hsBalik), h && S(lk ? 'kunci2' : 'kunci', lk ? 'Buka kunci' : 'Kunci', function () { Aksi.hsKunci({ dataset: { id: E.h } }); }), unsur() && S('kotak', 'Elemen bertumpuk', Aksi.edTumpuk), S('lapis', 'Lapisan', Aksi.edLapisan), !h && blokKini() && S('undo', 'Seperti semula', Aksi.blAsal)].filter(Boolean);
+  var h = hs(), S = function (i, t, f, x) { return Object.assign({ ik: i, t: t, f: f }, x); }, lk = h && h.kunci; return [bisaSalin() && S('salin', 'Salin', Aksi.edSalin), KLIP && S('tempel', 'Tempel', Aksi.edTempel), S('pilih', 'Pilih banyak', Aksi.bnMulai), kunciKini().length && S('depan', 'Maju ke depan', Aksi.hsDepan), kunciKini().length && S('belakang', 'Mundur ke belakang', Aksi.hsBelakang), h && S('balik', 'Balik', Aksi.hsBalik), h && S(lk ? 'kunci2' : 'kunci', lk ? 'Buka kunci' : 'Kunci', function () { Aksi.hsKunci({ dataset: { id: E.h } }); }), unsur() && S('kotak', 'Elemen bertumpuk', Aksi.edTumpuk), S('lapis', 'Lapisan', Aksi.edLapisan), !h && blokKini() && S('undo', 'Seperti semula', Aksi.blAsal)].filter(Boolean);
 }
 Aksi.blLain = function (b) { Menu.buka(b, daftarLain()); };
 function menuKanan(e) {
