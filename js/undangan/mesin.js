@@ -291,16 +291,20 @@ var Undangan = (function () {
       var o = b.kom && typeof b.kom === 'object' ? b.kom : {}, q = '.und .bag.bag.bag[data-id="' + String(b.id).replace(/[^\w-]/g, '') + '"] ', fn = [];
       var css = (Templat.KOM[b.tipe] || []).map(function (x) {
         var c = o[x[0]], j = x[2], d = [], w, t, g, gw, ada = function (v) { return v !== undefined && v !== null && v !== '' && isFinite(Number(v)); }; if (!c || typeof c !== 'object') return ''; w = warna(c.w); t = warna(c.wt); gw = warna(c.gw); var sel = x[3].split(',').map(function (y) { return q + y; }).join(',');
+        /* kotak tanpa latar harus benar-benar hilang: buram dan bayangannya ikut dimatikan */
+        var hilang = j === 'kartu' && (c.kosong || (ada(c.op) && Number(c.op) === 0));
+        /* kartu ATM bertulisan putih: tanpa latar, tulisannya kembali memakai warna bagian supaya tetap terbaca */
+        if (hilang && b.varian === 'atm') { d.push('--atm:0', '--atmt:var(--teks)'); t = t || 'inherit'; }
         if (j !== 'teks' && j !== 'foto') {
-          if (c.kosong) d.push('background:none'); else if (w) d.push('background:' + (ada(c.op) ? rgba(w, angka(c.op, 0, 100, 100) / 100) : w)); else if (ada(c.op) && angka(c.op, 0, 100, 100) < 100) d.push('background:color-mix(in srgb,var(' + (j === 'tombol' ? '--tb' : '--kartu') + ') ' + angka(c.op, 0, 100, 100) + '%,transparent)');
+          if (c.kosong) d.push('background:none'); else if (w) d.push('background:' + (ada(c.op) ? rgba(w, angka(c.op, 0, 100, 100) / 100) : w)); else if (ada(c.op) && angka(c.op, 0, 100, 100) < 100) d.push('background:color-mix(in srgb,var(' + (j === 'tombol' ? '--tb' : '--lk,var(--kartu)') + ') ' + angka(c.op, 0, 100, 100) + '%,transparent)');
           if (!t && j === 'tombol') t = c.kosong || (ada(c.op) && c.op < 45) ? w || 'var(--utama)' : w ? (terang(w) > 150 ? '#1E1E1E' : '#FFFFFF') : ''; if (j === 'tombol' && w && !gw && !ada(c.gt)) d.push('border-color:' + w);
           if (!t && j === 'kartu' && w && !c.kosong && !(ada(c.op) && c.op < 45) && Math.abs(terang(w) - terang(warna((b.gaya || {}).teks) || W().teks)) < 95) t = terang(w) > 140 ? '#2B2B2B' : '#FFFFFF';
           if (ada(c.pad)) d.push('padding:' + (j === 'tombol' ? angka(c.pad, 0, 60, 24) * .46 + 'px ' : '') + angka(c.pad, 0, 60, 24) + 'px' + (x[0] === 'kotak' ? ' ' + angka(c.pad, 0, 6, 2) + 'px' : ''));
         }
-        if (t) d.push('color:' + t + '!important', '--utama:' + t, '--teks:' + t); if (ada(c.gt)) { g = angka(c.gt, 0, 16, 0); d.push(g ? 'border:' + g + 'px solid ' + (gw || (j === 'tombol' ? w || 'var(--tb)' : 'var(--aksen)')) : 'border-color:transparent'); if (j === 'foto') d.push('outline:none'); } else if (gw) d.push('border-color:' + gw);
+        if (t) d.push('color:' + t + '!important', '--utama:' + t, '--teks:' + t); if (ada(c.gt)) { g = angka(c.gt, 0, 16, 0); d.push(g ? 'border:' + g + 'px solid ' + (gw || (j === 'tombol' ? w || 'var(--tb)' : 'var(--aksen)')) : 'border-color:transparent'); if (j === 'foto' || (j === 'kartu' && !g)) d.push('outline:none'); } else if (gw) d.push('border-color:' + gw);
         if (ada(c.r)) { g = angka(c.r, 0, 50, 0); d.push('border-radius:' + (j === 'foto' ? g + '%' : g >= 50 ? '999px' : g + 'px'), 'clip-path:none', '-webkit-mask:none', 'mask:none'); }
-        if (c.byg === 'timbul') d.push('box-shadow:4px 4px 0 ' + (gw || 'var(--aksen)')); else if (c.byg === '-') d.push('box-shadow:none'); else if (BYG_K[c.byg]) d.push('box-shadow:' + BYG_K[c.byg]);
-        if (c.kaca) d.push('-webkit-backdrop-filter:blur(8px)', 'backdrop-filter:blur(8px)');
+        if (c.byg === 'timbul') d.push('box-shadow:4px 4px 0 ' + (gw || 'var(--aksen)')); else if (c.byg === '-') d.push('box-shadow:none'); else if (BYG_K[c.byg]) d.push('box-shadow:' + BYG_K[c.byg]); else if (hilang) d.push('box-shadow:none');
+        if (c.kaca) d.push('-webkit-backdrop-filter:blur(8px)', 'backdrop-filter:blur(8px)'); else if (hilang) d.push('-webkit-backdrop-filter:none', 'backdrop-filter:none');
         if (ada(c.uk) && j !== 'kartu' && j !== 'foto') d.push('zoom:' + angka(c.uk, 50, 220, 100) / 100); if (ada(c.lb) && j !== 'teks') d.push('width:' + angka(c.lb, 20, 100, 100) + '%', 'max-width:none', 'margin-inline:auto', 'justify-self:center');
         if (c.f) { d.push('font-family:' + Font.css(c.f)); fn.push(c.f); } if (ada(c.tebal)) d.push('font-weight:' + (c.tebal ? 700 : 400) + '!important'); if (ada(c.miring)) d.push('font-style:' + (c.miring ? 'italic' : 'normal')); if (ada(c.jarak)) d.push('letter-spacing:' + angka(c.jarak, -.1, .6, 0) + 'em'); if (c.besar) d.push('text-transform:uppercase');
         if (/^(left|center|right)$/.test(c.rata || '')) d.push('text-align:' + c.rata, 'justify-items:' + { left: 'start', center: 'center', right: 'end' }[c.rata]);
