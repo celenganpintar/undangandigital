@@ -4,6 +4,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html.kunci,html.kunci body{overflow:hidden;height:100%}
 body{margin:0;background:#dcd8d0}
 .und{--sk:1;--si:1;--js:0em;--rt:center;--pd:1;--w:390px;--lh:100svh;--kol:480px;position:relative;max-width:var(--kol);margin:0 auto;background:var(--latar);color:var(--teks);font:400 calc(16px*var(--si))/1.65 var(--fi);overflow-x:clip;min-height:100vh;min-height:100svh;box-shadow:0 0 60px rgba(0,0,0,.18)}
+/* v2.10.1: hanya ikuti tinggi dinamis ketika seluruh dokumen benar-benar layar penuh. */
+@supports (height:100dvh){
+  html:fullscreen #undangan.und:not(.edit){--lh:100dvh}
+  html:-webkit-full-screen #undangan.und:not(.edit){--lh:100dvh}
+}
 .und [hidden]{display:none!important}
 .und h1,.und h2,.und h3,.und p{margin:0;font-weight:400}
 .und button,.und textarea{font:inherit;color:inherit}
