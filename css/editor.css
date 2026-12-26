@@ -196,3 +196,15 @@ body:has(.st3) .toast-w{bottom:120px}@media (max-width:900px){body:has(.st3) .to
 .zm .mode-hp:disabled{opacity:1;background:#eef3ff;color:#304f8e}
 
 .prop-hp label:not(.cek){display:grid;gap:5px;color:#233a5a;font-size:13px;font-weight:600}.prop-hp select{width:100%;min-height:40px}
+
+/* Bar alat kanvas desktop di lajur kanan, di luar area proyek. */
+@media (min-width:901px){
+  .ed .kw{grid-template-columns:minmax(0,1fr) auto}
+  .ed .kw>.bil,.ed .kw>.gw{grid-column:1/-1}
+  .kw>.zm{grid-column:2;align-self:center;flex-direction:column;gap:3px;margin:0 8px 0 0;max-height:calc(100% - 12px);min-height:0;overflow-y:auto;scrollbar-width:thin}
+  .kw>.zm>*{flex:none}
+  .kw>.zm button{width:100%;padding:4px;flex-direction:column;gap:3px}
+  .kw>.zm span:not(.bg){font-size:11px}
+  .kw>.zm .bg{height:1px;width:80%;margin:2px 0}
+  .kw>.zm .mode-hp{width:86px;height:46px;margin:0;padding:2px;font-size:11px;white-space:normal;text-align:center}
+}
