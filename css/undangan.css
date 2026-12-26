@@ -213,3 +213,10 @@ html.magnet .und:not(.terkunci)>.bag::after{content:"";position:absolute;left:0;
 .und:not(.edit) .hs[data-pr=gulungan]>.hs-g{clip-path:inset(50% 0)}.und:not(.edit) .hs[data-pr=muncul]>.hs-g{opacity:0}.edit .hs[data-pr=gulungan]>.hs-g{opacity:.3}.edit .hs[data-pr=muncul]>.hs-g{opacity:.6}
 @media (max-height:660px){.b-sampul.v-bebas:has(.ptj) .sapa{padding-block:8px}.b-sampul.v-bebas:has(.ptj) .nt{font-size:20px}.b-sampul.v-bebas:has(.ptj) .sb{gap:9px}}
 @media (prefers-reduced-motion:reduce){.ajak-b,.ptj svg{animation:none!important}}
+
+/* Latar sampul tetap mengisi layar. Posisi isi dan kedua lapisan gambar tidak meloncat. */
+.und:not(.edit) .b-sampul[style*="--tinggi-buka"]>.hz,
+.und:not(.edit) .b-sampul[style*="--tinggi-buka"]>.isi{height:var(--tinggi-buka);min-height:0;bottom:auto}
+/* Tombol cadangan hanya muncul setelah tamu pernah berada di layar penuh. */
+.und .kembali-penuh{position:fixed;z-index:39;right:max(14px,calc(50vw - var(--kol)/2 + 14px));top:max(16px,calc(env(safe-area-inset-top) + 12px));background:var(--tb);color:var(--tbt);border:1px solid #ffffff50;width:44px;height:44px;padding:0;border-radius:50%;box-shadow:0 2px 12px #0002;display:grid;place-items:center;cursor:pointer}
+.und:has(input:focus,textarea:focus,select:focus) .kembali-penuh{display:none}

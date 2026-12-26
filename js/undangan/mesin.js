@@ -685,6 +685,61 @@ var Undangan = (function () {
     function pemicu(s) { var L = Array.from(s.querySelectorAll('.hs')).filter(function (e) { var p = (e.__h.peran || {}).p; return p && p !== 'diam' && p !== 'muncul' && !e.hidden; }), K = L.filter(function (e) { return /^(segel|pita|jatuh)$/.test(e.__h.peran.p); }); return { semua: L, utama: K.length ? K : L.filter(function (e) { return !/^(kartu|gulungan)$/.test(e.__h.peran.p); }) }; }
     /* v2.10.1: hanya halaman tamu mandiri. Izin layar penuh tidak boleh menghambat pembukaan. */
     var jariPenuh = null;
+    /* Satu percobaan per keluar fullscreen. Tidak menyela isian atau guliran mendatar. */
+    function pantauPenuh() {
+      if (edit || o.contoh || !o.saatBuka || window.self !== window.top || !document.addEventListener) return;
+      var q = new URLSearchParams(window.location.search), html = document.documentElement;
+      if (q.has('draf') || q.has('bingkai') || (!html.requestFullscreen && !html.webkitRequestFullscreen)) return;
+      var aktif = false, siap = false, awal = null, btn = null, raf = 0;
+      function penuh() { return document.fullscreenElement || document.webkitFullscreenElement; }
+      function bidang(e) {
+        return e && e.closest && e.closest('input,textarea,select,button,a,iframe,video,[contenteditable],.lb,.ucl,.gal,.grs');
+      }
+      function berubah() {
+        var el = penuh();
+        if (el === html) { aktif = true; siap = false; awal = null; if (btn) btn.hidden = true; }
+        else if (!el && aktif) {
+          aktif = false; siap = true; awal = null;
+          if (!btn) {
+            btn = document.createElement('button'); btn.type = 'button'; btn.className = 'kembali-penuh';
+            btn.setAttribute('aria-label', 'Kembali ke layar penuh'); btn.title = 'Layar penuh';
+            btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>';
+            btn.onclick = function () { siap = false; mintaLayarPenuh(); };
+            root.appendChild(btn);
+          }
+          btn.hidden = false;
+        } else return;
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function () {
+          if (!root.isConnected) return;
+          ukur(); pasLayar();
+          adegan.forEach(function (a) { a.ukur = 41; a.kn = null; });
+        });
+      }
+      function mulai(e) {
+        awal = null;
+        if (!siap || penuh() || e.touches.length !== 1 || root.classList.contains('terkunci') ||
+            bidang(e.target) || bidang(document.activeElement) && document.activeElement !== btn) return;
+        var t = e.touches[0]; awal = { id:t.identifier, x:t.clientX, y:t.clientY };
+      }
+      function batal() { awal = null; }
+      function akhir(e) {
+        var a = awal; awal = null;
+        if (!a || !siap || e.touches.length || !e.changedTouches.length || document.hidden || penuh()) return;
+        var t = e.changedTouches[0], dy = a.y - t.clientY;
+        if (t.identifier !== a.id || dy < 48 || dy < Math.abs(t.clientX - a.x) * 1.5) return;
+        if (navigator.userActivation && !navigator.userActivation.isActive) return;
+        siap = false;
+        mintaLayarPenuh();
+      }
+      var L = [[document,'fullscreenchange',berubah],[document,'webkitfullscreenchange',berubah],
+        [root,'touchstart',mulai],[root,'touchcancel',batal],[root,'touchend',akhir],[document,'visibilitychange',batal]];
+      L.forEach(function (v) { v[0].addEventListener(v[1], v[2], { passive:true }); });
+      S.lepas.push(function () {
+        L.forEach(function (v) { v[0].removeEventListener(v[1], v[2]); });
+        cancelAnimationFrame(raf); if (btn) btn.remove();
+      });
+    }
     function mintaLayarPenuh() {
       try {
         if (edit || o.contoh || !o.saatBuka || window.self !== window.top || document.hidden) return;
@@ -746,6 +801,12 @@ var Undangan = (function () {
     S.ulangMusik = function () { if (au && au.paused && !document.hidden) S.jeda(false); };
     S.buka = function () {
       if (S.terbuka) return; S.terbuka = true; izinMiring(); S.mulaiMusik(); if (o.saatBuka) o.saatBuka(); var s = S.sampul;
+      /* Bekukan hanya ukuran sampul sementara. Isi di belakangnya memakai tinggi baru. */
+      if (s && !edit && (o.simulasiHP || (o.saatBuka && window.self === window.top)) && s.clientHeight) {
+        s.style.setProperty('--tinggi-buka', s.clientHeight + 'px');
+      }
+      if (o.simulasiHP) o.simulasiHP();
+      try { pantauPenuh(); } catch (e) { /* Fitur opsional. */ }
       if (jariPenuh === null) mintaLayarPenuh();
       var selesai = function () { if (s) { s.remove(); } root.classList.remove('terkunci'); document.documentElement.classList.remove('kunci'); window.scrollTo(0, 0); if (S.gul) { S.gul.scrollTop = 0; S.gul.focus({ preventScroll: true }); } pasLayar(); root.querySelectorAll('.bag').forEach(function (e) { if (e !== S.hal1) hidupkan(e); }); S.pantauLuar(); if (window.ScrollTrigger) window.ScrollTrigger.refresh(); };
       if (!s) return selesai(); s.style.pointerEvents = 'none'; var cara = S.d.tema.buka; if (cara === 'langsung') return selesai(); if (!gs || tenang) { s.style.transition = 'opacity .35s'; s.style.opacity = 0; setTimeout(selesai, 360); return; }
