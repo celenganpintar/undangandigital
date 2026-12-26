@@ -33,7 +33,7 @@ p.kecil{font-size:max(13px,.84em);letter-spacing:.16em;color:var(--teks)}
 .sj{font-family:var(--fj);color:var(--utama);font-size:1.32em;line-height:1.25}.sj.besar{font-size:1.65em}
 .ik{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .tb{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:11px 24px;border-radius:99px;border:1.5px solid var(--tb);background:var(--tb);color:var(--tbt)!important;font-weight:600!important;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,opacity .15s;touch-action:manipulation}
-.tb:not(.buka):active{transform:scale(.97)}.b-sampul .tb.buka{transition:none}.tb.garis{background:transparent;color:var(--utama)!important;border-color:color-mix(in srgb,var(--utama) 55%,transparent)}.tb.kecil{min-height:44px;padding:8px 18px;font-size:15px}.tb.penuh{width:100%}.tb.proses{opacity:.6}.tb:disabled{cursor:progress}
+.tb:active{transform:scale(.97)}.tb.garis{background:transparent;color:var(--utama)!important;border-color:color-mix(in srgb,var(--utama) 55%,transparent)}.tb.kecil{min-height:44px;padding:8px 18px;font-size:15px}.tb.penuh{width:100%}.tb.proses{opacity:.6}.tb:disabled{cursor:progress}
 .und :focus-visible,.lb :focus-visible{outline:3px solid var(--aksen);outline-offset:3px}
 .bt-kertas .tb,.bt-mewah .tb{border-radius:4px}.bt-garis .tb{border-radius:12px}
 /* tepi atas bagian: masker pada latar, bagian sebelumnya terlihat di baliknya */
@@ -208,19 +208,15 @@ html.magnet .und:not(.terkunci)>.bag::after{content:"";position:absolute;left:0;
 
 /* v2.10.0: sampul dibuka dengan ketuk, geser, atau tahan */
 .b-sampul.cb-geser,.b-sampul.cb-tahan{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.b-sampul.cb-ketuk{cursor:pointer}.b-sampul.cb-geser{cursor:grab}
-.ajak-b>.hs-m{animation:ajakb 2.4s ease-in-out infinite}@keyframes ajakb{0%,60%,100%{scale:1}72%{scale:1.05}84%{scale:.985}}
+.ajak-b{animation:ajakb 2.4s ease-in-out infinite}@keyframes ajakb{0%,60%,100%{scale:1}72%{scale:1.05}84%{scale:.985}}
 .b-sampul .tb.buka.ptj,.b-sampul .tb.buka.ptj span{color:var(--teks0)!important}.b-sampul .buka.ptj{width:auto;min-width:0;padding:10px 20px;border:1px solid color-mix(in srgb,var(--aksen0) 55%,transparent);border-radius:99px;background:color-mix(in srgb,var(--kartu) 94%,transparent);font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,.14)}.ptj svg{color:var(--aksen0)}.und:not(.edit) .pt-geser svg{animation:geserb 1.8s ease-in-out infinite}@keyframes geserb{0%,100%{translate:-5px 0}50%{translate:5px 0}}
 .und:not(.edit) .hs[data-pr=gulungan]>.hs-g{clip-path:inset(50% 0)}.und:not(.edit) .hs[data-pr=muncul]>.hs-g{opacity:0}.edit .hs[data-pr=gulungan]>.hs-g{opacity:.3}.edit .hs[data-pr=muncul]>.hs-g{opacity:.6}
 @media (max-height:660px){:where(.und:not(.prop-acuan)) .b-sampul.v-bebas:has(.ptj) .sapa{padding-block:8px}:where(.und:not(.prop-acuan)) .b-sampul.v-bebas:has(.ptj) .nt{font-size:20px}:where(.und:not(.prop-acuan)) .b-sampul.v-bebas:has(.ptj) .sb{gap:9px}}
-@media (prefers-reduced-motion:reduce){.ajak-b>.hs-m,.ptj svg{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.ajak-b,.ptj svg{animation:none!important}}
 
 /* Latar sampul tetap mengisi layar. Posisi isi dan kedua lapisan gambar tidak meloncat. */
-/* Pertahankan bidang transformasi GSAP sampai sampul dilepas. */
-.und:not(.edit) .b-sampul[style*="--tinggi-buka"]{--lh:var(--tinggi-buka);height:var(--tinggi-buka);width:var(--lebar-buka,auto);max-width:none}
-.und:not(.edit) .b-sampul[style*="--tinggi-buka"]>.isi{padding:var(--bantalan-buka)}
-.und:not(.edit) .b-sampul.buka-pendek.v-bebas:has(.ptj) .sapa{padding-block:8px}
-.und:not(.edit) .b-sampul.buka-pendek.v-bebas:has(.ptj) .sb{gap:9px}
-
+.und:not(.edit) .b-sampul[style*="--tinggi-buka"]>.hz,
+.und:not(.edit) .b-sampul[style*="--tinggi-buka"]>.isi{height:var(--tinggi-buka);min-height:0;bottom:auto}
 /* Tombol cadangan hanya muncul setelah tamu pernah berada di layar penuh. */
 .und .kembali-penuh{position:fixed;z-index:39;right:max(14px,calc(50vw - var(--kol)/2 + 14px));top:max(16px,calc(env(safe-area-inset-top) + 12px));background:var(--tb);color:var(--tbt);border:1px solid #ffffff50;width:44px;height:44px;padding:0;border-radius:50%;box-shadow:0 2px 12px #0002;display:grid;place-items:center;cursor:pointer}
 .und:has(input:focus,textarea:focus,select:focus) .kembali-penuh{display:none}
