@@ -33,18 +33,32 @@ function acuanHP(d) {
   var p = d && d.tema && d.tema.proporsiHP;
   return p && [360,390,430].indexOf(p.w) >= 0 && (p.h === TINGGI_HP[p.w] || p.h === UKURAN_LAYAR[p.w][0]) ? p : null;
 }
+function ukuranDesainHP(x) {
+  var w = TINGGI_HP[x.lebar] ? x.lebar : x.lebarHP || 390;
+  return acuanHP(x.d) || { w:w, h:x.fullHP ? TINGGI_HP[w] : UKURAN_LAYAR[w][0] };
+}
 function panelProporsiHP() {
   var p = acuanHP(E.d), hp = ALAT === 'hp', w = hp ? E.lebar : 390;
   var ukuran = p || { w:w, h:E.fullHP ? TINGGI_HP[w] : UKURAN_LAYAR[w][0] };
   return '<section class="prop-hp"><label class="cek"><input type="checkbox" data-u="edProporsi" ' +
     (p ? 'checked ' : '') + (hp ? '' : 'disabled ') + '>Kunci Proporsi Desain</label><small>' +
     (!hp ? 'Buka tab HP untuk mengatur proporsi.' : (p ? 'Terkunci pada ' : 'Gunakan kanvas ') + ukuran.w + ' × ' + ukuran.h +
-     (p ? ' px. Coba ukuran lain di Pratinjau. Matikan kunci untuk mengganti acuan.' : ' px. Seluruh elemen mengikuti satu skala. Latar tetap memenuhi layar.')) + '</small></section>';
+     (p ? ' px. Coba ukuran lain di Pratinjau. Matikan kunci untuk mengganti acuan.' : ' px. Seluruh elemen mengikuti satu skala. Latar tetap memenuhi layar.')) + '</small>' +
+    (hp && p ? '<label>Posisi saat layar lebih tinggi<select data-u="edLetakHP">' +
+      ['Atas','Tengah','Bawah'].map(function (nama) {
+        var v = nama.toLowerCase();
+        return '<option value="' + v + '"' + (p.posisi === v ? ' selected' : '') + '>' + nama + '</option>';
+      }).join('') + '</select></label><small>Pilih Atas agar ruang tambahan muncul di bawah desain.</small>' : '') + '</section>';
 }
+Aksi.edLetakHP = function (t) {
+  var p = E && acuanHP(E.d);
+  if (!p || ALAT !== 'hp' || !/^(atas|tengah|bawah)$/.test(t.value)) return;
+  akhiriSunting(); hentiWaktu(); catat(); p.posisi = t.value; berubah();
+};
 Aksi.edProporsi = function (t) {
   if (!E || ALAT !== 'hp') return;
   akhiriSunting(); hentiWaktu(); catat();
-  if (t.checked) E.d.tema.proporsiHP = { w:E.lebar, h:E.fullHP ? TINGGI_HP[E.lebar] : UKURAN_LAYAR[E.lebar][0] };
+  if (t.checked) E.d.tema.proporsiHP = { posisi:"atas", w:E.lebar, h:E.fullHP ? TINGGI_HP[E.lebar] : UKURAN_LAYAR[E.lebar][0] };
   else delete E.d.tema.proporsiHP;
   gambarSemua(); berubah();
 };
@@ -66,6 +80,7 @@ Aksi.edModeHP = function (b) {
 function ukurKanvas() { var k = $('#kv'); if (!k || !E) return;
   var patokan = acuanHP(E.d);
   if (patokan && ALAT === 'hp') { E.lebar = patokan.w; E.fullHP = patokan.h === TINGGI_HP[patokan.w]; }
+  if (TINGGI_HP[E.lebar]) E.lebarHP = E.lebar;
   var hp = innerWidth <= 900, p = hp ? 8 : 14, L = E.lebar, acuan = (E.fullHP && TINGGI_HP[L]) || UKURAN_LAYAR[L][0], z = E.zoom || 1, s = Math.min(1, (k.clientWidth - 2 * p) / L), f = E.fr.style; var selHP = $('.zm .mode-hp');
   if (selHP) {
     selHP.hidden = !TINGGI_HP[L]; selHP.disabled = !!patokan;
@@ -328,8 +343,9 @@ Aksi.edPratinjau = function (op) {
   if (!E) return; hentikanLagu(); akhiriSunting(); hentiWaktu(); var x = E, d = document.createElement('div'), S, L = ALAT; d.className = 'pra'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Pratinjau');
   d.innerHTML = '<header><b>Pratinjau</b><div class="s3t" role="group" aria-label="Lihat di">' + Object.keys(LAYAR_PRA).map(function (k) { return '<button type="button" data-pl="' + k + '" aria-label="' + LAYAR_PRA[k][3] + '">' + ik(LAYAR_PRA[k][2]) + '<span>' + LAYAR_PRA[k][3] + '</span></button>'; }).join('') + '</div><span class="baris"><button class="tb k" data-pu aria-label="Ulang dari awal">' + ik('segar') + '<span>Ulang</span></button><button class="tb k i" data-pt aria-label="Tutup pratinjau">' + ik('tutup') + '</button></span></header><div class="pra-mode"><select aria-label="Lebar HP" data-pw><option value="360">HP 360 px</option><option value="390">HP 390 px</option><option value="430">HP 430 px</option></select><select data-pm aria-label="Simulasi layar"><option value="auto">Otomatis</option><option value="browser">Browser</option><option value="full">Fullscreen</option></select><output aria-live="polite"></output></div><div class="pra-k"><div class="prb"><div class="prt"><i></i><span>undangan Anda</span><i></i></div><iframe title="Pratinjau undangan" allow="autoplay" src="u/?bingkai=1"></iframe><div class="prn"><i></i></div></div></div>'; document.body.appendChild(d);
   var lebarHP = $('[data-pw]', d), modeHP = $('[data-pm]', d), terbukaHP = false;
-  lebarHP.value = String(TINGGI_HP[x.lebar] ? x.lebar : 390);
-  modeHP.value = x.fullHP ? 'full' : 'auto';
+  var acuan = ukuranDesainHP(x), sesi = 0, tutup = false, otomatis, bingkai;
+  lebarHP.value = String(acuan.w);
+  modeHP.value = acuan.h === TINGGI_HP[acuan.w] ? 'full' : 'auto';
   var f = $('iframe', d), ukur = function () {
     var hp = L === 'hp', w = LAYAR_PRA[L], k = $('.pra-k',d), q = $('.prb',d);
     var l = hp ? +lebarHP.value : w[0], full = hp && (modeHP.value === 'full' || (modeHP.value === 'auto' && terbukaHP));
@@ -345,15 +361,23 @@ Aksi.edPratinjau = function (op) {
   };
   modeHP.onchange = ukur;
   lebarHP.onchange = function () { ukur(); ulang(); };
-  var main = function (w) { terbukaHP = false; ukur(); var om = !bukaLgs && w.LayarMuat && U.muat(x.d), r = w.document.getElementById('undangan'); if (S) { S.akhir(); S = null; } Array.from(w.document.querySelectorAll('.lmx')).forEach(function (y) { y.remove(); }); w.document.documentElement.className = ''; w.scrollTo(0, 0); if (!om) return isi1(w, r); r.className = ''; r.textContent = ''; w.LayarMuat.selesai(r, '', x.d, function () { if (d.isConnected && r.isConnected) isi1(w, r); }); }, isi1 = function (w, r) { r.textContent = ''; if (S) S.akhir(); S = w.Undangan.tampil(r, Templat.salin(x.d), { simulasiHP: L === 'hp' ? function () { terbukaHP = true; ukur(); } : null, ringan: false, jenis: x.jenis, tamu: { nama: 'Bapak Ahmad & Keluarga', batas: 3 }, ucapan: [{ nama: 'Ibu Rina', isi: 'Selamat berbahagia, semoga dilancarkan sampai hari H.' }], kirimRsvp: function (p) { return Promise.resolve({ kehadiran: p.kehadiran, jumlah: p.kehadiran === 'TIDAK' ? 0 : p.jumlah }); }, kirimUcapan: function (p) { return Promise.resolve([{ nama: 'Bapak Ahmad & Keluarga', isi: p.isi }]); } }).mulai(); if (bukaLgs) { var S1 = S; setTimeout(function () { if (S === S1 && d.isConnected) S1.buka(); }, 1100); } }, ulang = function () { if (f.contentWindow && f.contentWindow.Undangan) main(f.contentWindow); };
-  var t = function () { if (S) S.akhir(); d.remove(); document.removeEventListener('keydown', k); window.removeEventListener('resize', ukur); window.removeEventListener('hashchange', t); }, k = function (e) { if (e.key === 'Escape') t(); }; ukur(); window.addEventListener('resize', ukur);
+  function hentikan() {
+    sesi++; clearTimeout(otomatis);
+    if (bingkai && bingkai.LayarMuat) bingkai.clearTimeout(bingkai.LayarMuat.tm);
+    if (S) { S.akhir(); S = null; }
+  }
+  var main = function (w) {
+    if (tutup || !d.isConnected) return;
+    hentikan(); bingkai = w; var id = sesi;
+    terbukaHP = false; ukur(); var om = !bukaLgs && w.LayarMuat && U.muat(x.d), r = w.document.getElementById('undangan'); Array.from(w.document.querySelectorAll('.lmx')).forEach(function (y) { y.remove(); }); w.document.documentElement.className = ''; w.scrollTo(0, 0); if (!om) return isi1(w, r); r.className = ''; r.textContent = ''; w.LayarMuat.selesai(r, '', x.d, function () { if (!tutup && id === sesi && d.isConnected && r.isConnected) isi1(w, r); }); }, isi1 = function (w, r) { r.textContent = ''; if (S) S.akhir(); S = w.Undangan.tampil(r, Templat.salin(x.d), { simulasiHP: L === 'hp' ? function () { terbukaHP = true; ukur(); } : null, ringan: false, jenis: x.jenis, tamu: { nama: 'Bapak Ahmad & Keluarga', batas: 3 }, ucapan: [{ nama: 'Ibu Rina', isi: 'Selamat berbahagia, semoga dilancarkan sampai hari H.' }], kirimRsvp: function (p) { return Promise.resolve({ kehadiran: p.kehadiran, jumlah: p.kehadiran === 'TIDAK' ? 0 : p.jumlah }); }, kirimUcapan: function (p) { return Promise.resolve([{ nama: 'Bapak Ahmad & Keluarga', isi: p.isi }]); } }).mulai(); if (bukaLgs) { var S1 = S; otomatis = setTimeout(function () { if (S === S1 && d.isConnected) S1.buka(); }, 1100); } }, ulang = function () { if (f.contentWindow && f.contentWindow.Undangan) main(f.contentWindow); };
+  var t = function () { if (tutup) return; tutup = true; hentikan(); d.remove(); document.removeEventListener('keydown', k); window.removeEventListener('resize', ukur); window.removeEventListener('hashchange', t); }, k = function (e) { if (e.key === 'Escape') t(); }; ukur(); window.addEventListener('resize', ukur);
   saatBingkai(f).then(function (w) { if (d.isConnected) main(w); }).catch(function (e) { toast(e.message, 'salah'); }); $('[data-pt]', d).onclick = t; $('[data-pu]', d).onclick = ulang; $$('[data-pl]', d).forEach(function (b) { b.onclick = function () { if (L === b.dataset.pl) return; L = b.dataset.pl; ukur(); requestAnimationFrame(function () { if (d.isConnected) ulang(); }); }; }); document.addEventListener('keydown', k); window.addEventListener('hashchange', t); $('[data-pt]', d).focus();
 };
-Aksi.edMenu = function (b) { var bukanT = !E.tpl; Menu.buka(b, [{ ik: 'hp', t: 'Ukuran layar HP', f: function () {
+Aksi.edMenu = function (b) { var bukanT = !E.tpl; Menu.buka(b, [!acuanHP(E.d) && { ik: 'hp', t: 'Ukuran layar HP', f: function () {
     Modal.buka({ judul: 'Ukuran layar HP', kaki: false, isi: '<div class="tumpuk">' + pilihanHP().replace(/<option value="/g, '<button type="button" class="tb" data-mhp="').replace(/<\/option>/g, '</button>') + '</div>', pasang: function (f, m) {
       $$('[data-mhp]', f).forEach(function (t) { t.onclick = function () { m.tutup(true); Aksi.edModeHP({value:t.dataset.mhp}); }; });
     } });
-  } }, innerWidth <= 900 && E.redo.length && { ik: 'redo', t: 'Ulangi', f: Aksi.edRedo }, { ik: 'main', t: 'Putar animasi halaman ini', f: Aksi.edPutar }, bukanT && { ik: 'centang', t: 'Periksa undangan', f: Aksi.edPeriksa }, bukanT && { ik: 'jam', t: 'Riwayat versi', f: Aksi.edRiwayat }, { ik: 'tanya', t: 'Panduan', f: function () { panduanEditor(true); } }, innerWidth <= 900 && ALAT !== 'hp' && { ik: 'hp', t: 'Atur tampilan HP', f: function () { Aksi.edLebar({ dataset: { l: 390 } }); } }, innerWidth <= 900 && ALAT !== 'tab' && { ik: 'tablet', t: 'Atur tampilan tablet', f: function () { Aksi.edLebar({ dataset: { l: 768 } }); } }, innerWidth <= 900 && ALAT !== 'lap' && { ik: 'layar', t: 'Atur tampilan laptop', f: function () { Aksi.edLebar({ dataset: { l: 1366 } }); } }, innerWidth > 900 && { ik: 'hp', t: 'Layar HP kecil', f: function () { Aksi.edLebar({ dataset: { l: 360 } }); } }, innerWidth > 900 && { ik: 'hp', t: 'Layar HP besar', f: function () { Aksi.edLebar({ dataset: { l: 430 } }); } }, bukanT && { ik: 'hp', t: 'Coba di HP Saya', f: cobaHp }, bukanT && { ik: 'atur', t: 'Alamat, batas RSVP & pesan', f: function () { aturUndangan(E.u, function (u) { if (E) { E.u = u; } }); } }, bukanT && { ik: 'gambar', t: 'Gambar pratinjau WhatsApp', f: aturPratinjau }, E.tpl && { ik: 'segar', t: 'Buang perubahan', bahaya: true, f: buangDrafTemplat }, bukanT && { ik: 'kotak', t: 'Simpan sebagai template', f: function () { var u = E.u; simpanDesain(E).then(function (o) { if (o) simpanTemplat(u); }); } }, bukanT && { ik: 'orang', t: 'Kelola tamu', f: function () { Router.pergi('#/tamu'); } }]); };
+  } }, innerWidth <= 900 && E.redo.length && { ik: 'redo', t: 'Ulangi', f: Aksi.edRedo }, { ik: 'main', t: 'Putar animasi halaman ini', f: Aksi.edPutar }, bukanT && { ik: 'centang', t: 'Periksa undangan', f: Aksi.edPeriksa }, bukanT && { ik: 'jam', t: 'Riwayat versi', f: Aksi.edRiwayat }, { ik: 'tanya', t: 'Panduan', f: function () { panduanEditor(true); } }, innerWidth <= 900 && ALAT !== 'hp' && { ik: 'hp', t: 'Atur tampilan HP', f: function () { Aksi.edLebar({ dataset: { l: 390 } }); } }, innerWidth <= 900 && ALAT !== 'tab' && { ik: 'tablet', t: 'Atur tampilan tablet', f: function () { Aksi.edLebar({ dataset: { l: 768 } }); } }, innerWidth <= 900 && ALAT !== 'lap' && { ik: 'layar', t: 'Atur tampilan laptop', f: function () { Aksi.edLebar({ dataset: { l: 1366 } }); } }, innerWidth > 900 && !acuanHP(E.d) && { ik: 'hp', t: 'Layar HP kecil', f: function () { Aksi.edLebar({ dataset: { l: 360 } }); } }, innerWidth > 900 && !acuanHP(E.d) && { ik: 'hp', t: 'Layar HP besar', f: function () { Aksi.edLebar({ dataset: { l: 430 } }); } }, bukanT && { ik: 'hp', t: 'Coba di HP Saya', f: cobaHp }, bukanT && { ik: 'atur', t: 'Alamat, batas RSVP & pesan', f: function () { aturUndangan(E.u, function (u) { if (E) { E.u = u; } }); } }, bukanT && { ik: 'gambar', t: 'Gambar pratinjau WhatsApp', f: aturPratinjau }, E.tpl && { ik: 'segar', t: 'Buang perubahan', bahaya: true, f: buangDrafTemplat }, bukanT && { ik: 'kotak', t: 'Simpan sebagai template', f: function () { var u = E.u; simpanDesain(E).then(function (o) { if (o) simpanTemplat(u); }); } }, bukanT && { ik: 'orang', t: 'Kelola tamu', f: function () { Router.pergi('#/tamu'); } }]); };
 function cobaHp() { if (KONFIG.DEMO) return toast('Fitur ini aktif setelah aplikasi dipasang. Di mode demo, gunakan Pratinjau.', 'salah'); var x = E; Modal.buka({ judul: 'Coba di HP Saya', kaki: false, isi: '<div class="tumpuk" style="justify-items:center;text-align:center" id="qh"><span class="putaran"></span></div>', pasang: function (f) { simpanDesain(x).then(function (o) { if (!o) throw new Error('Desain belum tersimpan.'); return Promise.all([panggil('undangan.tautanDraf', { id: x.id }, { baca: true }), muatSkrip('vendor/qrcode.js')]); }).then(function (h) { var l = KONFIG.AKAR + 'u/?draf=' + encodeURIComponent(h[0].data.draf), q = qrcode(0, 'L'); q.addData(l); q.make(); $('#qh', f).innerHTML = '<div style="width:min(270px,76vw)">' + q.createSvgTag({ cellSize: 3, margin: 6, scalable: true }) + '</div><p class="redup">Pindai dengan kamera HP. Link draf ini berlaku 24 jam.</p><button type="button" class="tb" id="sl">' + ik('salin') + 'Salin link</button>'; $('#sl', f).onclick = function () { salin(l); }; }).catch(function (e) { $('#qh', f).textContent = e.message; }); } }); }
 /* gambar pratinjau WhatsApp: otomatis dari undangan ini, atau foto pilihan pengguna */
 function panelPratinjau(w, x) {

@@ -226,10 +226,12 @@ html:has(.und.edit.prop-acuan){scrollbar-width:none}
 html:has(.und.edit.prop-acuan)::-webkit-scrollbar{display:none}
 .und.prop-acuan:not(.edit){--lh:100vh;--lh:100dvh}
 .und.prop-acuan{--tepi-hp:0px;--aman-x:env(safe-area-inset-left,0px);--aman-y:env(safe-area-inset-top,0px);--aman-r:env(safe-area-inset-right,0px);--aman-b:env(safe-area-inset-bottom,0px)}
-.papan-hp{overflow:clip;position:absolute;z-index:1;left:50%;top:50%;width:var(--w);transform-origin:center;transform:translate(-50%,-50%) scale(var(--skala-hp))}
+.papan-hp{overflow:clip;position:absolute;z-index:1;left:50%;top:var(--atas-hp,0px);width:var(--w);transform-origin:50% 0;transform:translateX(-50%) scale(var(--skala-hp))}
 .b-sampul>.papan-hp{height:var(--lh)}
 @media (max-height:480px){
 .und.prop-acuan.magnet>.bag:not(.b-sampul):not(.b-utama) .isi{min-height:var(--lh);justify-content:center}
 .und.prop-acuan.magnet>.b-penutup.v-foto .isi{justify-content:flex-end!important}
 }
 :where(.und.acuan-pendek) .b-sampul.v-bebas:has(.ptj) .sapa{padding-block:8px}:where(.und.acuan-pendek) .b-sampul.v-bebas:has(.ptj) .nt{font-size:20px}:where(.und.acuan-pendek) .b-sampul.v-bebas:has(.ptj) .sb{gap:9px}
+
+.und .ulang-tamu{position:fixed;z-index:60;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#263347;color:white;max-width:90%;width:340px;padding:12px;font:600 14px/1.4 system-ui;border:1px solid #ffffff50;border-radius:14px}

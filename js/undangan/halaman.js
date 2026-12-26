@@ -9,7 +9,12 @@
   function siap(f) { if (KONFIG.DEMO) muatSkrip('js/demo.js').then(function () { return Demo.siap(); }).then(f).catch(function (e) { layar('Undangan tidak dapat dibuka', e.message, true); }); else f(); }
 
   /* bentuk link: /slug/kode (Vercel) atau /u/?slug/kode (GitHub Pages) */
-  var draf = sp.get('draf'), m = window.__LINK__ || (/^\??\/?([a-z0-9-]{3,50})(?:\/([A-Za-z0-9]{0,40}))?(?:[&=].*)?$/.exec(decodeURIComponent(q.slice(1))) || []).slice(1), slug = m[0], kode = m[1] || '';
+  var alamat = '';
+  if (!window.__LINK__) {
+    try { alamat = decodeURIComponent(q.slice(1)); }
+    catch (e) { return layar('Link tidak lengkap', 'Buka kembali link asli yang dikirimkan kepada Anda.'); }
+  }
+  var draf = sp.get('draf'), m = window.__LINK__ || (/^\??\/?([a-z0-9-]{3,50})(?:\/([A-Za-z0-9]{0,40}))?(?:[&=].*)?$/.exec(alamat) || []).slice(1), slug = m[0], kode = m[1] || '';
   siap(function () {
     if (!slug && !draf) return layar('Undangan tidak ditemukan', 'Periksa kembali link yang Anda terima.');
     var alat = '', token = '', aksi = function (a, p, baca) { return Jaringan.aksi(a, Object.assign({ slug: slug, kode: kode }, alat ? { alat: alat } : {}, p), { baca: baca, token: token }); };
@@ -18,24 +23,73 @@
     var kenali = function () { var h = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', v = ingat(); if (!/^[A-Za-z0-9]{16,32}$/.test(v)) { v = ''; crypto.getRandomValues(new Uint8Array(20)).forEach(function (b) { v += h[b % 56]; }); } var lokal = function () { return ingat(v); }; if (!KONFIG.VERCEL) return Promise.resolve(lokal()); return fetch('/api/alat?id=' + v, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (r) { if (!r.id) throw 0; ingat(r.id); return r.id; }).catch(lokal); };
     var masukPrivat = function () { try { token = localStorage.getItem('ud_token') || ''; } catch (e) { } return kenali().then(function (v) { alat = v; return aksi('publik.masuk', {}, true); }); };
     /* desain & nama tamu diminta bersamaan dalam satu panggilan; di Vercel desain sudah menempel di halaman */
-    var awal = window.__AWAL__, tamuJ, desainJ;
+    var awal = window.__AWAL__, tamuJ, desainJ, tamuSiap = null;
+    function ambilTamu() {
+      // Dua percobaan terbatas. Jangan ulangi registrasi perangkat privat.
+      return Jaringan.aksi('publik.tamu', Object.assign({ slug:slug, kode:kode }, alat ? { alat:alat } : {}),
+        { baca:false, batas:12000, token:token });
+    }
+    function periksa(t) {
+      if (!t || !Object.prototype.hasOwnProperty.call(t,'tamu') ||
+          (t.tamu !== null && (!t.tamu || typeof t.tamu.nama !== 'string' || !t.tamu.nama.trim())) ||
+          (t.ucapan != null && !Array.isArray(t.ucapan))) throw new Error('Data tamu tidak lengkap.');
+      return t;
+    }
+    function pastikanTamu(d) {
+      if (d.keadaan !== 'ADA' || draf) return d;
+      var baca = tamuJ.then(periksa).catch(function () { return ambilTamu().then(periksa); });
+      tamuJ = baca;
+      if (!kode || d.pemilik) { baca.catch(function () {}); return d; }
+      // Link pribadi harus terverifikasi sebelum nama, RSVP dan status buka ditampilkan.
+      return baca.then(function (t) {
+        if (!t.tamu) {
+          layar('Data tamu tidak ditemukan', 'Periksa link pribadi Anda atau minta link terbaru kepada pengundang.', true);
+          return null;
+        }
+        tamuSiap = t;
+        return d;
+      }, function () {
+        layar('Data tamu belum dimuat', 'Periksa koneksi internet, lalu coba lagi.', true);
+        return null;
+      });
+    }
     if (draf) { desainJ = Jaringan.aksi('publik.draf', { draf: draf }, { baca: true }); tamuJ = Promise.resolve(null); }
-    else if (awal) { desainJ = Promise.resolve(awal); tamuJ = aksi('publik.tamu', {}, true); }
-    else { var g = Jaringan.aksi('batch', { calls: [{ action: 'publik.desain', payload: { slug: slug } }, { action: 'publik.tamu', payload: { slug: slug, kode: kode } }] }, { baca: true }).then(function (h) { if (!h[0].ok) throw new Error(h[0].error.message); return h; }); desainJ = g.then(function (h) { return h[0].data; }); tamuJ = g.then(function (h) { return h[1].ok ? h[1].data : null; }); }
+    else if (awal) { desainJ = Promise.resolve(awal); tamuJ = awal.keadaan === 'PRIVAT' ? Promise.resolve(null) : ambilTamu(); }
+    else { var g = Jaringan.aksi('batch', { calls: [{ action: 'publik.desain', payload: { slug: slug } }, { action: 'publik.tamu', payload: { slug: slug, kode: kode } }] }, { baca: true }).then(function (h) { if (!h[0].ok) throw new Error(h[0].error.message); return h; }); desainJ = g.then(function (h) { return h[0].data; }); tamuJ = g.then(function (h) { if (!h[1] || !h[1].ok) throw new Error('Data tamu belum dimuat.'); return h[1].data; }); }
     tamuJ.catch(function () { });
-    desainJ.then(function (d) { if (d.keadaan !== 'PRIVAT') return d; return masukPrivat().then(function (x) { if (x.masuk) tamuJ = Promise.resolve(x.masuk); return x; }); }).then(function (d) {
+    desainJ.then(function (d) { if (d.keadaan !== 'PRIVAT') return d; return masukPrivat().then(function (x) { tamuJ = Promise.resolve(x.masuk); return x; }); }).then(pastikanTamu).then(function (d) {
+      if (!d) return;
       if (d.keadaan === 'TERKUNCI') { var tp = d.tampil || {}, ts = d.alasan === 'TANPA_SIMPAN'; root.className = ''; document.body.style.backgroundColor = tp.latar || ''; return LayarPrivat.gambar(root, tp, ts ? 'Browser ini tidak mengizinkan penyimpanan data. Matikan mode penyamaran atau izinkan cookie, lalu coba lagi.' : d.alasan === 'PENUH' ? '' : tp.pesan || 'Buka lewat link pribadi yang dikirimkan kepada Anda.', ts); }
       if (d.keadaan === 'BELUM') return layar('Undangan belum tersedia', 'Pemilik undangan masih menyiapkannya. Silakan buka lagi nanti.');
       if (d.keadaan === 'BERAKHIR') return layar('Undangan sudah berakhir', 'Terima kasih atas doa dan perhatian Anda.');
       if (d.keadaan !== 'ADA') return layar('Undangan tidak ditemukan', 'Periksa kembali link yang Anda terima.');
       document.title = 'Undangan ' + d.judul; LayarMuat.selesai(root, draf ? '' : slug, d.desain, function () {
       root.textContent = '';
+      var data = tamuSiap || (draf ? { tamu:{ nama:'Bapak Ahmad & Keluarga', batas:3 }, ucapan:[] } : null);
       var S = Undangan.tampil(root, d.desain, {
-        judul: d.judul, memuatTamu: !draf, kode: kode, contoh: false,
+        judul: d.judul, memuatTamu: !data, kode: kode, contoh: false,
+        tamu:data && data.tamu, ucapan:data && data.ucapan || [], ditutup:data && data.ditutup,
         kirimRsvp: function (p) { return aksi('publik.rsvp', p); }, kirimUcapan: function (p) { return aksi('publik.ucapan', p); },
         saatBuka: function () { if (!draf) tamuJ.then(function (t) { if (t && t.tamu) return aksi('publik.dibuka', {}); }).catch(function () { }); }
       }).mulai();
-      window.S = S; tamuJ.then(function (t) { S.setTamu(draf ? { nama: 'Bapak Ahmad & Keluarga', batas: 3 } : t && t.tamu, t ? t.ucapan : [], t && t.ditutup); }).catch(function () { S.setTamu(null, [], false); });
+      window.S = S;
+      if (!data) {
+        var tunggu = function (janji) {
+          janji.then(function (t) {
+            if (window.S === S) S.setTamu(t.tamu,t.ucapan || [],t.ditutup);
+          }, function () {
+            if (window.S !== S) return;
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'ulang-tamu';
+            b.textContent = 'Data tamu dan ucapan belum dimuat. Coba lagi';
+            b.onclick = function () {
+              b.remove(); tamuJ = ambilTamu().then(periksa); tunggu(tamuJ);
+            };
+            root.appendChild(b);
+          });
+        };
+        tunggu(tamuJ);
+      }
       var idle = window.requestIdleCallback || function (f) { setTimeout(f, 1200); }; if (!(navigator.connection && navigator.connection.saveData)) idle(function () { S.siapkanMusik(); });
       if (draf || d.pemilik) { var p = document.createElement('div'); p.textContent = draf ? 'Pratinjau draf · berlaku 24 jam' : 'Anda membuka sebagai pemilik · jatah tamu tidak berkurang'; p.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:60;background:#1C2230;color:#fff;font:600 13px/28px system-ui;text-align:center;pointer-events:none'; document.body.appendChild(p); }
       });

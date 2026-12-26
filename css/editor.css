@@ -194,3 +194,5 @@ body:has(.st3) .toast-w{bottom:120px}@media (max-width:900px){body:has(.st3) .to
 .prop-hp .cek{font-size:14px;font-weight:700;cursor:pointer;color:#233a5a}
 .prop-hp small{font-size:13px;line-height:1.5;color:#42556f}
 .zm .mode-hp:disabled{opacity:1;background:#eef3ff;color:#304f8e}
+
+.prop-hp label:not(.cek){display:grid;gap:5px;color:#233a5a;font-size:13px;font-weight:600}.prop-hp select{width:100%;min-height:40px}
