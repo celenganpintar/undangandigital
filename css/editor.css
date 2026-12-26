@@ -189,3 +189,8 @@ body:has(.st3) .toast-w{bottom:120px}@media (max-width:900px){body:has(.st3) .to
 .pra .prb.hp.sim-full{grid-template-rows:minmax(0,1fr)}
 .pra .prb.hp.sim-full .prt,.pra .prb.hp.sim-full .prn{display:none}
 @media(max-width:480px){.pra-mode select{min-height:42px;padding:0 3px}.pra.sim-hp .pra-mode{gap:5px;font-size:12px}}
+
+.prop-hp{display:grid;gap:6px;background:#f2f6ff;border:1px solid #d6e1fe;border-radius:12px;padding:12px 14px;margin:12px 0}
+.prop-hp .cek{font-size:14px;font-weight:700;cursor:pointer;color:#233a5a}
+.prop-hp small{font-size:13px;line-height:1.5;color:#42556f}
+.zm .mode-hp:disabled{opacity:1;background:#eef3ff;color:#304f8e}

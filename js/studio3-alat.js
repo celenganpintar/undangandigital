@@ -11,13 +11,13 @@ function gaya3() { var z = St3, h = hs3(), q = !h && blok3(); if (h) z.S.gayaHia
 function ukurTulis3(o) { var h = hs3(); return h ? (h.aset === 'teks' ? String(Math.round((h.ts && h.ts.uk || 7) * 10) / 10).replace('.', ',') : Math.round(h.lebar) + '%') : Math.round((+o.s || 1) * 100) + '%'; }
 
 /* ---------- ukuran. f = keadaan awal supaya tarikan panjang tidak menumpuk pembulatan */
-function foto3() { var z = St3, h = hs3(), e = elPilih3(), q = !h && blok3(); return h ? { h: h, x: h.x, y: h.y, l: h.lebar, H: e.offsetHeight / 3.9, uk: h.aset === 'teks' ? h.ts && h.ts.uk || 7 : 0 } : { q: q, s: +q.s || 1 }; }
+function foto3() { var z = St3, h = hs3(), e = elPilih3(), q = !h && blok3(); return h ? { h: h, x: h.x, y: h.y, l: h.lebar, H: e.offsetHeight / (lebarHP3()/100), uk: h.aset === 'teks' ? h.ts && h.ts.uk || 7 : 0 } : { q: q, s: +q.s || 1 }; }
 /* cara: 'kotak' = kotak dan huruf bersama (gagang sudut), kosong = tulisan hanya hurufnya */
 function besar3(f, r, cara) {
   var h = f.h; if (!h) { f.q.s = Math.round(Math.max(.2, Math.min(5, f.s * r)) * 1000) / 1000; return gaya3(); }
   var e = elH3(h.id), t = h.aset === 'teks', a = h.dasar ? -1 : 1; if (t) { r = Math.max(1.5 / f.uk, Math.min(60 / f.uk, r)); h.ts = h.ts || {}; }
-  if (t && cara !== 'kotak') { h.ts.uk = Math.round(f.uk * r * 100) / 100; gaya3(); h.y = bulat(f.y - (e.offsetHeight / 3.9 - f.H) / 2 * a); return gaya3(); }
-  var l = Math.max(1, Math.min(200, f.l * r)); r = l / f.l; h.lebar = bulat(l); if (t) h.ts.uk = Math.round(f.uk * r * 100) / 100; gaya3(); h.x = bulat(f.x - (l - f.l) / 2); h.y = bulat(f.y - (e.offsetHeight / 3.9 - f.H) / 2 * a); gaya3();
+  if (t && cara !== 'kotak') { h.ts.uk = Math.round(f.uk * r * 100) / 100; gaya3(); h.y = bulat(f.y - (e.offsetHeight / (lebarHP3()/100) - f.H) / 2 * a); return gaya3(); }
+  var l = Math.max(1, Math.min(200, f.l * r)); r = l / f.l; h.lebar = bulat(l); if (t) h.ts.uk = Math.round(f.uk * r * 100) / 100; gaya3(); h.x = bulat(f.x - (l - f.l) / 2); h.y = bulat(f.y - (e.offsetHeight / (lebarHP3()/100) - f.H) / 2 * a); gaya3();
 }
 
 /* ---------- bingkai & gagang di atas kanvas */
@@ -59,7 +59,7 @@ function isiTitik3(a, X, Y) {
 }
 function kena3(X, Y) {
   var z = St3, L = [], T = Array.from(z.doc.elementsFromPoint(X, Y)); T.forEach(function (e) { var a = e.closest('.hs') || z.v !== 'tum' && e.closest('.isi [data-k]'); if (a && !L.some(function (y) { return y.e === a; }) && (a.dataset.k || +getComputedStyle(a).opacity > .1)) L.push({ e: a, n: L.length }); }); if (z.v === 'tum') return L.map(function (y) { return y.e; });
-  L.forEach(function (y) { var a = y.e, luas; y.l = luas = a.offsetWidth * a.offsetHeight; if (a.dataset.k) y.k = 1; else if (a.querySelector('.hs-u>svg')) y.k = T.some(function (t) { return t.ownerSVGElement && a.contains(t); }) ? 1 : 0; else if (a.querySelector('.hs-u>img')) { y.k = isiTitik3(a, X, Y); if (y.k < 0) y.k = luas < 390 * 670 * .5 ? 1 : 0; } else y.k = 1; });
+  L.forEach(function (y) { var a = y.e, luas; y.l = luas = a.offsetWidth * a.offsetHeight; if (a.dataset.k) y.k = 1; else if (a.querySelector('.hs-u>svg')) y.k = T.some(function (t) { return t.ownerSVGElement && a.contains(t); }) ? 1 : 0; else if (a.querySelector('.hs-u>img')) { y.k = isiTitik3(a, X, Y); if (y.k < 0) y.k = luas < lebarHP3() * tinggiHP3() * .5 ? 1 : 0; } else y.k = 1; });
   return L.sort(function (a, b) { return b.k - a.k || (a.k ? a.n - b.n : a.l - b.l); }).map(function (y) { return y.e; });
 }
 
@@ -76,7 +76,7 @@ function pindahMasuk3(b) {
 }
 /* jarak antar tumpukan berubah untuk semua gambar; dengan "jaga tampilan" letaknya di layar tetap */
 function kuat3(v) {
-  var z = St3, k = z.b.kam, P = k.pos, C = z.S.tiga.cari(z.b.id), py = Math.min(670, C.clientHeight) / 2, A = z.jaga ? z.b.hiasan.filter(function (h) { return !h.lekat; }).map(function (h) { var e = elH3(h.id), r = rumah3(h), p = P.filter(function (y) { return y.id === r; })[0] || kini3(); return { h: h, p: p, a: z.S.tiga.skala(h, k, p), x: e.offsetLeft + e.offsetWidth / 2 - 195, y: e.offsetTop + e.offsetHeight / 2 - py, H: e.offsetHeight }; }) : []; k.kuat = v;
+  var z = St3, k = z.b.kam, P = k.pos, C = z.S.tiga.cari(z.b.id), py = Math.min(tinggiHP3(), C.clientHeight) / 2, A = z.jaga ? z.b.hiasan.filter(function (h) { return !h.lekat; }).map(function (h) { var e = elH3(h.id), r = rumah3(h), p = P.filter(function (y) { return y.id === r; })[0] || kini3(); return { h: h, p: p, a: z.S.tiga.skala(h, k, p), x: e.offsetLeft + e.offsetWidth / 2 - (lebarHP3()/2), y: e.offsetTop + e.offsetHeight / 2 - py, H: e.offsetHeight }; }) : []; k.kuat = v;
   A.forEach(function (o) { var b = z.S.tiga.skala(o.h, k, o.p); if (o.a.d < 120 || b.d < 120) return; samakan3(o.h, o.a, b, o.p, o.p, o.x, o.y, o.H); z.S.gayaHiasan(elH3(o.h.id), o.h); }); tatap3();
 }
 function urutLapis3(arah) {
@@ -137,7 +137,7 @@ function panelTampil3(isi) {
 function isiAlat3(n, v, t) {
   var z = St3, h = hs3(), q = !h && blok3(), o = h || q, m = /^(m3|k3|g3|ulang|peran)\.([dktj])$/.exec(n), e; if (!o) return false; e = elPilih3();
   if (m) { o[m[1]] = o[m[1]] || {}; o[m[1]][m[2]] = v; if (m[1] === 'ulang') { if (e.__u) { e.__u.style.setProperty('--ud', (+o.ulang.d || 6) + 's'); z.S.gayaPoros(e); } } else cukup3(h || semuBlok3(q)); return true; }
-  if (n === 'lekat') { var p = kini3(), S = z.S.tiga.cari(z.b.id), a = z.S.tiga.skala(h, z.b.kam, p), b; if (v) h.lekat = 1; else { delete h.lekat; if (p.L) h.L = p.L; else delete h.L; } b = z.S.tiga.skala(h, z.b.kam, p); if (a.d >= 120 && b.d >= 120) samakan3(h, a, b, p, p, e.offsetLeft + e.offsetWidth / 2 - 195, e.offsetTop + e.offsetHeight / 2 - Math.min(670, S.clientHeight) / 2, e.offsetHeight); ulang3(); gambar3(); return true; }
+  if (n === 'lekat') { var p = kini3(), S = z.S.tiga.cari(z.b.id), a = z.S.tiga.skala(h, z.b.kam, p), b; if (v) h.lekat = 1; else { delete h.lekat; if (p.L) h.L = p.L; else delete h.L; } b = z.S.tiga.skala(h, z.b.kam, p); if (a.d >= 120 && b.d >= 120) samakan3(h, a, b, p, p, e.offsetLeft + e.offsetWidth / 2 - (lebarHP3()/2), e.offsetTop + e.offsetHeight / 2 - Math.min(tinggiHP3(), S.clientHeight) / 2, e.offsetHeight); ulang3(); gambar3(); return true; }
   if (n === 'warna') { if (h) { h.ts = h.ts || {}; h.ts.w = v; } else q.w = v; } else if (n === 'rot') { if (h) h.rot = v; else q.r = v; } else if (n === 'op') h.op = v; else if (n === 'uk') { if (!z.uf || z.uf.h !== h || z.uf.t < Date.now() - 900) z.uf = Object.assign(foto3(), { t: 0 }); z.uf.t = Date.now(); besar3(z.uf, v / z.uf.uk); tatap3(); return true; } else if (n === 'bs') q.s = v / 100; else if (n === 'lebar') { if (h.aset === 'teks') { h.x = bulat(h.x - (v - h.lebar) / 2); h.lebar = v; } else besar3(foto3(), v / h.lebar); } else return false;
   gaya3(); tatap3(); return true;
 }
