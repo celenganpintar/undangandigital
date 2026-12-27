@@ -4,7 +4,7 @@ var Demo = (function () {
   var TAB = ['PENGGUNA', 'JENIS_ACARA', 'TEMPLATE', 'UNDANGAN', 'TAMU', 'RSVP', 'UCAPAN', 'ASET', 'LOG', 'PENGATURAN'], D = null, janji = null, idb = null;
   function buka() { return new Promise(function (ok, no) { var r = indexedDB.open('undangan-demo', 1); r.onupgradeneeded = function () { r.result.createObjectStore('d'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); }
   function op(mode, f) { return new Promise(function (ok, no) { var t = idb.transaction('d', mode), r = f(t.objectStore('d')); t.oncomplete = function () { ok(r && r.result); }; t.onerror = function () { no(t.error); }; }); }
-  function simpan() { return idb ? op('readwrite', function (s) { return s.put(D, 'data'); }).catch(function () { }) : Promise.resolve(); }
+  function simpan() { return idb ? op('readwrite', function (s) { return s.put(D, 'data'); }).catch(function () { throw new Error('Data demo gagal disimpan. Periksa ruang penyimpanan browser.'); }) : Promise.resolve(); }
   function acak(n) { var h = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', s = ''; while (s.length < n) crypto.getRandomValues(new Uint8Array(32)).forEach(function (b) { if (b < 224 && s.length < n) s += h[b % 56]; }); return s; }
   function b64(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
   var db = {
@@ -32,11 +32,23 @@ var Demo = (function () {
     return (janji = ['Inti', 'Undangan', 'Tamu', 'Data'].reduce(function (p, f) { return p.then(function () { return muatSkrip('js/logika/Logika_' + f + '.js'); }); }, Promise.resolve()).then(function () { env(); return buka().then(function (x) { idb = x; }).catch(function () { }); }).then(function () { return idb ? op('readonly', function (s) { return s.get('data'); }) : null; }).then(function (d) { if (d && d.tab && d.desain) D = d; else { awal(); return simpan(); } }));
   }
   function satu(r) { return JSON.parse(JSON.stringify(CC.handle(JSON.parse(JSON.stringify(r))))); }
+  // Satukan baca-ubah-simpan demo, termasuk saat dua tab terbuka.
+  var antre = Promise.resolve();
   function panggil(req) {
+    var kerja = function () { return proses(req); };
+    if (navigator.locks && navigator.locks.request) return navigator.locks.request('undangan-demo-data',kerja);
+    var hasil = antre.then(kerja); antre = hasil.catch(function () {}); return hasil;
+  }
+  function baca(aksi,payload,token) {
+    var a = CC.A[aksi];
+    return a && !a.tulis ? satu({action:aksi,payload:payload||{},token:token}) :
+      {ok:false,error:{code:'VALIDASI',message:'Hanya aksi baca yang boleh digabung.'}};
+  }
+  function proses(req) {
     return siap().then(function () { return idb ? op('readonly', function (s) { return s.get('data'); }).then(function (d) { if (d) D = d; }) : null; }).then(function () {      // tab lain (tamu) bisa saja sudah mengubah data
       var sesudah = req.payload && req.payload._sesudah, res; if (sesudah) { req = Object.assign({}, req, { payload: Object.assign({}, req.payload) }); delete req.payload._sesudah; }
-      if (req.action === 'batch') return { ok: true, data: req.payload.calls.map(function (c) { return satu({ action: c.action, payload: c.payload, token: req.token }); }) };
-      res = satu(req); if (res.ok && sesudah) res.sesudah = sesudah.map(function (c) { return satu({ action: c[0], payload: c[1], token: (res.data && res.data.token) || req.token }); });
+      if (req.action === 'batch') return { ok: true, data: (Array.isArray(req.payload.calls)?req.payload.calls:[]).slice(0,10).map(function (c) { return baca(c && c.action,c && c.payload,req.token); }) };
+      res = satu(req); if (res.ok && Array.isArray(sesudah)) res.sesudah = sesudah.slice(0,8).map(function (c) { return baca(c && c[0],c && c[1],res.tokenBaru || (res.data && res.data.token) || req.token); });
       var a = CC.A[req.action]; return a && a.tulis ? simpan().then(function () { return res; }) : res;
     });
   }

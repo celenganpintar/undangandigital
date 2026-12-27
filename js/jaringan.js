@@ -12,7 +12,7 @@ var Jaringan = {
     var tunggu = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }).then(function () { return self._coba(req, boleh, batas, n + 1); }); };
     return fetch(KONFIG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req), redirect: 'follow', signal: c.signal })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-      .then(function (s) { clearTimeout(t); var o; try { o = JSON.parse(s); } catch (e) { throw new Error('Jawaban server tidak terbaca'); } return o; })
+      .then(function (s) { clearTimeout(t); var o; try { o = JSON.parse(s); if (!o || typeof o.ok !== "boolean" || (!o.ok && !o.error)) throw new Error(); } catch (e) { throw new Error('Jawaban server tidak terbaca'); } return o; })
       .then(function (o) { return !o.ok && o.error && o.error.code === 'SERVER_BUSY' && n < 3 ? tunggu(700 * (n + 1)) : o; }, function (e) {
         clearTimeout(t); if (boleh && n < 2) return tunggu(600 * (n + 1));
         var g = new Error(e && e.name === 'AbortError' ? 'Server terlalu lama menjawab. Coba lagi.' : 'Tidak dapat terhubung ke server. Periksa koneksi internet.'); g.code = 'JARINGAN'; throw g;
@@ -36,7 +36,15 @@ var Media = {
     var k = '/__media/' + u.id, simpan = window.caches && !KONFIG.DEMO ? caches.open('media-v1').catch(function () { return null; }) : Promise.resolve(null);
     var ambil = function () {
       var api = function () { return Jaringan.aksi('publik.berkas', { id: u.id }, { baca: true }).then(function (d) { var b = atob(d.b64), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: self.MIME[u.f] }); }); };
-      return KONFIG.VERCEL ? fetch('/api/media?id=' + u.id).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return new Blob([b], { type: self.MIME[u.f] }); }).catch(api) : api();
+      if (!KONFIG.VERCEL) return api();
+      var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 28000);
+      return fetch('/api/media?id=' + u.id,{signal:c.signal}).then(function (r) {
+        if (!r.ok || /^text\/html/i.test(r.headers.get('Content-Type') || '')) throw new Error('Media tidak tersedia');
+        return r.blob();
+      }).then(function (b) {
+        if (!b.size) throw new Error('Berkas kosong');
+        return new Blob([b], { type: self.MIME[u.f] });
+      }).finally(function () { clearTimeout(t); }).catch(api);
     };
     return (this.c[u.id] = simpan.then(function (c) {
       return (c ? c.match(k).catch(function () { }) : Promise.resolve()).then(function (r) { return r ? r.blob() : ambil().then(function (b) { if (c) c.put(k, new Response(b)).catch(function () { }); return b; }); });

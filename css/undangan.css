@@ -214,10 +214,6 @@ html.magnet .und:not(.terkunci)>.bag::after{content:"";position:absolute;left:0;
 @media (max-height:660px){:where(.und:not(.prop-acuan)) .b-sampul.v-bebas:has(.ptj) .sapa{padding-block:8px}:where(.und:not(.prop-acuan)) .b-sampul.v-bebas:has(.ptj) .nt{font-size:20px}:where(.und:not(.prop-acuan)) .b-sampul.v-bebas:has(.ptj) .sb{gap:9px}}
 @media (prefers-reduced-motion:reduce){.ajak-b,.ptj svg{animation:none!important}}
 
-/* Latar sampul tetap mengisi layar. Posisi isi dan kedua lapisan gambar tidak meloncat. */
-.und:not(.edit) .b-sampul[style*="--tinggi-buka"]>.hz,
-.und:not(.edit) .b-sampul[style*="--tinggi-buka"]>.isi{height:var(--tinggi-buka);min-height:0;bottom:auto}
-/* Tombol cadangan hanya muncul setelah tamu pernah berada di layar penuh. */
 .und .kembali-penuh{position:fixed;z-index:39;right:max(14px,calc(50vw - var(--kol)/2 + 14px));top:max(16px,calc(env(safe-area-inset-top) + 12px));background:var(--tb);color:var(--tbt);border:1px solid #ffffff50;width:44px;height:44px;padding:0;border-radius:50%;box-shadow:0 2px 12px #0002;display:grid;place-items:center;cursor:pointer}
 .und:has(input:focus,textarea:focus,select:focus) .kembali-penuh{display:none}
 
@@ -235,3 +231,18 @@ html:has(.und.edit.prop-acuan)::-webkit-scrollbar{display:none}
 :where(.und.acuan-pendek) .b-sampul.v-bebas:has(.ptj) .sapa{padding-block:8px}:where(.und.acuan-pendek) .b-sampul.v-bebas:has(.ptj) .nt{font-size:20px}:where(.und.acuan-pendek) .b-sampul.v-bebas:has(.ptj) .sb{gap:9px}
 
 .und .ulang-tamu{position:fixed;z-index:60;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#263347;color:white;max-width:90%;width:340px;padding:12px;font:600 14px/1.4 system-ui;border:1px solid #ffffff50;border-radius:14px}
+
+/* Satu latar untuk semua halaman isi. Sampul tetap memakai desain sendiri. */
+.und>.lt-w.latar-tetap{position:fixed;inset:0;margin:0 auto;max-width:var(--kol);pointer-events:none;z-index:0}
+.und>.latar-tetap~.bag:not(.b-sampul):not(.aktif){z-index:1}
+.und.terkunci>.latar-tetap *{animation-play-state:paused!important}
+.und .op-blok[data-k]{filter:opacity(var(--op-blok,1))}
+/* Biarkan warna sampul mengisi ruang baru. Titik acuan dan crop foto memakai bingkai sebelum ketukan. */
+.und:not(.edit) .b-sampul.membuka>.hz,
+.und:not(.edit) .b-sampul.membuka>.lt-w>.lt>.ft.penuh:not([data-paralaks]){
+  top:var(--geser-buka,0px);height:var(--tinggi-buka);bottom:auto
+}
+.und:not(.edit) .b-sampul.membuka>.isi{top:var(--geser-buka,0px)}
+.b-sampul.membuka>.papan-hp{margin-top:var(--geser-buka,0px)}
+.und>.latar-tetap .jln img{min-width:min(calc(50vw + 2px),calc(var(--kol) / 2 + 2px))}
+.b-sampul.membuka .masuk-beku{transform:var(--posisi-masuk)!important}

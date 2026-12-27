@@ -13,7 +13,7 @@ async function gambarWA(nama, res) {
     b[b.length - 2] === 255 && b[b.length - 1] === 217;
   let foto;
   // Jalur cepat hanya untuk ID yang sudah diberikan oleh publik.desain.
-  const dikenal = [...simpan.values()].some(({ d }) => d && /^(ADA|PRIVAT)$/.test(d.keadaan) && d.gambar === `drv:${id}:jpg:0`);
+  const dikenal = [...simpan.values()].some(({ d,t }) => Date.now()-t < 30000 && d && /^(ADA|PRIVAT)$/.test(d.keadaan) && d.gambar === `drv:${id}:jpg:0`);
   if (dikenal) {
     try {
       const r = await fetch(`https://lh3.googleusercontent.com/d/${id}=w1200`, {
@@ -44,7 +44,7 @@ module.exports = async (req, res) => {
   if (/^[a-z0-9-]{3,50}$/.test(slug)) {
     const c = simpan.get(slug);
     if (c && Date.now() - c.t < 30000) d = c.d;
-    else { try { d = await gas('publik.desain', { slug }); if (simpan.size > 300) simpan.clear(); simpan.set(slug, { t: Date.now(), d }); } catch (e) { d = c ? c.d : null; } }   // gagal: browser mengambil sendiri
+    else { try { d = await gas('publik.desain', { slug }); if (simpan.size > 300) simpan.clear(); simpan.set(slug, { t: Date.now(), d }); } catch (e) { simpan.delete(slug); d = null; } }   // gagal: browser mengambil sendiri
   }
   let og = '';
   if (d && /^(ADA|PRIVAT)$/.test(d.keadaan)) {
@@ -71,6 +71,6 @@ module.exports = async (req, res) => {
   const templat = og ? html.replace(/<!--OG-->[\s\S]*?<!--\/OG-->/, '').replace(/<title>.*?<\/title>/, () => `<title>Undangan ${esc(d.judul)}</title>`) : html;
   const h = templat.replace('<meta charset="utf-8">', () => '<meta charset="utf-8">' + og + kepala);
   res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  res.setHeader('Cache-Control', d && d.keadaan === 'ADA' ? 'public, max-age=0, s-maxage=30, stale-while-revalidate=60' : 'no-store');
+  res.setHeader('Cache-Control', 'no-store');
   res.status(d && d.keadaan === 'TIDAK_ADA' ? 404 : 200).send(h);
 };

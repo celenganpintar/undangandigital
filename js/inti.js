@@ -1,5 +1,5 @@
 /* inti.js — mesin dashboard: data tampil seketika dari cache lalu disegarkan di latar, router, modal, dan alat bantu. */
-var U = CC.util, VERSI = '2.10.5';
+var U = CC.util, VERSI = '2.11.0';
 function esc(v) { return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -59,7 +59,7 @@ var Data = {
     var q = this.antre; this.antre = null;
     while (q.length) (function (b) {
       if (b.length === 1) return panggil(b[0].a, b[0].p, { baca: true, diam: b[0].diam }).then(function (r) { b[0].ok(r.data); }, b[0].no);
-      panggil('batch', { calls: b.map(function (x) { return { action: x.a, payload: x.p }; }) }, { baca: true, diam: b.every(function (x) { return x.diam; }) }).then(function (r) { b.forEach(function (x, i) { var y = r.data[i]; if (y && y.ok) { if (y.tokenBaru) Sesi.simpan(y.tokenBaru); x.ok(y.data); } else { if (y && y.error.code === 'AUTH' && Sesi.token) akhiriSesi(y.error.message); x.no(Galat(y ? y.error : { message: 'Jawaban server kosong' })); } }); }, function (e) { b.forEach(function (x) { x.no(e); }); });
+      panggil('batch', { calls: b.map(function (x) { return { action: x.a, payload: x.p }; }) }, { baca: true, diam: b.every(function (x) { return x.diam; }) }).then(function (r) { b.forEach(function (x, i) { var y = Array.isArray(r.data) && r.data[i]; if (y && y.ok) { if (y.tokenBaru) Sesi.simpan(y.tokenBaru); x.ok(y.data); } else { if (y && y.error && y.error.code === 'AUTH' && Sesi.token) akhiriSesi(y.error.message); x.no(Galat(y && y.error || { message: 'Jawaban server kosong' })); } }); }, function (e) { b.forEach(function (x) { x.no(e); }); });
     })(q.splice(0, 10));
   },
   /* TULIS. lokal(): ubah tampilan seketika sebelum server menjawab; bila gagal, dikembalikan. sesudah: data yang ikut dibaca dalam panggilan yang sama. */

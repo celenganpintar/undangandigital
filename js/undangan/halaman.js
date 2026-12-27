@@ -19,8 +19,29 @@
     if (!slug && !draf) return layar('Undangan tidak ditemukan', 'Periksa kembali link yang Anda terima.');
     var alat = '', token = '', aksi = function (a, p, baca) { return Jaringan.aksi(a, Object.assign({ slug: slug, kode: kode }, alat ? { alat: alat } : {}, p), { baca: baca, token: token }); };
     /* undangan privat: perangkat ini dikenali lewat tanda acak yang disimpan di browser */
-    var ingat = function (v) { var c = function () { return (/(?:^|;\s*)ud_alat2=([A-Za-z0-9]{16,32})/.exec(document.cookie) || [])[1] || ''; }, l = function () { try { return localStorage.getItem('ud_alat') || ''; } catch (e) { return ''; } }; if (v) { try { localStorage.setItem('ud_alat', v); } catch (e) { } document.cookie = 'ud_alat2=' + v + ';path=/;max-age=34560000;samesite=lax'; } return l() || c(); };
-    var kenali = function () { var h = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', v = ingat(); if (!/^[A-Za-z0-9]{16,32}$/.test(v)) { v = ''; crypto.getRandomValues(new Uint8Array(20)).forEach(function (b) { v += h[b % 56]; }); } var lokal = function () { return ingat(v); }; if (!KONFIG.VERCEL) return Promise.resolve(lokal()); return fetch('/api/alat?id=' + v, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (r) { if (!r.id) throw 0; ingat(r.id); return r.id; }).catch(lokal); };
+    var ingat = function (v) {
+      var sah = function (x) { return /^[A-Za-z0-9]{16,32}$/.test(x || '') ? x : ''; };
+      if (sah(v)) {
+        try { localStorage.setItem('ud_alat', v); } catch (_) {}
+        try { document.cookie = 'ud_alat2=' + v + ';path=/;max-age=34560000;samesite=lax'; } catch (_) {}
+      }
+      var x;
+      try { x = sah(localStorage.getItem('ud_alat')); } catch (_) {}
+      if (x) return x;
+      try { return (/(?:^|;\s*)ud_alat2=([A-Za-z0-9]{16,32})(?:;|$)/.exec(document.cookie) || [])[1] || ''; }
+      catch (_) { return ''; }
+    };
+    var kenali = function () {
+      var h = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', v = ingat();
+      if (!v) crypto.getRandomValues(new Uint8Array(20)).forEach(function (b) { v += h[b % h.length]; });
+      var lokal = function () { return ingat(v); };
+      if (!KONFIG.VERCEL) return Promise.resolve(lokal());
+      var c = new AbortController(), t = setTimeout(function () { c.abort(); },7000);
+      return fetch('/api/alat?id=' + v, {credentials:'same-origin',cache:'no-store',signal:c.signal})
+        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function (r) { if (!/^[A-Za-z0-9]{16,32}$/.test(r.id || '')) throw new Error(); ingat(r.id); return r.id; })
+        .catch(lokal).finally(function () { clearTimeout(t); });
+    };
     var masukPrivat = function () { try { token = localStorage.getItem('ud_token') || ''; } catch (e) { } return kenali().then(function (v) { alat = v; return aksi('publik.masuk', {}, true); }); };
     /* desain & nama tamu diminta bersamaan dalam satu panggilan; di Vercel desain sudah menempel di halaman */
     var awal = window.__AWAL__, tamuJ, desainJ, tamuSiap = null;
