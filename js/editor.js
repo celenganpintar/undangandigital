@@ -29,7 +29,7 @@ function bangunEditor() {
     x.roKanvas.observe($('#kv'));
   }
   ukurKanvas();
-  saatBingkai(E.fr).then(function (w) { if (E !== x) return; x.w = w; x.doc = w.document; ukurKanvas(); var r = x.doc.getElementById('undangan'); r.textContent = ''; var st = x.doc.createElement('style'); st.textContent = '.bag{cursor:pointer}.bag.aktif{outline:2px solid #3F6FCB;outline-offset:-2px;z-index:5;overflow:visible!important}.hs.pilih{outline:1.5px solid #3F6FCB;touch-action:none}.hs:not(.pilih){touch-action:auto!important}.hs:not(.pilih):hover{outline:1px dashed #3F6FCB}.hd{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:#fff;border:2px solid #3F6FCB;touch-action:none;z-index:9}.hd::after{content:"";position:absolute;inset:-14px}.hd.a{left:0;top:0;cursor:nwse-resize}.hd.b{left:100%;top:0;cursor:nesw-resize}.hd.c{left:0;top:100%;cursor:nesw-resize}.hd.d{left:100%;top:100%;cursor:nwse-resize}.hd.p{left:50%;top:-26px;cursor:grab;background:#3F6FCB}.gbt{position:absolute;z-index:11;pointer-events:none;background:#E0457B}.gbt.gx{width:1.5px;margin-left:-.75px}.gbt.gy{height:1.5px;margin-top:-.75px}.rol,.rol *{cursor:copy!important}.bks{position:absolute;z-index:10;outline:1.5px solid #3F6FCB;cursor:move;touch-action:none}.bko{position:absolute;z-index:8;outline:1px dashed #3F6FCB;pointer-events:none}.srt{position:absolute;z-index:13;outline:3px solid #FFB020;outline-offset:2px;background:rgba(255,176,32,.16);pointer-events:none}.hs.hs.atasp{touch-action:none!important}.bky{position:absolute;z-index:11;outline:1.5px solid #3F6FCB;pointer-events:none}.mrq{position:absolute;z-index:12;border:1px solid #3F6FCB;background:rgba(63,111,203,.14);pointer-events:none}.edit .hs.terkunci{pointer-events:none}.bk{position:absolute;z-index:8;outline:1.5px solid #E0457B;cursor:move;touch-action:none}.berlapis>.bk,.berlapis>.bky,.berlapis>.bks,.berlapis>.bko,.berlapis>.jls,.berlapis>.gbt,.berlapis>.mrq,.berlapis>.srt{z-index:2000}.hd.l,.hd.r{top:50%;width:9px;height:clamp(10px,100% - 18px,24px);margin:0 -4.5px;transform:translateY(-50%);border-radius:6px;cursor:ew-resize}.hd.r{left:100%}.hd.l{left:0}.hd.l::after,.hd.r::after{inset:0 -14px}.snt{pointer-events:auto!important;cursor:text!important;-webkit-user-select:text!important;user-select:text!important;touch-action:auto!important;outline:none!important;caret-color:#3F6FCB;min-width:1ch;white-space:pre-wrap}.snt *{pointer-events:auto}.snting .bk,.snting .hd.p{display:none}.snting .hs.pilih{outline-color:#3F6FCB;cursor:text}.lbd{border-radius:.2em;background:rgba(63,111,203,.22);box-shadow:0 0 0 .06em rgba(63,111,203,.55);cursor:pointer}.bk .hd{border-color:#E0457B}.bk .hd.p{background:#E0457B}.prs{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:#FFC933;border:3px solid #fff;box-shadow:0 0 0 1.5px #1C2230;cursor:move;touch-action:none;z-index:12}.prs::after{content:"";position:absolute;inset:-12px}.jls{position:absolute;width:1px;height:1px;overflow:visible;z-index:7;pointer-events:none}.jls path{fill:none;stroke:#E0457B;stroke-width:2.5;stroke-dasharray:7 5;stroke-linecap:round}.jls circle{fill:#E0457B;stroke:#fff;stroke-width:2}.gbj{position:fixed;inset:0;z-index:60;cursor:crosshair;touch-action:none;background:rgba(28,34,48,.12)}.gbj p{position:absolute;top:12px;left:50%;transform:translateX(-50%);margin:0;background:#1C2230;color:#fff;font:600 13px/1.4 system-ui;padding:9px 15px;border-radius:99px;white-space:nowrap;pointer-events:none}.gbj svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.gbj path{fill:none;stroke:#E0457B;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}'; x.doc.head.appendChild(st);
+  saatBingkai(E.fr).then(function (w) { if (E !== x) return; x.w = w; x.doc = w.document; ukurKanvas(); var r = x.doc.getElementById('undangan'); r.textContent = ''; var st = x.doc.createElement('style'); st.textContent = '.bag{cursor:pointer}.bag.aktif{outline:2px solid #3F6FCB;outline-offset:-2px;z-index:5;overflow:visible!important}.hs.pilih{outline:1.5px solid #3F6FCB;touch-action:none}.hs:not(.pilih){touch-action:auto!important}.hs:not(.pilih):hover{outline:1px dashed #3F6FCB}.hd{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:#fff;border:2px solid #3F6FCB;touch-action:none;z-index:9}.hd::after{content:"";position:absolute;inset:-14px}.hd.a{left:0;top:0;cursor:nwse-resize}.hd.b{left:100%;top:0;cursor:nesw-resize}.hd.c{left:0;top:100%;cursor:nesw-resize}.hd.d{left:100%;top:100%;cursor:nwse-resize}.hd.p{left:50%;top:-26px;cursor:grab;background:#3F6FCB}.gbt{position:absolute;z-index:11;pointer-events:none;background:#E0457B}.gbt.gx{width:1.5px;margin-left:-.75px}.gbt.gy{height:1.5px;margin-top:-.75px}.rol,.rol *{cursor:copy!important}.bks{position:absolute;z-index:10;outline:1.5px solid #3F6FCB;cursor:move;touch-action:none}.bko{position:absolute;z-index:8;outline:1px dashed #3F6FCB;pointer-events:none}.srt{position:absolute;z-index:13;outline:3px solid #FFB020;outline-offset:2px;background:rgba(255,176,32,.16);pointer-events:none}.hs.hs.atasp{touch-action:none!important}.bky{position:absolute;z-index:11;outline:1.5px solid #3F6FCB;pointer-events:none}.mrq{position:absolute;z-index:12;border:1px solid #3F6FCB;background:rgba(63,111,203,.14);pointer-events:none}.edit .hs.terkunci{pointer-events:none}.bk{position:absolute;z-index:8;outline:1.5px solid #E0457B;cursor:move;touch-action:none}.berlapis>.bk,.berlapis>.bky,.berlapis>.bks,.berlapis>.bko,.berlapis>.jls,.berlapis>.gbt,.berlapis>.mrq,.berlapis>.srt{z-index:2000}.hd.l,.hd.r{top:50%;width:9px;height:clamp(10px,100% - 18px,24px);margin:0 -4.5px;transform:translateY(-50%);border-radius:6px;cursor:ew-resize}.hd.t,.hd.u{left:50%;width:24px;height:9px;margin:-4.5px -12px;cursor:ns-resize;border-radius:6px}.hd.t{top:0}.hd.u{top:100%}.hd.t::after,.hd.u::after{inset:-8px 0}.hd.r{left:100%}.hd.l{left:0}.hd.l::after,.hd.r::after{inset:0 -14px}.snt{pointer-events:auto!important;cursor:text!important;-webkit-user-select:text!important;user-select:text!important;touch-action:auto!important;outline:none!important;caret-color:#3F6FCB;min-width:1ch;white-space:pre-wrap}.snt *{pointer-events:auto}.snting .bk,.snting .hd.p{display:none}.snting .hs.pilih{outline-color:#3F6FCB;cursor:text}.lbd{border-radius:.2em;background:rgba(63,111,203,.22);box-shadow:0 0 0 .06em rgba(63,111,203,.55);cursor:pointer}.bk .hd{border-color:#E0457B}.bk .hd.p{background:#E0457B}.prs{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:#FFC933;border:3px solid #fff;box-shadow:0 0 0 1.5px #1C2230;cursor:move;touch-action:none;z-index:12}.prs::after{content:"";position:absolute;inset:-12px}.jls{position:absolute;width:1px;height:1px;overflow:visible;z-index:7;pointer-events:none}.jls path{fill:none;stroke:#E0457B;stroke-width:2.5;stroke-dasharray:7 5;stroke-linecap:round}.jls circle{fill:#E0457B;stroke:#fff;stroke-width:2}.gbj{position:fixed;inset:0;z-index:60;cursor:crosshair;touch-action:none;background:rgba(28,34,48,.12)}.gbj p{position:absolute;top:12px;left:50%;transform:translateX(-50%);margin:0;background:#1C2230;color:#fff;font:600 13px/1.4 system-ui;padding:9px 15px;border-radius:99px;white-space:nowrap;pointer-events:none}.gbj svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.gbj path{fill:none;stroke:#E0457B;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}'; x.doc.head.appendChild(st);
     x.S = w.Undangan.tampil(r, x.d, { edit: true, jenis: x.jenis }).mulai(); x.S.usai3 = function (habis) { if (E !== x) return; sikapKini(); var b = bg(), k = b && b.kam || {}; if (habis && !x.kb3 && k.on && Array.isArray(k.pos) && k.pos.length > 1 && !St3) { x.kb3 = 1; toast('Animasi selesai. Pilih nomor adegan di atas kanvas untuk mengedit isinya.'); } }; pasangKanvas(); tandaiKanvas(); gambarBilah(); $('#ej').textContent = judulEditor(); setTimeout(function () { if (E === x) panduanEditor(); }, 700); }).catch(function (e) { toast(e.message, 'salah'); });
 }
 function judulEditor() { return E.tpl ? 'Template: ' + E.tpl.nama : U.isi(E.jenis.format_judul || '', E.d.acara).replace(/^[\s&]+|[\s&]+$/g, '') || E.u.judul; }
@@ -40,13 +40,15 @@ function acuanHP(d) {
   var p = d && d.tema && d.tema.proporsiHP;
   return p && [360,390,430].indexOf(p.w) >= 0 && (p.h === TINGGI_HP[p.w] || p.h === UKURAN_LAYAR[p.w][0]) ? p : null;
 }
-function ukuranDesainHP(x) {
+// Mode otomatis membedakan ukuran saat tamu membaca sampul dan sesudah tombol buka.
+function ukuranDesainHP(x, bagian) {
   var w = TINGGI_HP[x.lebar] ? x.lebar : x.lebarHP || 390;
-  return acuanHP(x.d) || { w:w, h:x.fullHP ? TINGGI_HP[w] : UKURAN_LAYAR[w][0] };
+  var penuh = x.fullHP === undefined ? !!bagian && bagian.tipe !== 'sampul' : x.fullHP;
+  return acuanHP(x.d) || { w:w, h:penuh ? TINGGI_HP[w] : UKURAN_LAYAR[w][0] };
 }
 function panelProporsiHP() {
   var p = acuanHP(E.d), hp = ALAT === 'hp', w = hp ? E.lebar : 390;
-  var ukuran = p || { w:w, h:E.fullHP ? TINGGI_HP[w] : UKURAN_LAYAR[w][0] };
+  var ukuran = ukuranDesainHP(E,E.fullHP === undefined ? bg() : null);
   return '<section class="prop-hp"><label class="cek"><input type="checkbox" data-u="edProporsi" ' +
     (p ? 'checked ' : '') + (hp ? '' : 'disabled ') + '>Kunci Proporsi Desain</label><small>' +
     (!hp ? 'Buka tab HP untuk mengatur proporsi.' : (p ? 'Terkunci pada ' : 'Gunakan kanvas ') + ukuran.w + ' × ' + ukuran.h +
@@ -65,13 +67,14 @@ Aksi.edLetakHP = function (t) {
 Aksi.edProporsi = function (t) {
   if (!E || ALAT !== 'hp') return;
   akhiriSunting(); hentiWaktu(); catat();
-  if (t.checked) E.d.tema.proporsiHP = { posisi:"atas", w:E.lebar, h:E.fullHP ? TINGGI_HP[E.lebar] : UKURAN_LAYAR[E.lebar][0] };
+  if (t.checked) E.d.tema.proporsiHP = Object.assign({posisi:'atas'}, ukuranDesainHP(E, E.fullHP === undefined ? bg() : null));
   else delete E.d.tema.proporsiHP;
   gambarSemua(); berubah();
 };
 function pilihanHP() {
   return [390,360,430].map(function (l) {
-    return ['browser','full'].map(function (m) {
+    return ['auto','browser','full'].map(function (m) {
+      if (m === 'auto') return '<option value="' + l + '-auto">Otomatis · ' + l + ' × ' + UKURAN_LAYAR[l][0] + ' → ' + TINGGI_HP[l] + '</option>';
       return '<option value="' + l + '-' + m + '">' + (m === 'full' ? 'Fullscreen' : 'Browser') + ' · ' + l + ' × ' + (m === 'full' ? TINGGI_HP[l] : UKURAN_LAYAR[l][0]) + '</option>';
     }).join('');
   }).join('');
@@ -81,20 +84,27 @@ Aksi.edModeHP = function (b) {
   var v = b.value.split('-'), l = +v[0];
   if (!TINGGI_HP[l]) return;
   if (acuanHP(E.d)) { ukurKanvas(); return toast('Proporsi terkunci. Gunakan Pratinjau untuk mencoba ukuran lain.'); }
-  E.fullHP = v[1] === 'full';
+  E.fullHP = v[1] === 'auto' ? undefined : v[1] === 'full';
   Aksi.edLebar({dataset:{l:l}}); if (E.kiri === 'tema') gambarKiri();
 };
 function ukurKanvas() { var k = $('#kv'); if (!k || !E) return;
   var patokan = acuanHP(E.d);
-  if (patokan && ALAT === 'hp') { E.lebar = patokan.w; E.fullHP = patokan.h === TINGGI_HP[patokan.w]; }
+  if (patokan && ALAT === 'hp') { E.lebar = patokan.w; }
   if (TINGGI_HP[E.lebar]) E.lebarHP = E.lebar;
-  var hp = innerWidth <= 900, p = hp ? 8 : 14, L = E.lebar, acuan = (E.fullHP && TINGGI_HP[L]) || UKURAN_LAYAR[L][0], z = E.zoom || 1, s = Math.min(1, (k.clientWidth - 2 * p) / L), f = E.fr.style; var selHP = $('.zm .mode-hp');
+  var hp = innerWidth <= 900, p = hp ? 8 : 14, L = E.lebar, acuan = patokan && TINGGI_HP[L] ? patokan.h : (E.fullHP !== false && TINGGI_HP[L]) || UKURAN_LAYAR[L][0], z = E.zoom || 1, s = Math.min(1, (k.clientWidth - 2 * p) / L), f = E.fr.style; var selHP = $('.zm .mode-hp');
   if (selHP) {
     selHP.hidden = !TINGGI_HP[L]; selHP.disabled = !!patokan;
     if (!selHP.options.length) selHP.innerHTML = pilihanHP();
-    if (!selHP.hidden) selHP.value = L + (E.fullHP ? '-full' : '-browser');
+    if (!selHP.hidden) selHP.value = L + (patokan ? (patokan.h === TINGGI_HP[L] ? '-full' : '-browser') : E.fullHP === undefined ? '-auto' : E.fullHP ? '-full' : '-browser');
   }
-  if (L <= 430 && !hp) s = Math.min(s, Math.max(E.fullHP ? .35 : .62, (k.clientHeight - 2 * p) / acuan)); f.width = L + 'px'; var pn = hp ? innerHeight - 54 - 62 - 58 - 2 * p : k.clientHeight - 2 * p; var tg = Math.max(200, pn / s / Math.min(1, z)); s *= z; f.height = tg + 'px'; E.tampak = (k.clientHeight - 2 * p) / s; if (E.doc) { var du = E.doc.documentElement.style, tl = acuan; du.setProperty('--lhe', tl + 'px'); du.setProperty('--kole', Math.round(L < 600 ? 480 : Math.max(340, Math.min(480, tl / 1.72))) + 'px'); } if (E.doc) E.doc.body.style.paddingBottom = Math.max(0, tg - E.tampak * Math.max(1, z)) + 'px'; f.transform = 'scale(' + s + ')'; var lb = L * s > k.clientWidth - 2 * p + 1; f.left = lb ? p + 'px' : '50%'; f.marginLeft = lb ? 0 : -L * s / 2 + 'px'; k.classList.toggle('besar', z > 1); var ru = $('.zmr', k); ru.style.cssText = z > 1 ? 'width:' + (L * s + 2 * p) + 'px;height:' + (tg * s + 2 * p) + 'px' : ''; E.skala = s; var zp = $('.zm output'); if (zp) zp.textContent = Math.round(s * 100) + '%'; tandaiAlat(); }
+  if (L <= 430 && !hp) s = Math.min(s, Math.max(E.fullHP !== false ? .35 : .62, (k.clientHeight - 2 * p) / acuan)); f.width = L + 'px'; var pn = hp ? innerHeight - 54 - 62 - 58 - 2 * p : k.clientHeight - 2 * p; var tg = Math.max(200, pn / s / Math.min(1, z)); s *= z; f.height = tg + 'px'; E.tampak = (k.clientHeight - 2 * p) / s; if (E.doc) { var du = E.doc.documentElement.style, tl = acuan; var sampul = !patokan && TINGGI_HP[L] && E.fullHP === undefined ? UKURAN_LAYAR[L][0] : tl;
+    du.setProperty('--lhe', tl + 'px'); du.setProperty('--lh-sampul', sampul + 'px');
+    if (du && E.doc.documentElement.classList) {
+      E.doc.documentElement.classList.toggle('kanvas-hp', !!TINGGI_HP[L]);
+      E.doc.documentElement.classList.toggle('sampul-pendek', !!TINGGI_HP[L] && sampul <= 660);
+    }
+    if (E.S && E.S.paskan) E.S.paskan();
+    du.setProperty('--kole', Math.round(L < 600 ? 480 : Math.max(340, Math.min(480, tl / 1.72))) + 'px'); } if (E.doc) E.doc.body.style.paddingBottom = Math.max(0, tg - E.tampak * Math.max(1, z)) + 'px'; f.transform = 'scale(' + s + ')'; var lb = L * s > k.clientWidth - 2 * p + 1; f.left = lb ? p + 'px' : '50%'; f.marginLeft = lb ? 0 : -L * s / 2 + 'px'; k.classList.toggle('besar', z > 1); var ru = $('.zmr', k); ru.style.cssText = z > 1 ? 'width:' + (L * s + 2 * p) + 'px;height:' + (tg * s + 2 * p) + 'px' : ''; E.skala = s; var zp = $('.zm output'); if (zp) zp.textContent = Math.round(s * 100) + '%'; tandaiAlat(); }
 /* menggulir kanvas ke bagian/hiasan, memperhitungkan panel yang menutupi bawah layar HP */
 function keKanvas(e, tengah, halus) { if (!e || !E.w) return; var r = e.getBoundingClientRect(), t = E.tampak || E.w.innerHeight, y = tengah ? r.top - Math.max(20, (t - r.height) / 2) : r.top; if (!tengah && r.top >= 0 && r.top < t * .4 && !((E.zoom || 1) > 1)) return; E.w.scrollTo({ top: E.w.scrollY + y, behavior: halus && !((E.zoom || 1) > 1) ? 'smooth' : 'auto' }); if ((E.zoom || 1) > 1) { var k = $('#kv'), q = e.getBoundingClientRect(), s = E.skala; k.scrollLeft = (q.left + q.width / 2) * s - k.clientWidth / 2; k.scrollTop = tengah ? (q.top + q.height / 2) * s - k.clientHeight / 2 : q.top * s; } }
 function bg(id) { return E.d.bagian.filter(function (b) { return b.id === (id || E.b); })[0]; }
@@ -109,6 +119,18 @@ function statusSimpan(g) { var s = $('#es'); if (!s || !E) return; s.className =
 function simpanDesain(x, paksa) {
   if (x.jalan) return x.jalan.then(function (ok) { return ok && x.kotor ? simpanDesain(x, paksa) : ok; }); if (!x.kotor && !paksa) return Promise.resolve(true); if (x.konflik && !paksa) return Promise.resolve(false); clearTimeout(x.tm);
   var n = x.kotor, r = rid(), p = { id: x.id, versi: x.versi, rid: r, rid_lalu: x.gagal || '', desain: Templat.salin(x.d), paksa: paksa ? 1 : 0 }, w = p.desain.tema.warna, jd = U.isi(x.jenis.format_judul || '', x.d.acara).replace(/^[\s&]+|[\s&]+$/g, '') || x.u.judul;
+  // Reservasi rasio alami agar jangkar bawah dan titik putar stabil sejak awal.
+  if (x.doc && x.doc.querySelectorAll) {
+    var rasioFoto = new Map();
+    x.doc.querySelectorAll('.hs-u>img').forEach(function (im) {
+      var h = im.closest('.hs').__h;
+      if (h && im.__rasio) rasioFoto.set(h.aset, im.__rasio);
+    });
+    p.desain.bagian.forEach(function (b) { (b.hiasan || []).forEach(function (h) {
+      if (rasioFoto.has(h.aset)) h.rasioAset = {ref:h.aset,r:rasioFoto.get(h.aset)};
+      else if (h.rasioAset && h.rasioAset.ref !== h.aset) delete h.rasioAset;
+    }); });
+  }
   x.jalan = Data.tulis(x.tpl ? 'template.draf' : 'desain.simpan', p, { diam: true }).then(function (h) { x.jalan = null; x.versi = h.versi; if (h.slug) x.u.slug = h.slug; x.gagal = ''; x.konflik = false; x.kotor = Math.max(0, x.kotor - n); var l = Data.c[Data.k('undangan.list', {})]; if (l) { l.d.forEach(function (u) { if (u.id === x.id) { u.judul = jd; if (h.slug) u.slug = h.slug; u.tanggal_acara = U.tanggalSah(p.desain.acara.tanggal) ? p.desain.acara.tanggal : ''; u.warna = { latar: w.latar, utama: w.utama, aksen: w.aksen, templat: p.desain.tema.templat }; } }); l.h = JSON.stringify(l.d); } if (E === x) { statusSimpan(); if (x.kotor) { clearTimeout(x.tm); x.tm = setTimeout(function () { simpanDesain(x); }, 3000); } } return true; }, function (e) {
     x.jalan = null; if (e.code === 'JARINGAN') x.gagal = r; if (E !== x) { if (e.code !== 'AUTH') toast('Perubahan terakhir belum tersimpan: ' + e.message, 'salah'); return false; }
     if (e.code === 'KONFLIK') { x.konflik = true; statusSimpan('Ada versi lain'); Modal.buka({ judul: 'Diubah di tempat lain', tetap: true, isi: '<p>Desain ini juga sedang diubah di tab atau perangkat lain. Versi mana yang dipakai?</p>', kaki: '<button type="button" class="tb" data-x="lain">Muat versi lain</button><button type="button" class="tb u" data-x="ini">Pakai versi di layar ini</button>', pasang: function (f, m) { f.addEventListener('click', function (y) { var b = y.target.closest('[data-x]'); if (!b) return; m.tutup(true); if (b.dataset.x === 'ini') simpanDesain(x, true); else { x.kotor = 0; Router.tampil(); } }); } }); return false; }
@@ -123,7 +145,7 @@ function gambarBagian(id) { bungkusBagian(bg(id)); if (!E.S) return; E.S.gantiBa
 /* ---------- kanvas: pilih, geser, ubah ukuran, putar */
 function tandaiKanvas() {
   if (E.sn && (!E.sn.e.isConnected || E.sn.H !== !!E.h || E.sn.H && E.h !== E.sn.id || E.b !== E.sn.b)) akhiriSunting(); if (!E.doc) return; Array.from(E.doc.querySelectorAll('.aktif,.pilih')).forEach(function (e) { e.classList.remove('aktif', 'pilih'); }); Array.from(E.doc.querySelectorAll('.hd,.gbt')).forEach(function (e) { e.remove(); }); var b = elBag(); if (b) b.classList.add('aktif'); (bg() || { hiasan: [] }).hiasan.forEach(function (h) { var e = elHs(h.id); if (e) e.classList.toggle('terkunci', !!h.kunci); });
-  var e = E.h && elHs(); if (e && !hs().kunci) { e.classList.add('pilih'); ['a', 'b', 'c', 'd', 'p'].concat(hs().aset === 'teks' ? ['l', 'r'] : []).forEach(function (k) { var i = E.doc.createElement('i'); i.className = 'hd ' + k; i.dataset.hd = k; e.appendChild(i); }); }
+  var e = E.h && elHs(); if (e && !hs().kunci) { e.classList.add('pilih'); ['a', 'b', 'c', 'd', 'p'].concat(hs().aset === 'teks' ? ['l', 'r'] : hs().kunciRasio ? [] : ['l','r','t','u']).forEach(function (k) { var i = E.doc.createElement('i'); i.className = 'hd ' + k; i.dataset.hd = k; e.appendChild(i); }); }
   saringAdegan(); tandaiBlokKanvas(); tandaiBanyak(); tandaiTertutup(); segarWaktu();
 }
 function pilihBagian(id, gulir) { batalRol(); E.banyak = false; E.m = null; E.b = id; E.h = ''; E.k = null; tandaiKanvas(); gambarKiri(); gambarKanan(); if (gulir) keKanvas(elBag(), false, true); }
@@ -144,9 +166,14 @@ function pasangKanvas() {
   });
   d.addEventListener('pointermove', function (e) {
     if (E === x && (banyakGeser(e) || gerakGeser(e))) return; if (!g || !jari[e.pointerId] || E !== x) return; jari[e.pointerId] = { x: e.clientX, y: e.clientY }; var dx = e.clientX - g.x0, dy = e.clientY - g.y0; if (!g.gerak && !g.dua && Math.hypot(dx, dy) < 3) return; if (!g.gerak) { g.gerak = true; catat(); } var h = g.h, B = function (v, a, b) { return Math.max(a, Math.min(b, v)); }, n = Object.keys(jari);
-    var ubahLebar = function (l) { l = B(l, 4, 180); var tb = g.tg * l / g.lebar; h.lebar = bulat(l); if (h.aset === 'teks') { h.ts = h.ts || {}; h.ts.uk = B(bulat(g.uk * l / g.lebar), 1.5, 60); } h.x = bulat(g.x + (g.lebar - l) / 2); g.ky = g.y - (tb - g.tg) / 2 / g.W * 100; };
+    var ubahLebar = function (l) { l = h.aset === "teks" ? B(l,4,180) : B(l,1,200); var tb = g.tg * l / g.lebar; h.lebar = bulat(l); if (h.aset === 'teks') { h.ts = h.ts || {}; h.ts.uk = B(bulat(g.uk * l / g.lebar), 1.5, 60); } h.x = bulat(g.x + (g.lebar - l) / 2); g.ky = g.y - (tb - g.tg) / 2 / g.W * 100; };
     g.ky = g.y; if (g.dua && n.length === 2) { var p = jari[n[0]], q = jari[n[1]]; ubahLebar(g.lebar * Math.hypot(p.x - q.x, p.y - q.y) / g.dua.j); h.rot = Math.round(g.rot + (Math.atan2(q.y - p.y, q.x - p.x) - g.dua.s) * 180 / Math.PI); }
     else if (g.t === 'p') { var s = Math.round(Math.atan2(e.clientY - g.cy, e.clientX - g.cx) * 180 / Math.PI + 90); s = ((s + 180) % 360 + 360) % 360 - 180; [0, 45, 90, 135, 180, -45, -90, -135, -180].forEach(function (k) { if (Math.abs(s - k) < 4) s = k; }); h.rot = s; }
+    else if (h.aset !== 'teks' && /^[lrtu]$/.test(g.t)) {
+      var f = {h:h,x:g.x,y:g.y,l:g.lebar,H:g.tg*100/g.W,r:g.rot};
+      tarikSisi(f,g.t,dx*100/g.W,dy*100/g.W,!!h.balik);
+      x.S.gayaHiasan(g.a,h); return posisiTertutup();
+    }
     else if (g.t === 'l' || g.t === 'r') { lebarTeks(g, dx, dy); x.S.gayaHiasan(g.a, h); return posisiTertutup(); }
     else if (g.t) ubahLebar(g.lebar * Math.hypot(e.clientX - g.cx, e.clientY - g.cy) / Math.max(8, Math.hypot(g.x0 - g.cx, g.y0 - g.cy)));
     else { if (!g.J) g.J = siapJepret(g.a); var j = e.altKey ? { dx: dx, dy: dy } : jepret(g.J, dx, dy, e.pointerType === 'mouse' ? 4 : 6); if (e.altKey) hapusBantu(); h.x = bulat(g.x + j.dx / g.W * 100); g.ky = g.y + j.dy / g.W * 100; }
@@ -155,6 +182,28 @@ function pasangKanvas() {
   var lepas = function (e) { if (E === x && (banyakLepas(e, x) || gerakLepas(e, x))) return; if (!jari[e.pointerId]) return; delete jari[e.pointerId]; if (!g) return; if (Object.keys(jari).length) { var k = Object.keys(jari)[0]; g.dua = null; g.x0 = jari[k].x; g.y0 = jari[k].y; g.x = g.h.x; g.y = g.h.dasar ? g.y : g.h.y; g.lebar = g.h.lebar; g.rot = g.h.rot; g.tg = g.a.offsetHeight; g.J = null; return; } hapusBantu(); if (g.gerak) { jangkar(g.a, g.h, g.W, g.sh); x.S.gayaHiasan(g.a, g.h); tandaiTertutup(); x.baruGeser = e.pointerType === 'mouse'; setTimeout(function () { x.baruGeser = false; }, 60); berubah(); gambarKanan(); } g = null; };
   d.addEventListener('pointerup', lepas); d.addEventListener('pointercancel', lepas);
   d.addEventListener('keydown', kunciEditor);
+}
+// Perpindahan dalam koordinat lokal, bukan bounding box sesudah diputar.
+// f.H dan f.l dalam satuan persen lebar kanvas. Sisi berlawanan tetap pada titiknya.
+function tarikSisi(f,sisi,dx,dy,balik) {
+  var h=f.h, rad=(+f.r||0)*Math.PI/180, c=Math.cos(rad), s=Math.sin(rad);
+  if (!f.H || !f.l || h.kunciRasio) return;
+  var ix=(sisi==='l'?-1:sisi==='r'?1:0)*(balik?-1:1), iy=sisi==='t'?-1:sisi==='u'?1:0;
+  var w=ix ? bulat(Math.max(1,f.H/20, Math.min(200,f.H*50,f.l+ix*(dx*c+dy*s)))) : f.l;
+  var t=iy ? Math.max(1,w*.02,Math.min(w*20,900,f.H+iy*(dy*c-dx*s))) : f.H;
+  var dw=w-f.l, dh=t-f.H;
+  h.lebar=w;
+  var rasio=+(t*100/w).toFixed(4);
+  if (Bentuk.nama(h.aset) && (ALAT==='hp' || !h.__bk)) {
+    h.bt=h.bt||{}; h.bt.t=rasio;
+  } else h.rentang=rasio;
+  h.x=bulat(f.x+(c*ix*dw-s*iy*dh-dw)/2);
+  h.y=bulat(f.y+((f.dasar?-1:1)*(s*ix*dw+c*iy*dh)-dh)/2);
+  if (!f.dasar) h.dasar=0;
+}
+function panelRasio(h) {
+  return K.cek('Kunci rasio saat ditarik','H.kunciRasio')+
+    '<p class="kcl redup">Tarik sisi untuk mengubah lebar atau tinggi. Tarik sudut untuk menjaga perbandingan.</p>';
 }
 /* gagang samping kotak teks: hanya lebar kotak yang berubah, huruf tetap, sisi seberangnya diam (juga saat kotaknya miring) */
 function lebarTeks(g, dx, dy) {
@@ -271,7 +320,7 @@ function gambarKanan() {
     var teks = h.aset === 'teks', tb = E.kanan === 'gerak' ? 'gerak' : E.kanan === 'jalur' ? 'jalur' : E.kanan === 'foto' && adaFoto() ? 'foto' : E.kanan !== 'posisi' ? tabHias(h.aset) : 'posisi', wr = /^orn:/.test(h.aset) ? (Ornamen.daftar[h.aset.slice(4)] || { warna: [] }).warna : [];
     s = kepalaPanel(esc(namaHias(h.aset, h)) + '<button type="button" class="nmi" data-a="hsNama" data-id="' + h.id + '" aria-label="Ubah nama" title="Ubah nama">' + ik('edit') + '</button>') + '<div class="ep-tab">' + (teks ? [['teks', 'Teks']] : Bentuk.nama(h.aset) ? [['bentuk', 'Bentuk']] : []).concat(adaFoto() ? [['foto', 'Filter']] : [], [['posisi', 'Posisi'], ['gerak', 'Animasi']]).map(function (t) { return '<button data-a="edKanan" data-t="' + t[0] + '" class="' + (t[0] === tb || (t[0] === 'gerak' && tb === 'jalur') ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div class="ep-isi">' + (/^(gerak|jalur)$/.test(tb) ? subTab([['gerak', 'Masuk & gerak'], ['jalur', 'Jalur bebas']], tb) : '');
     if (tb === 'teks') s += panelTeks(h); else if (tb === 'foto') s += panelFilter('H'); else if (tb === 'bentuk') s += panelBentuk(h); else if (tb === 'jalur') s += panelGerak('H', h);
-    else if (tb === 'posisi') s += tombolAlat() + tombolRata() + tombolLapis() + (ALAT === 'hp' ? K.pil('Patokan vertikal HP', 'H.patokHP', [['','Otomatis'],['atas','Atas'],['bawah','Bawah']], '') + '<p class="redup">Pilih Atas agar jarak gambar dari atas tetap saat layar memanjang.</p>' : '') + '<div class="ubn">' + [['balik', 'Balik', 'hsBalik'], ['salin', 'Duplikat', 'hsDuplikat'], h.kunci ? ['kunci', 'Buka kunci', 'hsKunci', 'on'] : ['kunci2', 'Kunci', 'hsKunci'], ['hapus', 'Hapus', 'hsHapus', 'bahaya']].map(function (x) { return '<button type="button" data-a="' + x[2] + '" data-id="' + h.id + '" class="' + (x[3] || '') + '">' + ik(x[0]) + '<span>' + x[1] + '</span></button>'; }).join('') + '</div>' + K.geser(teks ? 'Lebar kotak' : 'Ukuran', 'H.lebar', 4, 180, 1, 30) + K.geser('Putar', 'H.rot', -180, 180, 1, 0, '°') + K.geser('Opasitas', 'H.op', 0, 100, 1, 100, '%') + ((b.kam || {}).on ? K.geser('Kedalaman 3D', 'H.z', -100, 100, 5, h.depan ? 40 : -40) : '') + K.pil('Terhadap tulisan', 'H.depan', [[0, 'Di belakang'], [1, 'Di depan']], 0) + wr.map(function (w, i) { return K.warna('Warna ' + (i + 1), 'H.warna.' + i, w, true); }).join('') + lanjut('Posisi tepat', K.geser('Kiri – kanan', 'H.x', -80, 120, .5, 0) + K.geser(h.dasar ? 'Jarak dari bawah' : 'Jarak dari atas', 'H.y', h.dasar ? -30 : -80, 400, .5, 0));
+    else if (tb === 'posisi') s += tombolAlat() + tombolRata() + tombolLapis() + (ALAT === 'hp' ? K.pil('Patokan vertikal HP', 'H.patokHP', [['','Otomatis'],['atas','Atas'],['bawah','Bawah']], '') + '<p class="redup">Pilih Atas agar jarak gambar dari atas tetap saat layar memanjang.</p>' : '') + '<div class="ubn">' + [['balik', 'Balik', 'hsBalik'], ['salin', 'Duplikat', 'hsDuplikat'], h.kunci ? ['kunci', 'Buka kunci', 'hsKunci', 'on'] : ['kunci2', 'Kunci', 'hsKunci'], ['hapus', 'Hapus', 'hsHapus', 'bahaya']].map(function (x) { return '<button type="button" data-a="' + x[2] + '" data-id="' + h.id + '" class="' + (x[3] || '') + '">' + ik(x[0]) + '<span>' + x[1] + '</span></button>'; }).join('') + '</div>' + K.geser(teks ? 'Lebar kotak' : 'Ukuran', 'H.lebar', teks ? 4 : 1, teks ? 180 : 200, 1, 30) + (teks ? '' : panelRasio(h)) + K.geser('Putar', 'H.rot', -180, 180, 1, 0, '°') + K.geser('Opasitas', 'H.op', 0, 100, 1, 100, '%') + ((b.kam || {}).on ? K.geser('Kedalaman 3D', 'H.z', -100, 100, 5, h.depan ? 40 : -40) : '') + K.pil('Terhadap tulisan', 'H.depan', [[0, 'Di belakang'], [1, 'Di depan']], 0) + wr.map(function (w, i) { return K.warna('Warna ' + (i + 1), 'H.warna.' + i, w, true); }).join('') + lanjut('Posisi tepat', K.geser('Kiri – kanan', 'H.x', -80, 120, .5, 0) + K.geser(h.dasar ? 'Jarak dari bawah' : 'Jarak dari atas', 'H.y', h.dasar ? -30 : -80, 400, .5, 0));
     else { var u = Undangan2(); s += (b.tipe === 'sampul' ? panelPeran(h) : '') + '<h3>Animasi saat muncul</h3>' + K.pil('Gerakan', 'H.masuk.p', u.MASUK.concat(teks ? MASUK_TEKS : []), '') + K.geser('Durasi', 'H.masuk.d', .2, 6, .1, 1, 'detik') + '<button type="button" class="tb k" data-a="edCoba">' + ik('main') + 'Coba animasinya</button><button type="button" class="tb k" data-a="gwBuka">' + ik('jam') + 'Atur urutan di garis waktu</button><h3>Gerakan terus-menerus</h3>' + K.pil('Gerakan', 'H.ulang.p', u.ULANG, '') + ((h.ulang || {}).p ? K.geser('Lama satu putaran', 'H.ulang.d', 1, 60, 1, 6, 'detik') : '') + '<h3>Waktu muncul</h3>' + K.pil('Kapan masuk', 'H.masuk.w', [['', 'Saat terlihat'], ['gulir', 'Mengikuti guliran']], '') + ((h.masuk || {}).w === 'gulir' ? K.geser('Mulai masuk', 'H.masuk.ga', 0, 90, 5, 0, '% guliran') + K.geser('Selesai masuk', 'H.masuk.gb', 10, 100, 5, 100, '% guliran') + '<p class="kcl redup">Lihat hasilnya di Pratinjau.</p>' : (b.urut || {}).on ? (b.urut.wk ? K.geser('Mulai pada detik', 'H.masuk.j', 0, 20, .1, 0) : '<p class="catatan">Mengikuti <b>Urutan masuk</b> halaman ini.</p>') : K.geser('Muncul setelah', 'H.masuk.j', 0, 20, .1, 0, 'detik')) + lanjut('Lanjutan', K.geser('Kekuatan', 'H.masuk.k', .2, 2, .1, 1) + K.cek('Ulangi setiap kali terlihat', 'H.masuk.ulang') + panelPoros(h) + '<h3>Efek saat digulir</h3>' + K.pil('Gerakan', 'H.gulir.p', u.GULIR, '') + K.geser('Kekuatan', 'H.gulir.k', .2, 3, .1, 1) + '<p class="kcl redup">Lihat hasilnya di Pratinjau.</p>' + panelKeluar('H', h)); }
   } else if (blokKini()) s = panelBlok(b, blokKini()); else if (banyak()) s = panelBanyak(); else {
     var t = /^(gerak|gaya|tulis|kam|detail)$/.test(E.kanan) ? E.kanan : 'isi'; s = kepalaPanel(D.label, true) + '<div class="ep-tab">' + [['isi', 'Isi'], [Templat.KOM[b.tipe] ? 'detail' : 'tulis', 'Gaya'], ['gaya', 'Latar'], ['gerak', 'Animasi']].map(function (x) { return '<button data-a="edKanan" data-t="' + x[0] + '" class="' + (x[0] === t || (x[1] === 'Gaya' && /^(detail|tulis)$/.test(t)) || (x[0] === 'gerak' && t === 'kam') ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><div class="ep-isi">' + (/^(detail|tulis)$/.test(t) && Templat.KOM[b.tipe] ? subTab([['detail', 'Tombol & kartu'], ['tulis', 'Font & warna']], t) : /^(gerak|kam)$/.test(t) ? subTab([['gerak', 'Gerakan'], ['kam', 'Efek 3D']], t) : '');
@@ -311,11 +360,12 @@ function terapkan(p, panel) {
     }
     berubah(); return;
   }
+  if (p === 'H.kunciRasio') { tandaiKanvas(); berubah(); return; }
   if (E.S && terapkanGerak(p, panel)) return;
   if (p === 'B.kam.on') { var kb = bg(); gambarBagian(); berubah(); gambarKanan(); if (kb.kam.on) E.S.uji3(E.b, true); return; }
   if (/^B\.kom\./.test(p)) { if (/\.ik$/.test(p)) gambarBagian(); else E.S.gayaKom(E.b); if (E.k) posisiBk(); berubah(); if (panel) gambarKanan(); return; }
   if (/^(B\.kam\.|B\.hiasan\.\d+\.z$|H\.z$)/.test(p)) { if (E.S) E.S.uji3(E.b, /\.(zA|zB|bolak|pemicu)$/.test(p)); berubah(); if (panel) gambarKanan(); return; }
-  if (p[0] === 'H') { var h = hs(), e = elHs(); if (/^H\.(lebar|rot|x|y|op|tk|ts\..+|bt\..+|flt\..+)$/.test(p) && e) E.S.gayaHiasan(e, h); else gambarBagian(); }
+  if (p[0] === 'H') { var h = hs(), e = elHs(); if (/^H\.(lebar|rentang|rot|x|y|op|tk|ts\..+|bt\..+|flt\..+)$/.test(p) && e) E.S.gayaHiasan(e, h); else gambarBagian(); }
   else if (p[0] === 'B') { cancelAnimationFrame(gbB); gbB = requestAnimationFrame(function () { if (E) gambarBagian(); }); }
   else if (/^D\.(acara|tema\.warna|tema\.partikel)/.test(p)) { if (E.S && /warna/.test(p)) E.S.tema(); gambarAcara(); if (/warna/.test(p) && $('#ktr')) $('#ktr').outerHTML = kontras(); } else if (/^D\.tema/.test(p) && E.S) { E.S.tema(); tandaiKanvas(); }
   berubah(); if (panel) { gambarKanan(); if (p[0] === 'D') gambarKiri(); }
@@ -392,7 +442,7 @@ Aksi.edPratinjau = function (op) {
   var lebarHP = $('[data-pw]', d), modeHP = $('[data-pm]', d), terbukaHP = false;
   var acuan = ukuranDesainHP(x), sesi = 0, tutup = false, otomatis, bingkai;
   lebarHP.value = String(acuan.w);
-  modeHP.value = acuan.h === TINGGI_HP[acuan.w] ? 'full' : 'auto';
+  modeHP.value = x.fullHP === true ? 'full' : 'auto';
   var f = $('iframe', d), ukur = function () {
     var hp = L === 'hp', w = LAYAR_PRA[L], k = $('.pra-k',d), q = $('.prb',d);
     var l = hp ? +lebarHP.value : w[0], full = hp && (modeHP.value === 'full' || (modeHP.value === 'auto' && terbukaHP));
@@ -416,7 +466,7 @@ Aksi.edPratinjau = function (op) {
   var main = function (w) {
     if (tutup || !d.isConnected) return;
     hentikan(); bingkai = w; var id = sesi;
-    terbukaHP = false; ukur(); var om = !bukaLgs && w.LayarMuat && U.muat(x.d), r = w.document.getElementById('undangan'); Array.from(w.document.querySelectorAll('.lmx')).forEach(function (y) { y.remove(); }); w.document.documentElement.className = ''; w.scrollTo(0, 0); if (!om) return isi1(w, r); r.className = ''; r.textContent = ''; w.LayarMuat.selesai(r, '', x.d, function () { if (!tutup && id === sesi && d.isConnected && r.isConnected) isi1(w, r); }); }, isi1 = function (w, r) { r.textContent = ''; if (S) S.akhir(); S = w.Undangan.tampil(r, Templat.salin(x.d), { simulasiHP: L === 'hp' ? function () {
+    terbukaHP = x.d.bagian.some(function (b) { return !!b.tipe; }) && !x.d.bagian.some(function (b) { return b.tipe === 'sampul' && !b.sembunyi; }); ukur(); var om = !bukaLgs && w.LayarMuat && U.muat(x.d), r = w.document.getElementById('undangan'); Array.from(w.document.querySelectorAll('.lmx')).forEach(function (y) { y.remove(); }); w.document.documentElement.className = ''; w.scrollTo(0, 0); if (!om) return isi1(w, r); r.className = ''; r.textContent = ''; w.LayarMuat.selesai(r, '', x.d, function () { if (!tutup && id === sesi && d.isConnected && r.isConnected) isi1(w, r); }); }, isi1 = function (w, r) { r.textContent = ''; if (S) S.akhir(); S = w.Undangan.tampil(r, Templat.salin(x.d), { simulasiHP: L === 'hp' ? function () {
       // Kompensasi bilah browser simulasi yang hilang dari atas iframe.
       var atas = f.offsetTop || 0;
       terbukaHP = true; ukur();

@@ -24,7 +24,7 @@ var Bentuk = (function () {
   var BAYANG = { halus: 'drop-shadow(0 3px 8px rgba(0,0,0,.22))', kuat: 'drop-shadow(0 6px 16px rgba(0,0,0,.42))' };
   /* menggambar atau memperbarui bentuk. buatFoto(ref, zoom) mengembalikan elemen gambar atau null */
   function gaya(e, h, buatFoto) {
-    var d = D[nama(h.aset)], c = h.bt && typeof h.bt === 'object' ? h.bt : {}, t = angka(c.t, 20, 300, d.t), i = e.firstChild, g = e.lastChild, z = angka(c.z, 1, 4, 1), tebal = angka(c.g, 0, 24, 0), gw = warna(c.gw) || 'var(--aksen)', ref = String(c.foto || '');
+    var d = D[nama(h.aset)], c = h.bt && typeof h.bt === 'object' ? h.bt : {}, t = angka(h.rentang || c.t, 2, 2000, d.t), i = e.firstChild, g = e.lastChild, z = angka(c.z, 1, 4, 1), tebal = angka(c.g, 0, 24, 0), gw = warna(c.gw) || 'var(--aksen)', ref = String(c.foto || '');
     if (!i) { i = document.createElement('div'); i.className = 'bt-i'; g = document.createElement('div'); g.className = 'bt-g'; e.appendChild(i); e.appendChild(g); }
     if (e.__ref !== ref) { e.__ref = ref; i.textContent = ''; e.__img = ref ? buatFoto(ref, z) : null; if (e.__img) i.appendChild(e.__img); }
     var f = e.__img, px = angka(c.px, 0, 100, 50) + '% ' + angka(c.py, 0, 100, 50) + '%', tb = 'calc(var(--w) * ' + tebal / 390 + ')', r = d.p ? '' : d.r ? d.r(t) : 'calc(var(--w) * ' + angka(h.lebar, 3, 200, 30) / 100 * angka(c.sudut, 0, 50, d.sudut) / 100 + ')';

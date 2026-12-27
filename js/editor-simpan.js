@@ -8,6 +8,14 @@ function periksaDesain() {
   var x = E, A = x.d.acara, H = [], ada = {}, SK = {}, kini = CC.util, hari = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   var catatan = function (p, t, f) { if (ada[t]) return; ada[t] = 1; H.push({ p: p, t: t, f: f }); }, keData = function (k) { return function () { Aksi.edKeData({ dataset: { k: k } }); }; }, keBagian2 = function (id, tab) { return function () { pilihBagian(id); E.kanan = tab || 'isi'; gambarKanan(); bukaPanel('kn'); keKanvas(elBag(), false, true); }; }, keHias = function (id, h) { return function () { pilihHiasan(h, id); bukaPanel('kn'); keKanvas(elHs(), true, true); }; };
   var isi = function (t) { return kini.isi(t, Object.assign({ tamu: 'Tamu' }, A)).trim(); }, isiAda = function (v) { return String(v === undefined || v === null ? '' : v).trim(); }, kolom = function (t) { var r = /\{\{\s*([a-z0-9_]+)/g, m, o = []; while ((m = r.exec(String(t || '')))) if (m[1] !== 'tamu') o.push(m[1]); return o; };
+  var lat = x.d.latarTetap || {}, tujuan = keBagian2(x.d.bagian[0].id, 'gaya');
+  function tersedia(ref) { return !!Media.urai(/^acara:/.test(ref) ? A[ref.slice(6)] : ref); }
+  if (lat.mode === 'slide' && (!Array.isArray(lat.foto) || lat.foto.filter(tersedia).length < 2))
+    catatan(2,'Pilih setidaknya dua foto untuk slideshow latar bersama',tujuan);
+  if ((lat.mode === 'gambar' || lat.mode === 'jalan') && !tersedia(lat.gambar))
+    catatan(2,'Pilih gambar latar bersama',tujuan);
+  if (lat.mode === 'video' && (!tersedia(lat.video) || !tersedia(lat.poster)))
+    catatan(2,'Lengkapi video latar dan gambar penggantinya',tujuan);
   x.jenis.skema.forEach(function (s) { SK[s.k] = s; }); kurang().forEach(function (s) { catatan(1, s.label + ' belum diisi', keData(s.k)); });
   if (kini.tanggalSah(A.tanggal) && A.tanggal < hari) catatan(2, 'Tanggal acara sudah lewat', keData('tanggal'));
   if (kini.tanggalSah(x.u.batas_rsvp) && x.u.batas_rsvp < hari) catatan(2, 'Batas konfirmasi kehadiran sudah lewat', function () { aturUndangan(x.u, function (u) { if (E) E.u = u; }); });

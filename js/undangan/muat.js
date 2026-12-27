@@ -26,7 +26,31 @@ var LayarMuat = {
   /* desain sudah siap: tunggu sampai lama tampil terpenuhi, gambar undangan di bawahnya, lalu loading memudar */
   selesai: function (root, slug, desain, lanjut) {
     var s = this, o = CC.util.muat(desain); try { if (slug) { if (o) localStorage.setItem(this.kunci(slug), JSON.stringify(o)); else localStorage.removeItem(this.kunci(slug)); } } catch (e) { }
-    if (!o) return lanjut(); if (!root.querySelector('.lmu')) { this.gambar(root, o); this.t0 = performance.now(); }
-    clearTimeout(s.tm); s.tm = setTimeout(function () { var l = root.querySelector('.lmu'); if (l) { l.classList.add('lmx'); document.body.appendChild(l); } lanjut(); if (l) { requestAnimationFrame(function () { requestAnimationFrame(function () { l.style.opacity = 0; }); }); setTimeout(function () { l.remove(); }, 650); } }, Math.max(0, s.lama(o) - (performance.now() - s.t0)));
+    // Pertahankan layar yang sedang terlihat sampai sampul siap agar warna tema
+    // tidak muncul sekejap di antara layar pemuatan dan lapisan pertama.
+    function tampil(l) {
+      if (!l) return lanjut();
+      l.classList.add('lmx'); document.body.appendChild(l);
+      try { lanjut(); } catch (e) { l.remove(); throw e; }
+      var sec = root.querySelector('.b-sampul.menyiapkan-lapis');
+      function selesai() {
+        if (!o) return l.remove();
+        requestAnimationFrame(function () { requestAnimationFrame(function () { l.style.opacity = 0; }); });
+        setTimeout(function () { l.remove(); }, 650);
+      }
+      if (sec && sec.__lapisanSiap) sec.__lapisanSiap.then(selesai,selesai);
+      else selesai();
+    }
+    if (!o) return tampil(root.querySelector('#tunggu,.lmu'));
+    // Gunakan waktu layar pemuatan pilihan pemilik untuk mulai mengunduh lapisan terdepan.
+    var b = (desain.bagian || []).find(function (x) { return x.tipe === 'sampul' && !x.sembunyi; });
+    if (b) [b.latar && b.latar.aset,b.isi && b.isi.foto].concat((b.hiasan || []).filter(function (h) {
+      return !h.sembunyi;
+    }).map(function (h) { return h.aset; })).filter(function (r) {
+      return /:(png|webp):[01]$/.test(r) && Media.urai(r);
+    }).slice(0,6).forEach(function (r) { Media.muat(r).catch(function () {}); });
+    if (!root.querySelector('.lmu')) { this.gambar(root, o); this.t0 = performance.now(); }
+    clearTimeout(s.tm);
+    s.tm = setTimeout(function () { tampil(root.querySelector('.lmu')); }, Math.max(0, s.lama(o) - (performance.now() - s.t0)));
   }
 };

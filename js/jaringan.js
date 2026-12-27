@@ -23,7 +23,7 @@ var Jaringan = {
     return this.kirim({ action: action, token: o.token || '', payload: payload || {} }, o.baca, o.batas).then(function (r) { if (r.ok) return r.data; var e = new Error(r.error.message); e.code = r.error.code; e.fields = r.error.fields; throw e; });
   }
 };
-function muatSkrip(u) { muatSkrip.c = muatSkrip.c || {}; return muatSkrip.c[u] || (muatSkrip.c[u] = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = KONFIG.AKAR + u; s.onload = ok; s.onerror = function () { delete muatSkrip.c[u]; no(new Error('Gagal memuat ' + u)); }; document.head.appendChild(s); })); }
+function muatSkrip(u) { muatSkrip.c = muatSkrip.c || {}; return muatSkrip.c[u] || (muatSkrip.c[u] = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = KONFIG.AKAR + u + (u.indexOf('js/logika/') === 0 ? '?v=2.11.1' : ''); s.onload = ok; s.onerror = function () { delete muatSkrip.c[u]; no(new Error('Gagal memuat ' + u)); }; document.head.appendChild(s); })); }
 
 /* ---- Media: foto, gambar bergerak, musik, dan font. ref = 'drv:<id berkas>:<format>:<bergerak 0/1>' */
 var Media = {
@@ -33,11 +33,11 @@ var Media = {
   muat: function (ref) {
     var u = this.urai(ref), self = this; if (!u) return Promise.reject(new Error('Berkas tidak valid'));
     if (this.c[u.id]) return this.c[u.id];
-    var k = '/__media/' + u.id, simpan = window.caches && !KONFIG.DEMO ? caches.open('media-v1').catch(function () { return null; }) : Promise.resolve(null);
+    var k = '/__media/' + u.id, simpan = this.cacheBerkas();
     var ambil = function () {
-      var api = function () { return Jaringan.aksi('publik.berkas', { id: u.id }, { baca: true }).then(function (d) { var b = atob(d.b64), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: self.MIME[u.f] }); }); };
+      var api = function () { return Jaringan.aksi('publik.berkas', { id: u.id }, /^(png|webp)$/.test(u.f) ? { baca: false, batas: 15000 } : { baca: true }).then(function (d) { var b = atob(d.b64), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: self.MIME[u.f] }); }); };
       if (!KONFIG.VERCEL) return api();
-      var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 28000);
+      var c = new AbortController(), t = setTimeout(function () { c.abort(); }, /^(png|webp)$/.test(u.f) ? 10000 : 28000);
       return fetch('/api/media?id=' + u.id,{signal:c.signal}).then(function (r) {
         if (!r.ok || /^text\/html/i.test(r.headers.get('Content-Type') || '')) throw new Error('Media tidak tersedia');
         return r.blob();
@@ -47,24 +47,104 @@ var Media = {
       }).finally(function () { clearTimeout(t); }).catch(api);
     };
     return (this.c[u.id] = simpan.then(function (c) {
-      return (c ? c.match(k).catch(function () { }) : Promise.resolve()).then(function (r) { return r ? r.blob() : ambil().then(function (b) { if (c) c.put(k, new Response(b)).catch(function () { }); return b; }); });
+      return (c ? c.match(k).catch(function () { }) : Promise.resolve()).then(function (r) { return r ? r.blob() : ambil().then(function (b) { if (c && b.size) {
+          var tulis = c.put(k, new Response(b)).catch(function () {});
+          self.tulisan[u.id] = tulis;
+          tulis.then(function () { if (self.tulisan[u.id] === tulis) delete self.tulisan[u.id]; });
+        } return b; }); });
     }).then(function (b) { return URL.createObjectURL(b); }).catch(function (e) { delete self.c[u.id]; throw e; }));
   },
-  /* Foto diam lewat CDN gambar Google (ukuran mengikuti layar); bila gagal, pakai jalur cadangan. */
-  gambar: function (img, ref, lebar) {
+  cacheBerkas: function () {
+    try { if (!KONFIG.DEMO && window.caches) return caches.open('media-v1').catch(function () { return null; }); } catch (e) {}
+    return Promise.resolve(null);
+  },
+  // Hanya buang generasi yang gagal. Elemen lain dengan id sama dapat sedang mencoba lagi.
+  buangRusak: function (id, janji) {
+    if (this.c[id] !== janji) return Promise.resolve();
+    janji.then(function (src) { if (/^blob:/.test(src)) URL.revokeObjectURL(src); }, function () {});
+    delete this.c[id];
+    var self = this, k = '/__media/' + id;
+    return Promise.resolve(self.tulisan[id]).then(function () { return self.cacheBerkas(); })
+      .then(function (c) { if (c) return c.delete(k); }).catch(function () {});
+  },
+  tulisan: {}, antre: [], aktif: 0,
+  pompa: function () {
+    var self = this;
+    while (self.aktif < 6 && self.antre.length) {
+      var tugas = self.antre.shift();
+      self.aktif++;
+      Promise.resolve().then(tugas).catch(function (err) { console.warn('Lapisan tidak dapat diproses',err); }).finally(function () { self.aktif--; self.pompa(); });
+    }
+  },
+  // Satu sumber asli untuk lapisan alpha. Jangan pasang thumbnail sementara.
+  lapisan: function (img, ref, u) {
+    var self = this, token = {}, n = 0;
+    img.__media = token;
+    img.decoding = 'async'; img.loading = 'eager';
+    img.style.visibility = 'hidden';
+    var kini = function () { return img.__media === token; };
+    img.__siap = new Promise(function (selesai) {
+      function jadwal() {
+        var kerja = function () {
+          if (!kini() || (!img.isConnected && (token.pernah || img.closest('.hs,.ft')))) return selesai(false);
+          token.pernah = true;
+          var janji = self.muat(ref);
+          return janji.then(function (src) {
+            if (!kini() || (!img.isConnected && img.closest('.hs,.ft'))) return false;
+            return new Promise(function (ok, gagal) {
+              img.onerror = gagal;
+              img.onload = function () {
+                if (!img.naturalWidth) return gagal();
+                if (!img.decode || u.gerak) return ok(true);
+                img.decode().then(function () { ok(true); }, function () {
+                  if (img.complete && img.naturalWidth) ok(true); else gagal();
+                });
+              };
+              img.src = src;
+            });
+          }).then(function (siap) {
+            if (kini() && siap) {
+              img.onload = img.onerror = null;
+              img.style.visibility = '';
+              img.classList.remove('gagal');
+            }
+            selesai(siap);
+          }).catch(function () {
+            if (!kini()) return selesai(false);
+            img.onload = img.onerror = null;
+            return self.buangRusak(u.id, janji).then(function () {
+              if (++n > 4 || !kini()) { if (kini()) img.classList.add('gagal'); return selesai(false); }
+              setTimeout(jadwal, n === 1 ? 120 : n * 650);
+            });
+          });
+        };
+        // Setelah DOM terpasang, dahulukan sampul, lalu bagian yang dekat.
+        Promise.resolve().then(function () {
+          if (img.closest('.b-sampul,.lmu')) {
+            img.fetchPriority = 'high';
+            self.antre.unshift(kerja);
+          } else self.antre.push(kerja);
+          if (!self.terjadwal) {
+            self.terjadwal = true;
+            Promise.resolve().then(function () { self.terjadwal = false; self.pompa(); });
+          }
+        });
+      }
+      jadwal();
+    });
+    return img.__siap;
+  },
+  /* Foto biasa tetap memakai jalur ukuran layar. Hiasan, logo dan latar alpha memakai berkas asli. */
+  gambar: function (img, ref, lebar, lapis) {
     var u = this.urai(ref), self = this, coba = 0, awal = null, asli = function () { img.onerror = null; return self.muat(ref).then(function (x) { img.classList.remove('gagal'); img.onerror = ulang; img.src = x; }).catch(ulang); }, ulang = function () { img.onerror = null; img.classList.add('gagal'); if (coba++ < 4) setTimeout(function () { if (img.isConnected && !img.naturalWidth) { img.classList.remove('gagal'); (awal || asli)(); } }, 900 * coba); };
     /* Drive kadang menolak atau menggantung permintaan pertama: tiap langkah punya batas tunggu, lalu semuanya dicoba lagi beberapa kali */
     var pasang = function (src, lalu) { img.onerror = lalu; img.src = src; setTimeout(function () { if (img.getAttribute('src') === src && img.isConnected && img.loading !== 'lazy' && !img.naturalWidth) lalu(); }, 5000); };
-    if (!u) return; if (KONFIG.DEMO || u.gerak || u.f === 'gif' || u.f === 'svg' || u.f === 'json') return asli();
+    if (!u) return;
+    if (/^(png|webp)$/.test(u.f) && (lapis || img.matches('.lpg,.dp-logo,.dp-g') || img.closest('.hs-u,.dp-logo,.dp-g'))) return self.lapisan(img, ref, u);
+    if (KONFIG.DEMO || u.gerak || u.f === 'gif' || u.f === 'svg' || u.f === 'json') return asli();
     if (this.c[u.id]) return asli();                               // baru diunggah atau sudah pernah dimuat: berkas asli sudah ada di browser
     img.referrerPolicy = 'no-referrer';
     awal = function () { pasang('https://lh3.googleusercontent.com/d/' + u.id + '=w' + lebar, function () { pasang('https://drive.google.com/thumbnail?id=' + u.id + '&sz=w' + lebar, asli); }); }; awal();
-    /* salinan kecil dari Google bisa menghitamkan bagian transparan. Hiasan dan logo (PNG/WebP) memakai berkas asli;
-       pemeriksaan ditunda sesaat karena gambar baru dipasang ke tempatnya setelah fungsi ini selesai. */
-    if (u.f === 'png' || u.f === 'webp') { var kecil = img.src, gagal = img.onerror; Promise.resolve().then(function () {
-      if (!img.closest('.hs-u,.lpg,.dp-logo,.dp-g')) return; img.onerror = null; img.removeAttribute('src');
-      return self.muat(ref).then(function (x) { img.src = x; }, function () { img.onerror = gagal; img.src = kecil; });
-    }); }
   },
   lebar: function (css) { var x = css * Math.min(window.devicePixelRatio || 1, 2.5); return x <= 480 ? 480 : x <= 800 ? 800 : x <= 1200 ? 1200 : 1600; }
 };

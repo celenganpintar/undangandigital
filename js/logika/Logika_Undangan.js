@@ -35,12 +35,21 @@ CC.bersihDesain = function (d) {
   var o = saring(d, 0);
   if (!o.bagian.length || o.bagian.length > 40) throw CC.galat('VALIDASI', 'Undangan harus memiliki 1 sampai 40 bagian.');
   if (!o.tema.warna || typeof o.tema.warna !== 'object' || Array.isArray(o.tema.warna)) o.tema.warna = {};
-  if (o.latarTetap && (!/^(|gambar|jalan|slide|video)$/.test(o.latarTetap.mode || '') ||
-      (o.latarTetap.foto && (!Array.isArray(o.latarTetap.foto) || o.latarTetap.foto.length > 10)))) {
-    throw CC.galat('VALIDASI','Periksa mode latar bersama dan jumlah foto slideshow.');
+  var l = o.latarTetap;
+  if (l != null) {
+    var gambar = function (r) {
+      return typeof r === 'string' && /^(drv:[\w-]{5,80}:(jpg|png|webp|gif|svg):[01]|acara:[\w-]+|contoh:[\w-]+)$/.test(r);
+    };
+    if (typeof l !== 'object' || Array.isArray(l) ||
+        (l.mode !== undefined && (typeof l.mode !== 'string' || !/^(|gambar|jalan|slide|video)$/.test(l.mode))) ||
+        (l.foto != null && (!Array.isArray(l.foto) || l.foto.length > 10 || !l.foto.every(gambar))) ||
+        [l.gambar,l.poster].some(function (r) { return r != null && r !== '' && !gambar(r); }) ||
+        (l.video != null && l.video !== '' && (typeof l.video !== 'string' || !/^drv:[\w-]{5,80}:(mp4|webm):[01]$/.test(l.video)))) {
+      throw CC.galat('VALIDASI','Periksa mode dan berkas latar bersama. Gunakan maksimal 10 foto.');
+    }
   }
   var id = Object.create(null), sampul = false;
-  o.bagian.forEach(function (b) {
+  o.bagian.forEach(function (b, urutan) {
     if (!b || CC.TIPE_BAGIAN.indexOf(b.tipe) < 0) throw CC.galat('VALIDASI', 'Ada bagian yang tidak dikenal.');
     if (b.tipe === 'sampul') {
       if (sampul) throw CC.galat('VALIDASI','Gunakan satu sampul agar undangan dapat dibuka.');
@@ -48,7 +57,8 @@ CC.bersihDesain = function (d) {
     }
     if (b.isi != null && (typeof b.isi !== 'object' || Array.isArray(b.isi))) b.isi = {};
     if (typeof b.id !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(b.id) || id[b.id]) b.id = 'b' + CC.env.acak(8); id[b.id] = 1;
-    b.hiasan = (Array.isArray(b.hiasan) ? b.hiasan : []).slice(0, CC.BATAS_HIASAN);
+    b.hiasan = Array.isArray(b.hiasan) ? b.hiasan : [];
+    if (b.hiasan.length > CC.BATAS_HIASAN) throw CC.galat('VALIDASI','Bagian ' + (urutan+1) + ' melebihi batas ' + CC.BATAS_HIASAN + ' hiasan. Kurangi sebelum menyimpan. Draf lama tetap utuh.');
     var unik = Object.create(null);
     b.hiasan.forEach(function (h) {
       if (!h || typeof h !== 'object' || Array.isArray(h)) throw CC.galat('VALIDASI','Periksa elemen yang tidak lengkap.');

@@ -11,7 +11,7 @@ function gaya3() { var z = St3, h = hs3(), q = !h && blok3(); if (h) z.S.gayaHia
 function ukurTulis3(o) { var h = hs3(); return h ? (h.aset === 'teks' ? String(Math.round((h.ts && h.ts.uk || 7) * 10) / 10).replace('.', ',') : Math.round(h.lebar) + '%') : Math.round((+o.s || 1) * 100) + '%'; }
 
 /* ---------- ukuran. f = keadaan awal supaya tarikan panjang tidak menumpuk pembulatan */
-function foto3() { var z = St3, h = hs3(), e = elPilih3(), q = !h && blok3(); return h ? { h: h, x: h.x, y: h.y, l: h.lebar, H: e.offsetHeight / (lebarHP3()/100), uk: h.aset === 'teks' ? h.ts && h.ts.uk || 7 : 0 } : { q: q, s: +q.s || 1 }; }
+function foto3() { var z = St3, h = hs3(), e = elPilih3(), q = !h && blok3(); return h ? { h: h, x: h.x, y: h.y, dasar:h.dasar, r:h.rot, l: h.lebar, H: e.offsetHeight / (lebarHP3()/100), uk: h.aset === 'teks' ? h.ts && h.ts.uk || 7 : 0 } : { q: q, s: +q.s || 1 }; }
 /* cara: 'kotak' = kotak dan huruf bersama (gagang sudut), kosong = tulisan hanya hurufnya */
 function besar3(f, r, cara) {
   var h = f.h; if (!h) { f.q.s = Math.round(Math.max(.2, Math.min(5, f.s * r)) * 1000) / 1000; return gaya3(); }
@@ -21,7 +21,7 @@ function besar3(f, r, cara) {
 }
 
 /* ---------- bingkai & gagang di atas kanvas */
-function gagang3() { return '<div class="s3g4" hidden><i class="s3gk"></i>' + ['kia', 'kaa', 'kib', 'kab'].map(function (g) { return '<button type="button" tabindex="-1" class="s3gt" data-g="' + g + '" aria-label="Tarik untuk mengubah ukuran"></button>'; }).join('') + '<button type="button" tabindex="-1" class="s3gt sisi" data-g="sisi" aria-label="Tarik untuk mengubah lebar kotak tulisan"></button><button type="button" tabindex="-1" class="s3gt put" data-g="putar" aria-label="Tarik untuk memutar">' + ik('segar') + '</button></div>'; }
+function gagang3() { return '<div class="s3g4" hidden><i class="s3gk"></i>' + ['kia', 'kaa', 'kib', 'kab','l','r','t','u'].map(function (g) { return '<button type="button" tabindex="-1" class="s3gt ' + (g.length===1 ? "tepi "+g : "") + '" data-g="' + g + '" aria-label="Tarik untuk mengubah ukuran"></button>'; }).join('') + '<button type="button" tabindex="-1" class="s3gt sisi" data-g="sisi" aria-label="Tarik untuk mengubah lebar kotak tulisan"></button><button type="button" tabindex="-1" class="s3gt put" data-g="putar" aria-label="Tarik untuk memutar">' + ik('segar') + '</button></div>'; }
 /* pusat, ukuran, dan putaran unsur terpilih dalam piksel area pratinjau */
 function kotak3() {
   var z = St3, e = elPilih3(), h, q, r, f, k, s; if (!e || !z.S || z.main || z.v === 'tum') return null; h = hs3(); if (h && (h.sembunyi || e.style.visibility === 'hidden')) return null; q = !h && blok3(); r = e.getBoundingClientRect(); if (!r.width) return null; f = z.fr.getBoundingClientRect(); k = $('.s3k', z.el).getBoundingClientRect();
@@ -30,15 +30,21 @@ function kotak3() {
 function bingkai3() {
   var z = St3, g = z && $('.s3g4', z.el), K; if (!g) return; bingkaiBanyak3(); K = kotak3(); g.hidden = !K; if (!K) return; var a = K.r * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), b = $('.s3gk', g).style, taruh = function (nm, x, y) { var e = $('[data-g=' + nm + ']', g), X = K.x + x * c - y * n, Y = K.y + x * n + y * c; e.style.left = Math.max(15, Math.min(K.W - 15, X)) + 'px'; e.style.top = Math.max(15, Math.min(K.H - 15, Y)) + 'px'; }, w = K.w / 2 + 3, h = K.h / 2 + 3;
   b.width = w * 2 + 'px'; b.height = h * 2 + 'px'; b.left = K.x - w + 'px'; b.top = K.y - h + 'px'; b.rotate = K.r + 'deg'; g.classList.toggle('kunci', !!K.kunci); g.classList.toggle('teks', !!K.teks); g.classList.toggle('mini', w * 2 < 46 || h * 2 < 30);
-  taruh('kia', -w, -h); taruh('kaa', w, -h); taruh('kib', -w, h); taruh('kab', w, h); taruh('sisi', w, 0); taruh('putar', 0, h + 30 > K.H - K.y - 12 ? -h - 28 : h + 28);
+  taruh('kia', -w, -h); taruh('kaa', w, -h); taruh('kib', -w, h); taruh('kab', w, h); g.classList.toggle('bebas',!!hs3() && !K.teks && !hs3().kunciRasio);
+  taruh('l',-w,0); taruh('r',w,0); taruh('t',0,-h); taruh('u',0,h); taruh('sisi', w, 0); taruh('putar', 0, h + 30 > K.H - K.y - 12 ? -h - 28 : h + 28);
 }
 function pasangGagang3(z) {
   var g = $('.s3g4', z.el), T = null; g.addEventListener('pointerdown', function (e) {
-    var t = e.target.closest('[data-g]'), K = t && kotak3(); if (!K || e.button || K.kunci) return; e.preventDefault(); e.stopPropagation(); try { t.setPointerCapture(e.pointerId); } catch (x) { } var X = e.clientX - K.L - K.x, Y = e.clientY - K.T - K.y; catat3(); T = { id: e.pointerId, c: t.dataset.g, K: K, f: foto3(), d: Math.max(12, Math.hypot(X, Y)), a: Math.atan2(Y, X), r: K.r };
+    var t = e.target.closest('[data-g]'), K = t && kotak3(); if (!K || e.button || K.kunci) return; e.preventDefault(); e.stopPropagation(); try { t.setPointerCapture(e.pointerId); } catch (x) { } var X = e.clientX - K.L - K.x, Y = e.clientY - K.T - K.y; catat3(); T = { x:X,y:Y,id: e.pointerId, c: t.dataset.g, K: K, f: foto3(), d: Math.max(12, Math.hypot(X, Y)), a: Math.atan2(Y, X), r: K.r };
   });
   g.addEventListener('pointermove', function (e) {
     if (!T || e.pointerId !== T.id || !elPilih3()) return; var K = T.K, X = e.clientX - K.L - K.x, Y = e.clientY - K.T - K.y, h = hs3(), v, a;
     if (T.c === 'putar') { v = T.r + (Math.atan2(Y, X) - T.a) * 180 / Math.PI; v = ((v + 540) % 360) - 180; [-90, 0, 90, 180, -180].forEach(function (s) { if (Math.abs(v - s) < 4) v = s; }); v = Math.round(v); if (h) h.rot = v; else blok3().r = v; gaya3(); bisik3(v + '°', true); }
+    else if (/^[lrtu]$/.test(T.c) && h && K.w) {
+      var sk=T.f.l/K.w;
+      tarikSisi(T.f,T.c,(X-T.x)*sk,(Y-T.y)*sk,false);
+      gaya3();
+    }
     else if (T.c === 'sisi' && h) { a = K.r * Math.PI / 180; v = Math.max(8, Math.min(200, T.f.l * Math.max(.05, (X * Math.cos(a) + Y * Math.sin(a)) / (K.w / 2)))); h.lebar = bulat(v); h.x = bulat(T.f.x - (v - T.f.l) / 2); gaya3(); bisik3('Lebar kotak ' + Math.round(v) + '%', true); }
     else { besar3(T.f, Math.hypot(X, Y) / T.d, 'kotak'); bisik3('Ukuran ' + ukurTulis3(h || blok3()), true); } tatap3();
   });
@@ -109,7 +115,7 @@ function panelUnsur3() {
   if (q && z.sub === 'anim') return s + subBlok3() + panelAnim3(q, true); if (q) return s + subBlok3() + panelIsiBlok3() + '<div class="baris s3ik">' + tbI3('sembunyi', q.sembunyi ? 'mati' : 'mata', q.sembunyi ? 'Tampilkan' : 'Sembunyikan', !!q.sembunyi) + tbI3('pulih', 'segar', 'Kembalikan seperti semula') + '</div>' + gayaTulis3(q) + angka3('Ukuran', 'bs', 20, 500, 1, Math.round((+q.s || 1) * 100), '%') + angka3('Putar', 'rot', -180, 180, 1, +q.r || 0, '°') + '<button type="button" class="tb k" data-s="unsur" data-id="isi">Atur kapan muncul</button>';
   var sub = z.sub || 'atur'; s += '<div class="baris s3ik">' + tbI3('dup', 'salin', 'Duplikat') + tbI3('balik', 'balik', 'Balik kiri kanan', !!h.balik) + tbI3('maju3', 'depan', 'Maju satu lapis') + tbI3('mundur3', 'belakang', 'Mundur satu lapis') + tbI3('kunci', h.kunci ? 'kunci' : 'kunci2', 'Kunci', !!h.kunci) + tbI3('sembunyi', h.sembunyi ? 'mati' : 'mata', 'Sembunyikan', !!h.sembunyi) + tbI3('buang', 'hapus', 'Hapus') + '</div>' + (sub === 'atur' ? tombolRata3(1) : '') + '<div class="sub-t" role="tablist">' + [['atur', 'Atur'], ['anim', 'Animasi'], ['tampil', 'Adegan']].map(function (t) { return '<button type="button" role="tab" data-s="sub" data-k="' + t[0] + '" class="' + (sub === t[0] ? 'on' : '') + '" aria-selected="' + (sub === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
   if (sub === 'anim') return s + panelAnim3(h); if (sub === 'tampil') return s + panelTampil3(false); var t = h.aset === 'teks', c = h.ts || {};
-  return s + (t ? '<div class="is"><label>Tulisan</label>' + isianKetik('tk3', { area: 2, label: 'Tulisan' }) + '</div>' + isianData3(h.tk) + gayaTulis3(c) + angka3('Ukuran huruf', 'uk', 1.5, 40, .1, c.uk || 7) + angka3('Lebar kotak', 'lebar', 5, 200, 1, Math.round(h.lebar), '%') : angka3('Ukuran', 'lebar', 1, 200, 1, Math.max(1, Math.round(h.lebar)), '%')) + angka3('Putar', 'rot', -180, 180, 1, +h.rot || 0, '°') + angka3('Opasitas', 'op', 0, 100, 5, h.op === undefined ? 100 : h.op, '%') +
+  return s + (t ? '<div class="is"><label>Tulisan</label>' + isianKetik('tk3', { area: 2, label: 'Tulisan' }) + '</div>' + isianData3(h.tk) + gayaTulis3(c) + angka3('Ukuran huruf', 'uk', 1.5, 40, .1, c.uk || 7) + angka3('Lebar kotak', 'lebar', 5, 200, 1, Math.round(h.lebar), '%') : cek3('Kunci rasio saat ditarik','kunciRasio',h.kunciRasio) + angka3('Ukuran', 'lebar', 1, 200, 1, Math.max(1, Math.round(h.lebar)), '%')) + angka3('Putar', 'rot', -180, 180, 1, +h.rot || 0, '°') + angka3('Opasitas', 'op', 0, 100, 5, h.op === undefined ? 100 : h.op, '%') +
     (h.lekat ? '' : angka3('Jarak depan belakang', 'z', -100, 100, 5, h.z, 'z') + jaga3()) + '<div class="baris">' + (t || h.lekat ? '' : '<button type="button" class="tb k u" data-s="tembus">' + ik('kubus') + 'Masuk lewat gambar ini</button>') + (h.lekat ? '' : '<button type="button" class="tb k" data-s="arah">' + ik('video') + 'Kamera ke sini</button>') + (t ? '' : '<button type="button" class="tb k" data-s="ganti">' + ik('gambar') + 'Ganti</button>') + '</div>';
 }
 function z3kunci() { return St3.h.slice(2).split('_').pop(); }
@@ -137,6 +143,7 @@ function panelTampil3(isi) {
 function isiAlat3(n, v, t) {
   var z = St3, h = hs3(), q = !h && blok3(), o = h || q, m = /^(m3|k3|g3|ulang|peran)\.([dktj])$/.exec(n), e; if (!o) return false; e = elPilih3();
   if (m) { o[m[1]] = o[m[1]] || {}; o[m[1]][m[2]] = v; if (m[1] === 'ulang') { if (e.__u) { e.__u.style.setProperty('--ud', (+o.ulang.d || 6) + 's'); z.S.gayaPoros(e); } } else cukup3(h || semuBlok3(q)); return true; }
+  if (n === 'kunciRasio' && h) { h.kunciRasio=v?1:0; bingkai3(); return true; }
   if (n === 'lekat') { var p = kini3(), S = z.S.tiga.cari(z.b.id), a = z.S.tiga.skala(h, z.b.kam, p), b; if (v) h.lekat = 1; else { delete h.lekat; if (p.L) h.L = p.L; else delete h.L; } b = z.S.tiga.skala(h, z.b.kam, p); if (a.d >= 120 && b.d >= 120) samakan3(h, a, b, p, p, e.offsetLeft + e.offsetWidth / 2 - (lebarHP3()/2), e.offsetTop + e.offsetHeight / 2 - Math.min(tinggiHP3(), S.clientHeight) / 2, e.offsetHeight); ulang3(); gambar3(); return true; }
   if (n === 'warna') { if (h) { h.ts = h.ts || {}; h.ts.w = v; } else q.w = v; } else if (n === 'rot') { if (h) h.rot = v; else q.r = v; } else if (n === 'op') h.op = v; else if (n === 'uk') { if (!z.uf || z.uf.h !== h || z.uf.t < Date.now() - 900) z.uf = Object.assign(foto3(), { t: 0 }); z.uf.t = Date.now(); besar3(z.uf, v / z.uf.uk); tatap3(); return true; } else if (n === 'bs') q.s = v / 100; else if (n === 'lebar') { if (h.aset === 'teks') { h.x = bulat(h.x - (v - h.lebar) / 2); h.lebar = v; } else besar3(foto3(), v / h.lebar); } else return false;
   gaya3(); tatap3(); return true;

@@ -3,7 +3,7 @@
    Selama editor terbuka, unsur "dibungkus": membaca x/y/lebar… memberi nilai perangkat yang sedang diatur, menulisnya hanya mengubah perangkat itu.
    Saat disimpan (JSON), nilai HP kembali menjadi nilai utama. */
 var ALAT = 'hp', UKURAN_LAYAR = { 360: [616, 'hp'], 390: [670, 'hp'], 430: [760, 'hp'], 768: [950, 'tab'], 1366: [650, 'lap'] }, NAMA_ALAT = { hp: 'HP', tab: 'Tablet', lap: 'Laptop' };
-var LETAK_H = ['x', 'y', 'dasar', 'lebar', 'rot', 'sembunyi'], LETAK_B = ['x', 'y', 's', 'r', 'lb', 'sembunyi'], SEPASANG = { x: 1, y: 1, dasar: 1 };
+var LETAK_H = ['x', 'y', 'dasar', 'lebar', 'rentang', 'rot', 'sembunyi'], LETAK_B = ['x', 'y', 's', 'r', 'lb', 'sembunyi'], SEPASANG = { x: 1, y: 1, dasar: 1 };
 function bungkusUnsur(o, kunci, induk) {
   if (!o || typeof o !== 'object' || o.__bk) return o; var asal = {}, wadah = induk || o; Object.defineProperty(o, '__bk', { value: asal });
   var lapis = function () { return ALAT !== 'hp' && wadah.pr && wadah.pr[ALAT] || null; };

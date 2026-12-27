@@ -120,7 +120,7 @@ function pakai(j, t) {
   siap.then(function () { return Data.tulis('undangan.buat', p, { sesudah: [['undangan.list', {}], ['undangan.ambil', { id: p.rid }]] }); }).then(function (u) { Pilih.set(u.id); if (t.id !== 'kosong') BARU_ED = u.id; Router.pergi('#/editor/' + u.id); }, function (e) { toast(e.message, 'salah'); }).then(function () { sedangBuat = false; n.remove(); });
 }
 
-function saatBingkai(fr) { return new Promise(function (ok, no) { var n = 0, t = setInterval(function () { var w; try { w = fr.contentWindow; } catch (e) { } if (w && w.siapBingkai && w.Undangan) { clearInterval(t); w.Media.c = Media.c; ok(w); } else if (++n > 600) { clearInterval(t); no(new Error('Pratinjau gagal dimuat.')); } else if (!fr.isConnected && n > 5) clearInterval(t); }, 40); }); }
+function saatBingkai(fr) { return new Promise(function (ok, no) { var n = 0, t = setInterval(function () { var w; try { w = fr.contentWindow; } catch (e) { } if (w && w.siapBingkai && w.Undangan) { clearInterval(t); w.Media = Media; ok(w); } else if (++n > 600) { clearInterval(t); no(new Error('Pratinjau gagal dimuat.')); } else if (!fr.isConnected && n > 5) clearInterval(t); }, 40); }); }
 
 /* ---------- tamu */
 function isiPesan(p, u, t) { return p.replace(/\{(\w+)\}/g, function (m, k) { return { nama: U.namaTamu(t), link: linkUndangan(u.slug, t.kode), acara: u.judul, mempelai: u.judul, tanggal: U.tanggal(u.tanggal_acara) }[k] !== undefined ? { nama: U.namaTamu(t), link: linkUndangan(u.slug, t.kode), acara: u.judul, mempelai: u.judul, tanggal: U.tanggal(u.tanggal_acara) }[k] : m; }); }
