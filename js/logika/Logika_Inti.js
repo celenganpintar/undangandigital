@@ -32,7 +32,7 @@ CC.handle = function (req) {
     if (a.cepat) { data = a.cepat(ctx, p); if (data !== undefined) return { ok: true, data: data }; }
     if (a.pra) pra = a.pra(ctx, p);                                     // kerja lambat (Drive, Google) di luar lock
     if (a.tulis) {
-      try { data = CC.env.kunci(function () { ctx = CC.konteks(a, req); return a.fn(ctx, p, pra); }); }
+      try { data = CC.env.kunci(function () { ctx = CC.konteks(a, req); return a.fn(ctx, p, pra); }, a.tunggu); }
       catch (e) { if (a.batal) a.batal(pra); throw e; }
     } else data = a.fn(ctx, p, pra);
     var res = { ok: true, data: data };

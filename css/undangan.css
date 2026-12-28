@@ -258,3 +258,8 @@ html:has(.und.edit.prop-acuan)::-webkit-scrollbar{display:none}
 
 .hs-u.rentang{position:relative;width:100%}
 .hs .hs-u.rentang>img,.hs .hs-u.rentang>svg,.hs .hs-u.rentang>.lot{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+
+/* v2.12.0: loading bawaan ditahan sebentar bila setelan pemilik belum diketahui; pesan saat koneksi sangat lambat */
+#tunggu.tunda>*{opacity:0;animation:munculTunggu .4s ease 1.6s forwards}@keyframes munculTunggu{to{opacity:1}}
+#lama-muat{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:96;display:grid;justify-items:center;gap:10px;margin:auto;width:max-content;max-width:calc(100% - 32px);padding:10px 18px;border-radius:18px;background:rgba(20,22,30,.82);color:#fff;font:500 15px/1.4 system-ui,sans-serif;text-align:center}#lama-muat button{font:inherit;font-weight:600;min-height:44px;padding:6px 24px;border:0;border-radius:99px;background:#fff;color:#1C2230}
+.satu-lapis>.hz,.satu-lapis>.hz.dpn,.satu-lapis>.papan-hp>.hz,.satu-lapis>.papan-hp>.hz.dpn{z-index:auto}

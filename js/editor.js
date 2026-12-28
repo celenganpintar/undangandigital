@@ -11,7 +11,7 @@ Halaman.editor = {
       E = { id: id, u: h[0].undangan, jenis: h[0].jenis || { skema: [], bagian: [], bawaan: {} }, d: h[0].desain, versi: h[0].versi, b: '', h: '', kiri: 'bagian', kanan: 'isi', lebar: 390, undo: [], redo: [], kotor: 0, simpanKe: 0, root: root }; Pilih.set(id); Pilih.lain = E.u; bangunEditor();
     }).catch(function (e) { if (!basi()) root.innerHTML = '<div class="muat-awal" style="flex-direction:column"><p>' + esc(e.message) + '</p><a class="tb u" href="#/undangan">Kembali</a></div>'; });
   },
-  lepas: function () { if (!E) return; var x = E; if (x.roKanvas) x.roKanvas.disconnect(); if (x.rafKanvas) cancelAnimationFrame(x.rafKanvas); tutup3(); clearTimeout(x.tm); if (x.kotor) simpanDesain(x); x.tutup = true; Pop.tutup(); Menu.tutup(); $$('.toast button').forEach(function (t) { t.closest('.toast').remove(); }); if (x.S) try { x.S.akhir(); } catch (e) { } hentikanLagu(); E = null; }
+  lepas: function () { if (!E) return; var x = E; if (x.roKanvas) x.roKanvas.disconnect(); if (x.rafKanvas) cancelAnimationFrame(x.rafKanvas); tutup3(); clearTimeout(x.tm); if (x.kotor) simpanDesain(x); x.tutup = true; Pop.tutup(); Menu.tutup(); $$('.toast button').forEach(function (t) { t.closest('.toast').remove(); }); if (x.S) try { x.S.akhir(); } catch (e) { } hentikanLagu(); E = null; setTimeout(sapuKetik, 0); }
 };
 window.addEventListener('beforeunload', function (e) { if (E && (E.kotor || E.jalan)) { simpanDesain(E); e.preventDefault(); e.returnValue = ''; } });
 /* menu utama: satu daftar untuk laptop (tegak di kiri) dan HP (mendatar di bawah) */

@@ -129,7 +129,7 @@ CC.masukPrivat = function (ctx, p, tulis) {
   var a = CC.alatTamu(t); if (a.indexOf(alat) > -1) return beri(false); if (a.length >= CC.jatah(t)) return tolak('PENUH'); if (!tulis) return undefined;
   a.push(alat); CC.env.db.update('TAMU', t.id, { perangkat: JSON.stringify(a) }); return beri(false);
 };
-CC.A['publik.masuk'] = { publik: true, tulis: true, cepat: function (ctx, p) { return CC.masukPrivat(ctx, p, false); }, fn: function (ctx, p) { return CC.masukPrivat(ctx, p, true); } };
+CC.A['publik.masuk'] = { publik: true, tulis: true, tunggu: 10000, cepat: function (ctx, p) { return CC.masukPrivat(ctx, p, false); }, fn: function (ctx, p) { return CC.masukPrivat(ctx, p, true); } };
 /* RSVP: link pribadi satu jawaban; link grup di undangan privat satu jawaban per perangkat */
 CC.linkGrup = function (o) { return CC.privat(o.u) && CC.jatah(o.t) > 1; };
 CC.idRsvp = function (o, p) { return 'r-' + o.t.id + (CC.linkGrup(o) ? '-' + (CC.alatSah(p.alat) || 'pemilik') : ''); };
@@ -148,7 +148,7 @@ CC.A['publik.tamu'] = {
   }
 };
 CC.A['publik.dibuka'] = {
-  publik: true, tulis: true,
+  publik: true, tulis: true, tunggu: 1500,       // hanya catatan: bila server sibuk, browser tamu mengirimnya lagi nanti
   cepat: function (ctx, p) { var o = CC.tamuPublik(p, ctx); return o.t.dibuka_pertama ? true : undefined; },
   fn: function (ctx, p) { var o = CC.tamuPublik(p, ctx); if (!o.t.dibuka_pertama) CC.env.db.update('TAMU', o.t.id, { dibuka_pertama: CC.env.sekarang(), status_kirim: 'TERKIRIM' }); return true; }
 };

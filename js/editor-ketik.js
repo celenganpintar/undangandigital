@@ -19,8 +19,12 @@ function rentangGaya(G) { var o = [], i = 0, j; while (i < G.length) { for (j = 
 function setGaya(g, k, v) { var o = g ? JSON.parse(g) : {}, n = {}; if (v === undefined || v === '') delete o[k]; else o[k] = v; ['w', 'f', 'b', 'i', 'uk'].forEach(function (y) { if (o[y] !== undefined) n[y] = o[y]; }); return Object.keys(n).length ? JSON.stringify(n) : ''; }
 
 /* ---------- kotak ketik. e = elemen, o = {ambil, simpan, baris, maks, kaya, hias(span, g), selesai} */
+/* Tiap kotak ketik memasang satu pendengar di dokumen. Panel sering digambar ulang, jadi kotak yang sudah tidak ada di layar harus dilepas;
+   kalau tidak, editor makin berat dan seluruh kanvas lama tertahan di memori. */
+var KETIK_HIDUP = [];
+function sapuKetik() { KETIK_HIDUP = KETIK_HIDUP.filter(function (k) { if (k.e.isConnected) return true; k.lepas(); return false; }); }
 function Ketik(e, o) {
-  var s = this, d = e.ownerDocument; s.e = e; s.o = o; s.u = []; s.r = []; s.a = s.z = 0; s.lepasan = [];
+  var s = this, d = e.ownerDocument; s.e = e; s.o = o; s.u = []; s.r = []; s.a = s.z = 0; s.lepasan = []; sapuKetik(); if (e.isConnected) KETIK_HIDUP.push(s);
   var on = function (t, n, f) { t.addEventListener(n, f); s.lepasan.push(function () { t.removeEventListener(n, f); }); };
   e.contentEditable = 'true'; e.spellcheck = false; e.setAttribute('role', 'textbox'); e.setAttribute('autocapitalize', 'sentences'); if (o.baris) e.setAttribute('aria-multiline', 'true');
   /* mengetuk label data: kursor diletakkan sesudahnya, jadi kotak selalu siap diketik */

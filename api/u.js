@@ -1,6 +1,24 @@
 // Halaman undangan di Vercel: pratinjau WhatsApp per undangan dan desain yang sudah menempel di halaman.
 const fs = require('fs'), path = require('path'), gas = require('./_gas');
-const simpan = new Map(); let html;
+const simpan = new Map(), jalan = new Map(), muatAkhir = new Map(); let html;
+/* Banyak tamu membuka link pada saat yang sama: satu permintaan ke Apps Script dipakai bersama. */
+function ambil(slug) {
+  if (jalan.has(slug)) return jalan.get(slug);
+  const j = gas('publik.desain', { slug }).then((d) => {
+    if (simpan.size > 300) simpan.clear(); simpan.set(slug, { t: Date.now(), d });
+    /* Hanya setelan loading yang diingat lebih lama, bukan isi undangan. Dipakai bila Apps Script sedang tidak menjawab. */
+    const T = d && d.desain && d.desain.tema, m = d && d.keadaan === 'PRIVAT' ? d.muat || null : T && T.muat && T.muat.on ? muatDari(d.desain) : null;
+    if (muatAkhir.size > 300) muatAkhir.clear(); if (m && /^(ADA|PRIVAT)$/.test(d.keadaan)) muatAkhir.set(slug, { t: Date.now(), m }); else muatAkhir.delete(slug);
+    return d;
+  }).finally(() => jalan.delete(slug));
+  jalan.set(slug, j); return j;
+}
+/* sama dengan CC.util.muat di Logika_Util: hanya bagian yang boleh tampil sebelum undangan dibuka */
+function muatDari(d) {
+  const a = d.acara || {}, T = d.tema || {}, isi = (t) => String(t || '').replace(/\{\{\s*([a-z0-9_]+)[^}]*\}\}/g, (m, k) => (/^\d{4}-\d\d-\d\d$/.test(a[k] || '') ? '' : String(a[k] || '')));
+  const ini = [a.panggilan_pria, a.panggilan_wanita, a.panggilan_anak, a.panggilan].map((n) => String(n || '').trim().charAt(0).toUpperCase()).filter(Boolean).slice(0, 2).join(' & ');
+  return { m: T.muat, teks: isi(T.muat.teks).trim().slice(0, 200), ini, warna: T.warna || {}, font: { judul: (T.font || {}).judul || '' } };
+}
 const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 // Hanya untuk gambar pratinjau, tanpa membuka link atau mendaftarkan perangkat tamu.
@@ -44,7 +62,7 @@ module.exports = async (req, res) => {
   if (/^[a-z0-9-]{3,50}$/.test(slug)) {
     const c = simpan.get(slug);
     if (c && Date.now() - c.t < 30000) d = c.d;
-    else { try { d = await gas('publik.desain', { slug }); if (simpan.size > 300) simpan.clear(); simpan.set(slug, { t: Date.now(), d }); } catch (e) { simpan.delete(slug); d = null; } }   // gagal: browser mengambil sendiri
+    else { try { d = await ambil(slug); } catch (e) { simpan.delete(slug); d = null; } }   // gagal: browser mengambil sendiri
   }
   let og = '';
   if (d && /^(ADA|PRIVAT)$/.test(d.keadaan)) {
@@ -65,8 +83,8 @@ module.exports = async (req, res) => {
     og += `<meta name="twitter:card" content="${g ? 'summary_large_image' : 'summary'}">`;
   }
   /* warna latar loading buatan sendiri dipasang sejak cat pertama, sebelum skrip berjalan */
-  const tm = d && (d.desain ? d.desain.tema : d.muat ? { muat: d.muat.m, warna: d.muat.warna } : null), hx = (v) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : '', lt = tm && tm.muat && tm.muat.on ? hx(tm.muat.lt) || hx((tm.warna || {}).latar) : '';
-  const kepala = '<base href="/u/">' + (lt ? `<style id="lmb">body,#undangan>#tunggu{background:${lt}!important}</style>` : '') + `<script>window.__VERCEL__=1;window.__LINK__=${json([slug, /^[A-Za-z0-9]{10}$/.test(kode) ? kode : ''])};${d ? 'window.__AWAL__=' + json(d) : ''}</script>`;
+  const ml = !d && muatAkhir.get(slug), mk = ml && Date.now() - ml.t < 600000 ? ml.m : null, tm = d ? (d.desain ? d.desain.tema : d.muat ? { muat: d.muat.m, warna: d.muat.warna } : null) : mk ? { muat: mk.m, warna: mk.warna } : null, hx = (v) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : '', lt = tm && tm.muat && tm.muat.on ? hx(tm.muat.lt) || hx((tm.warna || {}).latar) : '';
+  const kepala = '<base href="/u/">' + (lt ? `<style id="lmb">body,#undangan>#tunggu{background:${lt}!important}</style>` : '') + `<script>window.__VERCEL__=1;window.__LINK__=${json([slug, /^[A-Za-z0-9]{10}$/.test(kode) ? kode : ''])};${d ? 'window.__AWAL__=' + json(d) : mk ? 'window.__MUAT__=' + json(mk) : ''}</script>`;
   // Letakkan OG sebelum data desain yang bisa sangat panjang. Jangan ubah data atau urutan skrip tamu.
   const templat = og ? html.replace(/<!--OG-->[\s\S]*?<!--\/OG-->/, '').replace(/<title>.*?<\/title>/, () => `<title>Undangan ${esc(d.judul)}</title>`) : html;
   const h = templat.replace('<meta charset="utf-8">', () => '<meta charset="utf-8">' + og + kepala);

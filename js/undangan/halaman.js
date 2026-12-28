@@ -2,8 +2,13 @@
 (function () {
   'use strict';
   var root = document.getElementById('undangan'), q = location.search, sp = new URLSearchParams(q);
-  function layar(j, t, ulang) { root.className = ''; root.innerHTML = '<div class="layar">' + Ornamen.svg('zaitun') + '<h1></h1><p></p></div>'; root.querySelector('h1').textContent = j; root.querySelector('p').textContent = t; if (ulang) { var b = document.createElement('button'); b.textContent = 'Coba lagi'; b.style.cssText = 'font:inherit;min-height:48px;padding:8px 26px;border-radius:99px;border:1.5px solid #4A5239;background:#4A5239;color:#fff'; b.onclick = function () { location.reload(); }; root.querySelector('.layar').appendChild(b); } }
-  if (!sp.has('bingkai') && document.getElementById('tunggu')) document.getElementById('tunggu').innerHTML = Ornamen.svg('segel') + '<p>Membuka undangan…</p>';
+  function layar(j, t, ulang) { if (usaiJaga) usaiJaga(); if (window.__D) window.__D('layar', { judul: j }); root.className = ''; root.innerHTML = '<div class="layar">' + Ornamen.svg('zaitun') + '<h1></h1><p></p></div>'; root.querySelector('h1').textContent = j; root.querySelector('p').textContent = t; if (ulang) { var b = document.createElement('button'); b.textContent = 'Coba lagi'; b.style.cssText = 'font:inherit;min-height:48px;padding:8px 26px;border-radius:99px;border:1.5px solid #4A5239;background:#4A5239;color:#fff'; b.onclick = function () { location.reload(); }; root.querySelector('.layar').appendChild(b); } }
+  window.__MULAI__ = 1; var gm = document.getElementById && document.getElementById('gagal-muat'); if (gm && gm.remove) gm.remove();      // skrip ternyata hanya terlambat
+  var lapor = function (n, d) { if (window.__D) window.__D(n, d); }; lapor('skrip-siap');
+  /* Loading bawaan hanya langsung tampil bila pemilik memang memakainya. Bila setelannya belum diketahui (Vercel gagal membaca desain),
+     tunggu sebentar supaya loading pilihan pemilik tidak didahului loading bawaan. */
+  if (!sp.has('bingkai') && document.getElementById('tunggu')) { var tg = document.getElementById('tunggu'); tg.innerHTML = Ornamen.svg('segel') + '<p>Membuka undangan…</p>'; if (!window.__AWAL__ && window.__VERCEL__) tg.classList.add('tunda'); }
+  var usaiJaga = sp.has('bingkai') || !LayarMuat.jaga ? null : LayarMuat.jaga(root);
   /* Kanvas editor & galeri template: induknya yang menggambar */
   if (sp.has('bingkai')) { root.textContent = ''; window.siapBingkai = true; if (parent !== window && parent.saatBingkaiSiap) parent.saatBingkaiSiap(window); return; }
   function siap(f) { if (KONFIG.DEMO) muatSkrip('js/demo.js').then(function () { return Demo.siap(); }).then(f).catch(function (e) { layar('Undangan tidak dapat dibuka', e.message, true); }); else f(); }
@@ -31,18 +36,37 @@
       try { return (/(?:^|;\s*)ud_alat2=([A-Za-z0-9]{16,32})(?:;|$)/.exec(document.cookie) || [])[1] || ''; }
       catch (_) { return ''; }
     };
-    var kenali = function () {
-      var h = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', v = ingat();
+    var tandai = function () {
+      var h = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', v = ingat(), lama = !!v;
       if (!v) crypto.getRandomValues(new Uint8Array(20)).forEach(function (b) { v += h[b % h.length]; });
-      var lokal = function () { return ingat(v); };
-      if (!KONFIG.VERCEL) return Promise.resolve(lokal());
-      var c = new AbortController(), t = setTimeout(function () { c.abort(); },7000);
-      return fetch('/api/alat?id=' + v, {credentials:'same-origin',cache:'no-store',signal:c.signal})
-        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-        .then(function (r) { if (!/^[A-Za-z0-9]{16,32}$/.test(r.id || '')) throw new Error(); ingat(r.id); return r.id; })
-        .catch(lokal).finally(function () { clearTimeout(t); });
+      if (!KONFIG.VERCEL) return Promise.resolve(ingat(v));
+      var tanya = function (n) {
+        var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 6000);
+        return fetch('/api/alat?id=' + v, {credentials:'same-origin',cache:'no-store',signal:c.signal})
+          .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+          .then(function (r) { if (!/^[A-Za-z0-9]{16,32}$/.test(r.id || '')) throw new Error(); ingat(r.id); return r.id; })
+          .finally(function () { clearTimeout(t); })
+          /* Belum ada tanda di browser, tetapi server mungkin masih menyimpannya di cookie. Tanya sekali lagi sebelum memakai tanda baru, supaya jatah tidak terpakai dua kali. */
+          .catch(function () { return !lama && n < 1 ? tanya(n + 1) : ingat(v); });
+      };
+      return tanya(0);
     };
-    var masukPrivat = function () { try { token = localStorage.getItem('ud_token') || ''; } catch (e) { } return kenali().then(function (v) { alat = v; return aksi('publik.masuk', {}, true); }); };
+    /* Dua tab yang dibuka bersamaan harus memakai tanda yang sama. Tanpa kunci ini tab kedua dapat ditolak sebagai perangkat lain. */
+    var kenali = function () {
+      var L = navigator.locks; if (!L || !L.request) return tandai(); var mulai = false;
+      return new Promise(function (ok, no) {
+        var t = setTimeout(function () { if (!mulai) { mulai = true; tandai().then(ok, no); } }, 13000);       // lebih lama dari dua kali batas tunggu /api/alat
+        L.request('ud_alat', function () { if (mulai) return; mulai = true; clearTimeout(t); var j = tandai(); j.then(ok, no); return j; }).catch(function () { if (!mulai) { mulai = true; clearTimeout(t); tandai().then(ok, no); } });
+      });
+    };
+    /* Saat banyak tamu datang bersamaan server bisa menolak sebentar. Halaman mencoba lagi sendiri dengan jeda acak, tamu tidak perlu menekan apa pun.
+       Aman diulang: perangkat yang sudah tercatat tidak dicatat dua kali. */
+    var cobaMasuk = function (n) {
+      return Jaringan.aksi('publik.masuk', { slug: slug, kode: kode, alat: alat }, { sekali: true, batas: 45000, token: token }).catch(function (e) {
+        if (n >= 5 || !/^(JARINGAN|SERVER_BUSY)$/.test(e.code)) throw e; return new Promise(function (ok) { setTimeout(ok, [700, 2500, 5000, 7500, 9000][n] * (.6 + Math.random() * .8)); }).then(function () { return cobaMasuk(n + 1); });
+      });
+    };
+    var masukPrivat = function () { try { token = localStorage.getItem('ud_token') || ''; } catch (e) { } return kenali().then(function (v) { alat = v; lapor('alat-siap'); return cobaMasuk(0); }).then(function (x) { lapor('masuk', { keadaan: x.keadaan, alasan: x.alasan }); return x; }); };
     /* desain & nama tamu diminta bersamaan dalam satu panggilan; di Vercel desain sudah menempel di halaman */
     var awal = window.__AWAL__, tamuJ, desainJ, tamuSiap = null;
     function ambilTamu() {
@@ -76,24 +100,31 @@
     }
     if (draf) { desainJ = Jaringan.aksi('publik.draf', { draf: draf }, { baca: true }); tamuJ = Promise.resolve(null); }
     else if (awal) { desainJ = Promise.resolve(awal); tamuJ = awal.keadaan === 'PRIVAT' ? Promise.resolve(null) : ambilTamu(); }
-    else { var g = Jaringan.aksi('batch', { calls: [{ action: 'publik.desain', payload: { slug: slug } }, { action: 'publik.tamu', payload: { slug: slug, kode: kode } }] }, { baca: true }).then(function (h) { if (!h[0].ok) throw new Error(h[0].error.message); return h; }); desainJ = g.then(function (h) { return h[0].data; }); tamuJ = g.then(function (h) { if (!h[1] || !h[1].ok) throw new Error('Data tamu belum dimuat.'); return h[1].data; }); }
+    else { var g = Jaringan.aksi('batch', { calls: [{ action: 'publik.desain', payload: { slug: slug } }, { action: 'publik.tamu', payload: { slug: slug, kode: kode } }] }, { baca: true, batas: 20000 }).then(function (h) { if (!h[0].ok) throw new Error(h[0].error.message); return h; }); desainJ = g.then(function (h) { return h[0].data; }); tamuJ = g.then(function (h) { if (!h[1] || !h[1].ok) throw new Error('Data tamu belum dimuat.'); return h[1].data; }); }
     tamuJ.catch(function () { });
-    desainJ.then(function (d) { if (d.keadaan !== 'PRIVAT') return d; return masukPrivat().then(function (x) { tamuJ = Promise.resolve(x.masuk); return x; }); }).then(pastikanTamu).then(function (d) {
+    desainJ.then(function (d) { lapor('desain', { keadaan: d.keadaan, awal: awal ? 1 : 0 }); if (!draf && LayarMuat.pasang) LayarMuat.pasang(root, d.desain ? CC.util.muat(d.desain) : d.muat); if (d.keadaan !== 'PRIVAT') return d; return masukPrivat().then(function (x) { tamuJ = Promise.resolve(x.masuk); return x; }); }).then(pastikanTamu).then(function (d) {
       if (!d) return;
-      if (d.keadaan === 'TERKUNCI') { var tp = d.tampil || {}, ts = d.alasan === 'TANPA_SIMPAN'; root.className = ''; document.body.style.backgroundColor = tp.latar || ''; return LayarPrivat.gambar(root, tp, ts ? 'Browser ini tidak mengizinkan penyimpanan data. Matikan mode penyamaran atau izinkan cookie, lalu coba lagi.' : d.alasan === 'PENUH' ? '' : tp.pesan || 'Buka lewat link pribadi yang dikirimkan kepada Anda.', ts); }
+      if (d.keadaan === 'TERKUNCI') { if (usaiJaga) usaiJaga(); var tp = d.tampil || {}, ts = d.alasan === 'TANPA_SIMPAN'; root.className = ''; document.body.style.backgroundColor = tp.latar || ''; return LayarPrivat.gambar(root, tp, ts ? 'Browser ini tidak mengizinkan penyimpanan data. Matikan mode penyamaran atau izinkan cookie, lalu coba lagi.' : d.alasan === 'PENUH' ? '' : tp.pesan || 'Buka lewat link pribadi yang dikirimkan kepada Anda.', ts); }
       if (d.keadaan === 'BELUM') return layar('Undangan belum tersedia', 'Pemilik undangan masih menyiapkannya. Silakan buka lagi nanti.');
       if (d.keadaan === 'BERAKHIR') return layar('Undangan sudah berakhir', 'Terima kasih atas doa dan perhatian Anda.');
       if (d.keadaan !== 'ADA') return layar('Undangan tidak ditemukan', 'Periksa kembali link yang Anda terima.');
-      document.title = 'Undangan ' + d.judul; LayarMuat.selesai(root, draf ? '' : slug, d.desain, function () {
+      document.title = 'Undangan ' + d.judul; if (usaiJaga) usaiJaga(); LayarMuat.selesai(root, draf ? '' : slug, d.desain, function () {
+      if (usaiJaga) usaiJaga();
       root.textContent = '';
       var data = tamuSiap || (draf ? { tamu:{ nama:'Bapak Ahmad & Keluarga', batas:3 }, ucapan:[] } : null);
       var S = Undangan.tampil(root, d.desain, {
         judul: d.judul, memuatTamu: !data, kode: kode, contoh: false,
         tamu:data && data.tamu, ucapan:data && data.ucapan || [], ditutup:data && data.ditutup,
         kirimRsvp: function (p) { return aksi('publik.rsvp', p); }, kirimUcapan: function (p) { return aksi('publik.ucapan', p); },
-        saatBuka: function () { if (!draf) tamuJ.then(function (t) { if (t && t.tamu) return aksi('publik.dibuka', {}); }).catch(function () { }); }
+        /* Catatan "sudah dibuka" tidak ditunggu tamu. Bila server sibuk, diulang jarang-jarang dan menyebar supaya tidak berebut giliran
+           dengan tamu yang sedang masuk. Server hanya mencatat yang pertama, jadi pengulangan aman. */
+        saatBuka: function () {
+          if (draf) return; tamuJ.then(function (t) {
+            if (!t || !t.tamu) return; var kirim = function (n) { return Jaringan.aksi('publik.dibuka', Object.assign({ slug: slug, kode: kode }, alat ? { alat: alat } : {}), { sekali: true, batas: 20000, token: token }).catch(function (e) { if (n < 9 && /^(JARINGAN|SERVER_BUSY|SERVER)$/.test(e.code)) setTimeout(function () { kirim(n + 1); }, 15000 * Math.min(n + 1, 5) * (.7 + Math.random() * .6)); }); }; kirim(0);
+          }).catch(function () { });
+        }
       }).mulai();
-      window.S = S;
+      window.S = S; lapor('digambar');
       if (!data) {
         var tunggu = function (janji) {
           janji.then(function (t) {
@@ -113,7 +144,7 @@
       }
       var idle = window.requestIdleCallback || function (f) { setTimeout(f, 1200); }; if (!(navigator.connection && navigator.connection.saveData)) idle(function () { S.siapkanMusik(); });
       if (draf || d.pemilik) { var p = document.createElement('div'); p.textContent = draf ? 'Pratinjau draf · berlaku 24 jam' : 'Anda membuka sebagai pemilik · jatah tamu tidak berkurang'; p.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:60;background:#1C2230;color:#fff;font:600 13px/28px system-ui;text-align:center;pointer-events:none'; document.body.appendChild(p); }
-      });
+      }, function (e) { console.error(e); layar('Undangan tidak dapat ditampilkan', 'Coba muat sekali lagi. Bila tetap terjadi, hubungi pengirim undangan.', true); });
     }).catch(function (e) { layar('Undangan tidak dapat dibuka', e.message, true); });
   });
 })();

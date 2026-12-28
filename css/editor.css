@@ -133,7 +133,7 @@ body:has(.st3) .toast-w{bottom:120px}@media (max-width:900px){body:has(.st3) .to
 .sub-t{display:flex;background:#EEF1F5;border-radius:12px;padding:3px}.sub-t button{flex:1;border:0;background:none;min-height:36px;border-radius:9px;font-size:13px;font-weight:600;color:#4B5568;cursor:pointer}.sub-t .on{background:#fff;color:var(--biru2);box-shadow:0 1px 4px rgba(28,34,48,.14)}
 .pnt-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pnt-g button{border:1px solid #E6EAF0;border-radius:14px;background:#F8F9FB;cursor:pointer;min-height:82px;display:grid;justify-items:center;align-content:center;gap:3px;padding:8px 4px;color:#2F3848;min-width:0}.pnt-g button:hover{border-color:var(--biru);background:#fff}.pnt-g .ik{width:22px;height:22px;color:var(--biru2)}.pnt-g b{font-size:13px;font-weight:600}.pnt-g small{font-size:11.5px;color:var(--redup);max-width:100%}
 @media (max-width:900px){.sub-t button{min-height:42px}}
-.st3[data-m=el] .s3o{cursor:move}.st3[data-m=el]:not(.adah) .s3z{display:none}.s3e{display:flex;align-items:center;gap:10px;min-height:46px;width:100%;border:1px solid var(--garis);border-radius:13px;background:#fff;padding:3px 12px 3px 4px;cursor:pointer;text-align:left;font-size:14px;min-width:0}.s3e .potong{flex:1;min-width:0}.s3e .orn1{width:38px;height:38px;flex:none;display:grid;place-items:center;background:#F1F3F7;border-radius:9px;overflow:hidden}.s3e small{color:var(--redup)}.s3a .cps button .ik{width:16px;height:16px}.s3a details>.s3l{padding-top:10px}@media (max-width:420px){.s3t button{padding:0 10px;font-size:13px;gap:5px}}
+.st3[data-m=el] .s3o{cursor:move}.s3e{display:flex;align-items:center;gap:10px;min-height:46px;width:100%;border:1px solid var(--garis);border-radius:13px;background:#fff;padding:3px 12px 3px 4px;cursor:pointer;text-align:left;font-size:14px;min-width:0}.s3e .potong{flex:1;min-width:0}.s3e .orn1{width:38px;height:38px;flex:none;display:grid;place-items:center;background:#F1F3F7;border-radius:9px;overflow:hidden}.s3e small{color:var(--redup)}.s3a .cps button .ik{width:16px;height:16px}.s3a details>.s3l{padding-top:10px}@media (max-width:420px){.s3t button{padding:0 10px;font-size:13px;gap:5px}}
 
 /* v2.8.0: alat edit langsung di Studio 3D */
 .s3g4{position:absolute;inset:0;pointer-events:none;z-index:2}.s3g4[hidden]{display:none}.s3gk{position:absolute;border:2px solid #4F86F7;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.75)}
@@ -213,3 +213,6 @@ body:has(.st3) .toast-w{bottom:120px}@media (max-width:900px){body:has(.st3) .to
 .s3g4.bebas:not(.kunci) .tepi{display:block}
 .s3gt.tepi.t,.s3gt.tepi.u{width:22px;height:10px;cursor:ns-resize}
 .s3gt.tepi::before{inset:-7px}
+
+/* v2.12.0: zoom kamera juga tersedia di tab Elemen, dan adegan kosong menampilkan batas layar */
+.s3zu[hidden]{display:none}html .s3kb[hidden]{display:none}.s3kb{position:absolute;border:2px dashed rgba(63,111,203,.75);border-radius:14px;pointer-events:none;box-sizing:border-box}
