@@ -48,7 +48,7 @@ CC.catat = function (ctx, aksi, objek, ket) {
   CC.env.db.insert('LOG', { id: CC.env.uuid(), waktu: CC.env.sekarang(), pengguna_id: ctx.me.id, nama: ctx.me.nama || ctx.me.email, aksi: aksi, objek: CC.util.teks(objek, 120), keterangan: CC.util.teks(ket, 200) });
 };
 CC.setelan = function (k, d) { var r = CC.env.db.get('PENGATURAN', k); return r && r.nilai !== '' ? r.nilai : (d || ''); };
-CC.sayaPublik = function (u) { return { id: u.id, email: u.email, nama: u.nama, peran: u.peran, paket: u.paket, kuota_undangan: u.kuota_undangan, kuota_tamu: u.kuota_tamu, masa_aktif: u.masa_aktif }; };
+CC.sayaPublik = function (u) { var a = CC.aksesJenis(u), kt = CC.kuotaKeluar(u); return { alur: CC.sederhana(u) ? 'sederhana' : '', akses_jenis: a, jenis_utama: CC.jenisUtama(u), maks_template: kt.maks, pakai_template: kt.pakai, id: u.id, email: u.email, nama: u.nama, peran: u.peran, paket: u.paket, kuota_undangan: u.kuota_undangan, kuota_tamu: u.kuota_tamu, masa_aktif: u.masa_aktif }; };
 
 /* ---------- masuk */
 CC.A['auth.config'] = { publik: true, fn: function () { return { client_id: CC.env.clientId(), nama_aplikasi: CC.setelan('nama_aplikasi', 'Undangan Digital'), kontak_admin: CC.setelan('kontak_admin'), beranda: CC.util.json(CC.setelan('beranda'), null), templat: CC.templatDepan() }; } };
@@ -94,8 +94,15 @@ CC.A['pengguna.simpan'] = {
     if (!(kt >= 1 && kt <= 5000)) f.kuota_tamu = 'Isi 1 sampai 5000';
     if (p.masa_aktif && !U.tanggalSah(p.masa_aktif)) f.masa_aktif = 'Tanggal tidak valid';
     if (Object.keys(f).length) throw CC.galat('VALIDASI', 'Periksa isian yang ditandai.', f);
+    var baru = {}, J = {}; CC.env.db.all('JENIS_ACARA').forEach(function (j) { J[j.id] = j; });
+    if (p.akses_jenis !== undefined && p.peran !== 'ADMIN') {        // null = belum disetel (perilaku lama), [] = sengaja dikosongkan
+      if (p.akses_jenis === null) { baru.akses_jenis = ''; baru.jenis_utama = ''; } else { var ak = (Array.isArray(p.akses_jenis) ? p.akses_jenis : []).filter(function (x, i, a) { return J[x] && a.indexOf(x) === i; }); baru.akses_jenis = JSON.stringify(ak); baru.jenis_utama = ak.indexOf(p.jenis_utama) > -1 ? p.jenis_utama : ak[0] || ''; if (p.jenis_utama && ak.length && ak.indexOf(p.jenis_utama) < 0) f.jenis_utama = 'Jenis utama harus termasuk jenis yang diizinkan'; }
+    }
+    if (p.maks_template !== undefined) { var mt = Number(p.maks_template); if (p.maks_template === '' || p.maks_template === null) baru.maks_template = lama ? '' : CC.setelan('maks_template', '1'); else if (!(mt >= 1 && mt <= 1000 && Math.floor(mt) === mt)) f.maks_template = 'Isi bilangan bulat 1 sampai 1000'; else baru.maks_template = String(mt); }
+    if (p.alur !== undefined) { baru.alur = p.alur === 'sederhana' ? 'sederhana' : ''; if (baru.alur && !lama) { if (baru.akses_jenis === undefined) { baru.akses_jenis = '["pernikahan"]'; baru.jenis_utama = 'pernikahan'; } if (!baru.maks_template) baru.maks_template = CC.setelan('maks_template', '1'); } }
+    if (Object.keys(f).length) throw CC.galat('VALIDASI', 'Periksa isian yang ditandai.', f);
     var d = { email: email, nama: U.teks(p.nama, 80), peran: p.peran === 'ADMIN' ? 'ADMIN' : 'PENGGUNA', status: p.status === 'NONAKTIF' ? 'NONAKTIF' : 'AKTIF', paket: U.teks(p.paket, 30) || 'UJICOBA', kuota_undangan: ku, kuota_tamu: kt, masa_aktif: p.masa_aktif || '' };
-    if (p.id && !lama) throw CC.galat('TIDAK_ADA', 'Pengguna tidak ditemukan.');
+    Object.assign(d, baru); if (p.id && !lama) throw CC.galat('TIDAK_ADA', 'Pengguna tidak ditemukan.');
     if (lama) {
       if (lama.id === ctx.me.id && (d.peran !== 'ADMIN' || d.status !== 'AKTIF')) throw CC.galat('VALIDASI', 'Anda tidak bisa menonaktifkan atau menurunkan peran akun sendiri.');
       CC.env.db.update('PENGGUNA', lama.id, d); CC.catat(ctx, 'Ubah pengguna', email, d.status);
@@ -109,7 +116,7 @@ CC.A['pengguna.simpan'] = {
 
 /* ---------- pengaturan & sistem (admin) */
 CC.PESAN_WA = "Assalamu'alaikum {nama},\n\nDengan memohon rahmat Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara kami.\n\n*{acara}*\n{tanggal}\n\nBuka undangan:\n{link}\n\nMerupakan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir. Terima kasih.";
-CC.A['pengaturan.ambil'] = { admin: true, fn: function () { return { nama_aplikasi: CC.setelan('nama_aplikasi', 'Undangan Digital'), kontak_admin: CC.setelan('kontak_admin'), pesan_wa: CC.setelan('pesan_wa', CC.PESAN_WA), kuota_undangan: CC.setelan('kuota_undangan', '3'), kuota_tamu: CC.setelan('kuota_tamu', '500'), client_id: CC.env.clientId(), info: CC.env.info() }; } };
+CC.A['pengaturan.ambil'] = { admin: true, fn: function () { return { nama_aplikasi: CC.setelan('nama_aplikasi', 'Undangan Digital'), kontak_admin: CC.setelan('kontak_admin'), pesan_wa: CC.setelan('pesan_wa', CC.PESAN_WA), kuota_undangan: CC.setelan('kuota_undangan', '3'), kuota_tamu: CC.setelan('kuota_tamu', '500'), maks_template: CC.setelan('maks_template', '1'), client_id: CC.env.clientId(), info: CC.env.info() }; } };
 CC.A['pengaturan.simpan'] = {
   admin: true, tulis: true, fn: function (ctx, p) {
     var U = CC.util, wa = U.wa(p.kontak_admin), cid = U.teks(p.client_id, 200), f = {};
@@ -118,6 +125,7 @@ CC.A['pengaturan.simpan'] = {
     if (U.teks(p.pesan_wa, 2000).indexOf('{link}') < 0) f.pesan_wa = 'Pesan harus memuat {link}';
     if (Object.keys(f).length) throw CC.galat('VALIDASI', 'Periksa isian yang ditandai.', f);
     var d = { nama_aplikasi: U.teks(p.nama_aplikasi, 60) || 'Undangan Digital', kontak_admin: wa, pesan_wa: U.teks(p.pesan_wa, 2000), kuota_undangan: String(Math.max(0, Math.min(1000, Math.floor(Number(p.kuota_undangan) || 0)))), kuota_tamu: String(Math.max(1, Math.min(5000, Math.floor(Number(p.kuota_tamu) || 500)))) };
+    if (p.maks_template !== undefined) d.maks_template = String(Math.max(1, Math.min(1000, Math.floor(Number(p.maks_template) || 1))));
     Object.keys(d).forEach(function (k) { if (CC.env.db.get('PENGATURAN', k)) CC.env.db.update('PENGATURAN', k, { nilai: d[k] }); else CC.env.db.insert('PENGATURAN', { id: k, nilai: d[k] }); });
     CC.env.setClientId(cid); CC.catat(ctx, 'Ubah pengaturan', 'Aplikasi', '');
     return true;
@@ -158,7 +166,7 @@ CC.A['admin.ringkas'] = {
 
 /* ---------- jenis acara */
 CC.jenisKeluar = function (j) { var J = CC.util.json; return { id: j.id, nama: j.nama, format_judul: j.format_judul, sebutan: j.sebutan, skema: J(j.skema_isian, []), bagian: J(j.bagian_bawaan, []), bawaan: J(j.bawaan, {}), status: j.status, urutan: j.urutan }; };
-CC.A['jenis.list'] = { fn: function (ctx) { return CC.env.db.all('JENIS_ACARA').filter(function (j) { return j.status === 'AKTIF' || ctx.me.peran === 'ADMIN'; }).sort(function (a, b) { return a.urutan - b.urutan; }).map(CC.jenisKeluar); } };
+CC.A['jenis.list'] = { fn: function (ctx) { return CC.env.db.all('JENIS_ACARA').filter(function (j) { return ctx.me.peran === 'ADMIN' || (j.status === 'AKTIF' && CC.bolehJenis(ctx.me, j.id)) || CC.env.db.all('UNDANGAN').some(function (u) { return u.pemilik_id === ctx.me.id && u.jenis_acara_id === j.id && u.status !== 'HAPUS'; }); }).sort(function (a, b) { return a.urutan - b.urutan; }).map(CC.jenisKeluar); } };
 CC.TIPE_BAGIAN = ['sampul', 'utama', 'bebas', 'pembuka', 'tokoh', 'hitung', 'kalender', 'cerita', 'susunan', 'lokasi', 'galeri', 'dresscode', 'video', 'amplop', 'rsvp', 'ucapan', 'tanya', 'penutup'];
 CC.TIPE_ISIAN = ['teks', 'paragraf', 'tanggal', 'jam', 'foto', 'tautan'];
 CC.A['jenis.simpan'] = {

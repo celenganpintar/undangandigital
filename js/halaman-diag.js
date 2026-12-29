@@ -1,4 +1,4 @@
-/* halaman-diag.js — v2.12.0: menu Diagnostik HP untuk admin. Menyalakan mode, membuat link uji, dan membaca laporan yang dikirim. Pencatatnya sendiri ada di js/diag.js. */
+/* halaman-diag.js — v2.13.0: menu Diagnostik HP untuk admin. Menyalakan mode, membuat link uji, dan membaca laporan yang dikirim. Pencatatnya sendiri ada di js/diag.js. */
 var DiagHP = {
   lokal: function () { try { var o = JSON.parse(localStorage.getItem('ud_diag') || 'null'); return o && o.x > Date.now() ? o : null; } catch (e) { return null; } },
   aman: function (t) { return t.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },

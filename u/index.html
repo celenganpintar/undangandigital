@@ -10,7 +10,7 @@
 <script>
 /* Berjalan paling awal, sebelum skrip lain. (1) Bila skrip utama gagal dimuat: coba sekali lagi otomatis, lalu beri tombol. (2) Pencatat diagnostik, hanya bila admin menyalakannya. */
 (function (w, d) {
-  w.__VERSI__ = '2.12.0'; if (/[?&]bingkai/.test(location.search)) return;
+  w.__VERSI__ = '2.13.0'; if (/[?&]bingkai/.test(location.search)) return;
   var utama = /\/js\/(jaringan|logika\/Logika_Util|undangan\/\w+)\.js/, tampil = function () {
     if (w.S || d.getElementById('gagal-muat') || d.querySelector('#undangan .layar button')) return; var k = d.createElement('div'); k.id = 'gagal-muat'; k.setAttribute('role', 'alert');
     k.style.cssText = 'position:fixed;inset:0;z-index:97;display:grid;place-content:center;justify-items:center;gap:14px;padding:30px;text-align:center;background:#F4EFE6;color:#2E3326;font:17px/1.6 system-ui,sans-serif';
@@ -29,7 +29,7 @@
   w.addEventListener('error', function (e) { var t = e.target; if (t && t !== w && t.tagName) cat('sumber-gagal', { jenis: t.tagName, url: t.src || t.href || '' }); else cat('js-error', { pesan: e.message, berkas: e.filename, baris: e.lineno, kolom: e.colno, jejak: e.error && e.error.stack }); }, true);
   w.addEventListener('unhandledrejection', function (e) { var r = e.reason; cat('janji-gagal', { pesan: r && r.message || String(r), jejak: r && r.stack }); });
   d.addEventListener('visibilitychange', function () { cat(d.hidden ? 'halaman-disembunyikan' : 'halaman-dilihat'); }); w.addEventListener('pageshow', function (e) { if (e.persisted) cat('dipulihkan-dari-riwayat'); }); w.addEventListener('online', function () { cat('online'); }); w.addEventListener('offline', function () { cat('offline'); });
-  var s = d.createElement('script'); s.src = '/js/diag.js?v=2.12.0'; if (!w.__VERCEL__) s.src = '../js/diag.js?v=2.12.0';
+  var s = d.createElement('script'); s.src = '/js/diag.js?v=2.13.0'; if (!w.__VERCEL__) s.src = '../js/diag.js?v=2.13.0';
   /* skrip diagnostik sendiri gagal: catatan mentah tetap bisa disalin */
   s.onerror = function () { var b = d.createElement('button'); b.textContent = 'Salin diagnostik'; b.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:2147483647;min-height:44px;padding:6px 14px'; b.onclick = function () { var a = d.createElement('textarea'); a.value = JSON.stringify(L).split(location.pathname.length > 3 ? location.pathname : '\u0000').join('/[link]').replace(/[A-Za-z0-9_-]{20,}/g, '[id]').replace(/\/[a-z0-9-]{3,50}\/[A-Za-z0-9]{10}/g, '/[link]'); a.style.cssText = 'position:fixed;inset:10% 5%;z-index:2147483647'; d.body.appendChild(a); a.select(); try { d.execCommand('copy'); } catch (e) { } }; (d.body || d.documentElement).appendChild(b); };
   d.head.appendChild(s);
@@ -37,25 +37,25 @@
 </script>
 <!--OG--><meta property="og:title" content="Undangan untuk Anda"><meta property="og:description" content="Buka untuk melihat undangan."><!--/OG-->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="../css/undangan.css?v=2.12.0">
+<link rel="stylesheet" href="../css/undangan.css?v=2.13.0">
 </head>
 <body>
 <div id="gulung"><div id="undangan"><div class="layar" id="tunggu" role="status" aria-label="Memuat undangan"></div></div></div>
 <noscript><div class="layar"><p>Aktifkan JavaScript di browser untuk membuka undangan ini.</p></div></noscript>
-<script src="../js/config.js?v=2.12.0"></script>
-<script src="../js/jaringan.js?v=2.12.0"></script>
-<script src="../js/logika/Logika_Util.js?v=2.12.0"></script>
-<script src="../js/undangan/ornamen.js?v=2.12.0"></script>
-<script src="../js/undangan/gerak.js?v=2.12.0"></script>
-<script src="../js/undangan/templat.js?v=2.12.0"></script>
-<script src="../js/undangan/bentuk.js?v=2.12.0"></script>
-<script src="../js/undangan/privat.js?v=2.12.0"></script>
-<script src="../js/undangan/muat.js?v=2.12.0"></script>
+<script src="../js/config.js?v=2.13.0"></script>
+<script src="../js/jaringan.js?v=2.13.0"></script>
+<script src="../js/logika/Logika_Util.js?v=2.13.0"></script>
+<script src="../js/undangan/ornamen.js?v=2.13.0"></script>
+<script src="../js/undangan/gerak.js?v=2.13.0"></script>
+<script src="../js/undangan/templat.js?v=2.13.0"></script>
+<script src="../js/undangan/bentuk.js?v=2.13.0"></script>
+<script src="../js/undangan/privat.js?v=2.13.0"></script>
+<script src="../js/undangan/muat.js?v=2.13.0"></script>
 <script>if (!/[?&]bingkai/.test(location.search)) LayarMuat.awal((window.__LINK__ || (/^\??\/?([a-z0-9-]{3,50})(?:\/|&|=|$)/.exec(location.search.slice(1)) || []).slice(1))[0]);</script>
 <script src="../vendor/gsap.min.js" defer></script>
 <script src="../vendor/ScrollTrigger.min.js" defer></script>
 <script src="../vendor/motion.min.js" defer></script>
-<script src="../js/undangan/mesin.js?v=2.12.0" defer></script>
-<script src="../js/undangan/halaman.js?v=2.12.0" defer></script>
+<script src="../js/undangan/mesin.js?v=2.13.0" defer></script>
+<script src="../js/undangan/halaman.js?v=2.13.0" defer></script>
 </body>
 </html>

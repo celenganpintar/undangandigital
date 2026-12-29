@@ -1,5 +1,5 @@
 /* inti.js — mesin dashboard: data tampil seketika dari cache lalu disegarkan di latar, router, modal, dan alat bantu. */
-var U = CC.util, VERSI = '2.12.0';
+var U = CC.util, VERSI = '2.13.0';
 function esc(v) { return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -18,7 +18,7 @@ var Sesi = {
   muat: function () { try { this.token = localStorage.getItem('ud_token') || ''; this.boot = JSON.parse(sessionStorage.getItem('ud_boot') || 'null'); } catch (e) { } },
   simpan: function (t) { this.token = t; try { localStorage.setItem('ud_token', t); } catch (e) { } },
   setBoot: function (b) { this.boot = b; try { sessionStorage.setItem('ud_boot', JSON.stringify(b)); } catch (e) { } },
-  hapus: function () { this.token = ''; this.boot = null; Data.kosongkan(); try { localStorage.removeItem('ud_token'); sessionStorage.removeItem('ud_boot'); localStorage.removeItem('ud_pilih'); } catch (e) { } },
+  hapus: function () { this.token = ''; this.boot = null; Data.kosongkan(); try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('ud_form_') === 0) localStorage.removeItem(k); }); localStorage.removeItem('ud_token'); sessionStorage.removeItem('ud_boot'); localStorage.removeItem('ud_pilih'); } catch (e) { } },
   admin: function () { return !!this.boot && this.boot.me.peran === 'ADMIN'; }
 };
 /* ---------- panggilan server */
@@ -89,6 +89,7 @@ var Halaman = {}, Aksi = {}, Router = {
     if (this.h && this.h.lepas) { var l = this.h; this.h = null; l.lepas(); }
     if (!Sesi.token || !Sesi.boot) { this.id = 'masuk'; var dr = r.id === 'darurat', h = (location.hash || '').length < 3 ? 'beranda' : Depan.HAL[r.id] ? r.id : 'masuk'; return Depan.tampil(h, dr); }
     if (r.id === 'masuk' || r.id === 'darurat') { location.replace('#/ringkasan'); return; }
+    var ar = arahkan(r); if (ar) { location.replace(ar); return; }
     H = Halaman[r.id]; if (!H || (H.admin && !Sesi.admin())) { location.replace('#/ringkasan'); return; }
     this.id = r.id; this.arg = r.arg; this.q = r.q; this.h = H; document.title = H.judul + ' · ' + (Sesi.boot.nama_aplikasi || 'Undangan Digital');
     if (H.penuh) { $('#app').innerHTML = '<div class="garis-muat"></div><div id="penuh"></div>'; return H.gambar($('#penuh'), r.arg, r.q, function () { return seq !== self.seq; }); }
@@ -102,6 +103,12 @@ var Halaman = {}, Aksi = {}, Router = {
   /* menggambar ulang dari cache tanpa kedip: posisi gulir, fokus, dan ketikan dipertahankan */
   segarkan: function (kini) { var s = this; clearTimeout(this.ts); var f = function () { if (!s.h || s.h.penuh || !$('#isi') || Modal.ada() && !kini) { if (Modal.ada()) s.nanti = true; return; } var d = (s.h.muat ? s.h.muat(s.q) : []).map(function (x) { var e = Data.c[Data.k(x[0], x[1])]; return e ? e.d : undefined; }); if (d.some(function (x) { return x === undefined; })) return; var a = document.activeElement, id = a && a.id && $('#isi').contains(a) ? a.id : '', sel = null; try { sel = id ? [a.selectionStart, a.selectionEnd] : null; } catch (e) { } var v = id ? a.value : null, y = scrollY; s.pasang(d); if (id && $('#' + id)) { var n = $('#' + id); if (v !== null && n.value !== v && n.type !== 'checkbox') n.value = v; n.focus({ preventScroll: true }); try { if (sel) n.setSelectionRange(sel[0], sel[1]); } catch (e) { } } if (scrollY !== y) scrollTo(0, y); }; if (kini) f(); else this.ts = setTimeout(f, 100); }
 };
+/* v2.13.0: pelanggan alur baru diarahkan ke formulir, halaman undangan, atau katalognya sendiri */
+function arahkan(r) {
+  var u = r.id === 'editor' && r.arg ? (Data.ada('undangan.list', {}) || []).concat(Data.ada('undangan.semua', {}) || []).filter(function (x) { return x.id === r.arg; })[0] : null; if (u && u.alur === 'baru') return '#/acara/' + u.id;
+  if (r.id === 'template' && alurSederhana()) { var b = (Data.ada('undangan.list', {}) || []).filter(function (x) { return x.alur === 'baru'; }), p = b.filter(function (x) { return x.id === Pilih.get(); })[0] || b[0]; return p ? '#/katalog/' + p.id + '?t=' + (p.mode === 'TERPISAH' ? 'AKAD' : 'GABUNGAN') : '#/mulai'; }
+  return arahkanAwal(r);
+}
 function isiMedia(r) { $$('img[data-ref]', r).forEach(function (i) { var x = i.dataset.ref; i.removeAttribute('data-ref'); Media.gambar(i, x, 480); }); $$('[data-font]', r).forEach(function (e) { var f = e.dataset.font; Font.pakai([f]); e.style.fontFamily = Font.css(f); }); }
 
 /* ---------- modal, menu, toast */
@@ -132,7 +139,7 @@ document.addEventListener('click', function (e) { var b = e.target.closest('[dat
 document.addEventListener('change', function (e) { var b = e.target.closest('[data-u]'); if (b && Aksi[b.dataset.u]) Aksi[b.dataset.u](b, e); });
 document.addEventListener('input', function (e) { var b = e.target.closest('[data-i]'); if (b && Aksi[b.dataset.i]) Aksi[b.dataset.i](b, e); });
 /* ambil data lebih dulu saat kursor/jari mendekati menu */
-['mouseover', 'touchstart', 'focusin'].forEach(function (ev) { document.addEventListener(ev, function (e) { var a = e.target.closest && e.target.closest('a[href^="#/"]'); if (!a || !Sesi.boot) return; var H = Halaman[a.getAttribute('href').slice(2).split(/[?\/]/)[0]]; if (H && H.muat && !(H.admin && !Sesi.admin())) Data.siapkan(H.muat({}), true); }, { passive: true }); });
+['mouseover', 'touchstart', 'focusin'].forEach(function (ev) { document.addEventListener(ev, function (e) { var a = e.target.closest && e.target.closest('a[href^="#/"]'); if (!a || !Sesi.boot) return; var H = Halaman[a.getAttribute('href').slice(2).split(/[?\/]/)[0]]; if (H && H.muat && !H.butuhArg && !(H.admin && !Sesi.admin())) Data.siapkan(H.muat({}), true); }, { passive: true }); });
 Aksi.muatUlang = function () { Data.kosongkan(); Router.tampil(); };
 
 /* ---------- alat bantu */

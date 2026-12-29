@@ -1,4 +1,4 @@
-/* diag.js — v2.12.0: diagnostik HP. Di halaman tamu hanya dimuat bila admin menyalakannya (lihat skrip paling atas di u/index.html); undangan biasa tidak pernah mengunduh berkas ini.
+/* diag.js — v2.13.0: diagnostik HP. Di halaman tamu hanya dimuat bila admin menyalakannya (lihat skrip paling atas di u/index.html); undangan biasa tidak pernah mengunduh berkas ini.
    Isinya dua: mengubah laporan menjadi teks (dipakai juga di dashboard), dan panel di HP. Fakta terukur dipisah dari dugaan. */
 /* laporan sebagai teks biasa: mudah dibaca orang dan mudah ditempel ke AI. Dipakai halaman tamu (diag.js) dan dashboard. */
 function teksDiagnostik(j) {

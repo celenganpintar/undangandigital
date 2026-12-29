@@ -92,7 +92,7 @@
           return null;
         }
         tamuSiap = t;
-        return d;
+        return t.desain ? Object.assign({}, d, { desain: t.desain }) : d;       // undangan gabungan untuk tamu satu acara
       }, function () {
         layar('Data tamu belum dimuat', 'Periksa koneksi internet, lalu coba lagi.', true);
         return null;
@@ -108,12 +108,12 @@
       if (d.keadaan === 'BELUM') return layar('Undangan belum tersedia', 'Pemilik undangan masih menyiapkannya. Silakan buka lagi nanti.');
       if (d.keadaan === 'BERAKHIR') return layar('Undangan sudah berakhir', 'Terima kasih atas doa dan perhatian Anda.');
       if (d.keadaan !== 'ADA') return layar('Undangan tidak ditemukan', 'Periksa kembali link yang Anda terima.');
-      document.title = 'Undangan ' + d.judul; if (usaiJaga) usaiJaga(); LayarMuat.selesai(root, draf ? '' : slug, d.desain, function () {
+      document.title = 'Undangan ' + d.judul; if (usaiJaga && !d.desain.ai) usaiJaga(); var mesin = Undangan, tampilkan = function () { LayarMuat.selesai(root, draf ? '' : slug, d.desain, function () {
       if (usaiJaga) usaiJaga();
       root.textContent = '';
       var data = tamuSiap || (draf ? { tamu:{ nama:'Bapak Ahmad & Keluarga', batas:3 }, ucapan:[] } : null);
-      var S = Undangan.tampil(root, d.desain, {
-        judul: d.judul, memuatTamu: !data, kode: kode, contoh: false,
+      var S = mesin.tampil(root, d.desain, {
+        judul: d.judul, memuatTamu: !data, kode: kode, contoh: false, saatGalat: function () { if (window.S) window.S.akhir(); layar('Undangan tidak dapat ditampilkan', 'Periksa koneksi internet, lalu coba lagi.', true); },
         tamu:data && data.tamu, ucapan:data && data.ucapan || [], ditutup:data && data.ditutup,
         kirimRsvp: function (p) { return aksi('publik.rsvp', p); }, kirimUcapan: function (p) { return aksi('publik.ucapan', p); },
         /* Catatan "sudah dibuka" tidak ditunggu tamu. Bila server sibuk, diulang jarang-jarang dan menyebar supaya tidak berebut giliran
@@ -144,7 +144,10 @@
       }
       var idle = window.requestIdleCallback || function (f) { setTimeout(f, 1200); }; if (!(navigator.connection && navigator.connection.saveData)) idle(function () { S.siapkanMusik(); });
       if (draf || d.pemilik) { var p = document.createElement('div'); p.textContent = draf ? 'Pratinjau draf · berlaku 24 jam' : 'Anda membuka sebagai pemilik · jatah tamu tidak berkurang'; p.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:60;background:#1C2230;color:#fff;font:600 13px/28px system-ui;text-align:center;pointer-events:none'; document.body.appendChild(p); }
-      }, function (e) { console.error(e); layar('Undangan tidak dapat ditampilkan', 'Coba muat sekali lagi. Bila tetap terjadi, hubungi pengirim undangan.', true); });
+      }, function (e) { console.error(e); layar('Undangan tidak dapat ditampilkan', 'Coba muat sekali lagi. Bila tetap terjadi, hubungi pengirim undangan.', true); }); };
+      if (!d.desain.ai) return tampilkan();
+      /* Template AI: mesinnya hanya diunduh bila dibutuhkan */
+      return Promise.all([muatSkrip('js/logika/Logika_Rakit.js'), muatSkrip('js/logika/Logika_Kontrak.js'), muatSkrip('js/undangan/ai.js')]).then(function () { mesin = UndanganAI; tampilkan(); });
     }).catch(function (e) { layar('Undangan tidak dapat dibuka', e.message, true); });
   });
 })();
