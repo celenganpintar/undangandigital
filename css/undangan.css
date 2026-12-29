@@ -224,7 +224,7 @@ html:has(.und.edit.prop-acuan){scrollbar-width:none}
 html:has(.und.edit.prop-acuan)::-webkit-scrollbar{display:none}
 .und.prop-acuan:not(.edit){--lh:100vh;--lh:100dvh}
 .und.prop-acuan{--tepi-hp:0px;--aman-x:env(safe-area-inset-left,0px);--aman-y:env(safe-area-inset-top,0px);--aman-r:env(safe-area-inset-right,0px);--aman-b:env(safe-area-inset-bottom,0px)}
-.papan-hp{overflow:clip;position:absolute;z-index:1;left:50%;top:var(--atas-hp,0px);width:var(--w);transform-origin:50% 0;transform:translateX(-50%) scale(var(--skala-hp))}
+.papan-hp{position:absolute;z-index:1;left:50%;top:var(--atas-hp,0px);width:var(--w);transform-origin:50% 0;transform:translateX(-50%) scale(var(--skala-hp))}
 .b-sampul>.papan-hp{height:var(--lh)}
 @media (max-height:480px){
 .und.prop-acuan.magnet>.bag:not(.b-sampul):not(.b-utama) .isi{min-height:var(--lh);justify-content:center}
@@ -269,3 +269,7 @@ html:has(.und.edit.prop-acuan)::-webkit-scrollbar{display:none}
 
 /* v2.13.0 editor sederhana: teks dan foto bisa diketuk, halaman tetap bisa digulir di atas hiasan yang belum dipilih */
 html.geser .edit [data-k]{pointer-events:auto}html.geser .edit .hs{touch-action:pan-y}
+
+/* v2.14.0 editor: satu tampilan pada satu waktu */
+.lihat-sampul .bag:not(.b-sampul),.lihat-isi .b-sampul{display:none!important}
+@media(max-width:600px){html,#gulung{scrollbar-width:none!important}html::-webkit-scrollbar,#gulung::-webkit-scrollbar{display:none!important}}

@@ -129,5 +129,8 @@ var Templat = (function () {
     while ((m = rx.exec(tk))) for (i = 1; i < m[0].length; i++) G[m.index + i] = G[m.index];
     for (i = 0; i < n; i++) { if (i && G[i] === G[i - 1]) o[o.length - 1].t += tk[i]; else o.push(G[i] ? { t: tk[i], g: G[i] } : { t: tk[i] }); } return o;
   }
-  return { ruas: ruas, DEF: DEF, KOM: KOM, TEMA: TEMA, buat: buat, kosong: kosong, bagianBaru: bagianBaru, denganContoh: denganContoh, ilustrasi: ilustrasi, id: id, salin: salin, hiasanBaru: function (aset) { var h = H('', 35, 20, 30); h.aset = aset; h.id = 'h' + id(); h.masuk = { p: 'membesar', d: 1, j: 0 }; h.depan = 1; return h; } };
+  /* kanvas HP: lebar, tinggi layar saat bilah browser masih tampil (sampul), dan tinggi layar penuh (isi). Desain lama yang proporsinya pernah dikunci tetap memakai ukurannya sendiri. */
+  var KANVAS_HP = { 360: [616, 800], 390: [670, 844], 430: [760, 932] };
+  function acuanHP(d) { var p = d && d.tema && d.tema.proporsiHP, u = p && KANVAS_HP[p.w]; if (u && u.indexOf(p.h) > -1) return { w: p.w, s: p.h, f: p.h, patok: p.posisi === 'atas' ? 0 : p.posisi === 'bawah' ? 1 : .5, lama: 1 }; return { w: 390, s: 670, f: 844, patok: .5 }; }
+  return { acuanHP: acuanHP, KANVAS_HP: KANVAS_HP, ruas: ruas, DEF: DEF, KOM: KOM, TEMA: TEMA, buat: buat, kosong: kosong, bagianBaru: bagianBaru, denganContoh: denganContoh, ilustrasi: ilustrasi, id: id, salin: salin, hiasanBaru: function (aset) { var h = H('', 35, 20, 30); h.aset = aset; h.id = 'h' + id(); h.masuk = { p: 'membesar', d: 1, j: 0 }; h.depan = 1; return h; } };
 })();

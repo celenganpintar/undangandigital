@@ -653,7 +653,7 @@ var Undangan = (function () {
       if (rafFoto) return;
       rafFoto = requestAnimationFrame(function () {
         rafFoto = 0;
-        if (!selesaiSesi) { pasLayar(); if (o.ukurUlang) o.ukurUlang(); }
+        if (!selesaiSesi) { if (sec.__papan) { delete sec.__papan.__alir; tinggiBagian(sec.__papan); } pasLayar(); if (o.ukurUlang) o.ukurUlang(); }
       });
     }
     var rafFoto = 0;
@@ -683,82 +683,78 @@ var Undangan = (function () {
       Object.keys(S.tmr).forEach(function (k) { clearInterval(S.tmr[k]); });
       S.tmr = {}; S.sampul = null;
     }
-    /* Satu bidang desain untuk lapisan belakang, isi dan lapisan depan.
-       Hanya latar yang bebas mengisi ruang ekstra. */
+    /* KANVAS TETAP (v2.14.0). Di HP mana pun, isi tiap bagian disusun di papan yang lebarnya sama dengan kanvas editor, lalu diperbesar atau
+       diperkecil utuh mengikuti lebar layar. Tulisan, foto, dan hiasan memakai satu skala, jadi letaknya tidak pernah bergeser satu sama lain.
+       Latar berada di luar papan dan selalu mengisi layar. Halaman isi tingginya tetap; sampul menyesuaikan tinggi layar yang sedang terlihat.
+       Ruang tambahan dibagi rata di atas dan bawah, dan hiasan yang menempel di tepi papan ditempelkan lagi ke tepi layar. */
     var pantauHP = null, aktifHP = false;
-    function acuan() {
-      var p = S.d.tema && S.d.tema.proporsiHP;
-      return p && ((p.w === 360 && (p.h === 616 || p.h === 800)) ||
-        (p.w === 390 && (p.h === 670 || p.h === 844)) ||
-        (p.w === 430 && (p.h === 760 || p.h === 932))) ? p : null;
+    function acuan() { return Templat.acuanHP(S.d); }
+    /* foto yang menempel ke tepi papan ikut melebar bersama layarnya, jadi bagian itu disusun ulang menurut tinggi layar, bukan digeser */
+    function fotoTepi(p) {
+      var i = p.querySelector(':scope > .isi'); if (!i) return false; var W = p.clientWidth, H = p.offsetHeight, q = p.getBoundingClientRect(), z = q.width / (W || 1) || 1;
+      return Array.prototype.some.call(i.querySelectorAll('.wf,.ft,.vid'), function (e) { var r = e.getBoundingClientRect(), l = (r.left - q.left) / z, w = r.width / z, t = (r.top - q.top) / z; return l <= 4 && l + w >= W - 4 && (t <= 6 || t + r.height / z >= H - 6); });
+    }
+    function tepiHiasan(p, gx, ga, gb) {
+      var W = p.clientWidth, H = p.offsetHeight, tol = W * .02, kunci = [gx, ga, gb, H].map(Math.round).join();
+      p.querySelectorAll(':scope > .hz > .hs').forEach(function (a) {
+        var h = a.__h || {}, x = 0, y = 0, k = 1, lama = a.__tepi || [0, 0]; if (!a.offsetWidth) return;
+        if (!(h.aset === 'teks' || (h.peran && h.peran.p) || (!gx && !ga && !gb) || p.parentElement.classList.contains('tiga-d'))) {
+          var w = a.offsetWidth, t = a.offsetHeight, cx = a.offsetLeft - lama[0] + w / 2, cy = a.offsetTop - lama[1] + t / 2, r = angka(h.rot, -360, 360, 0) * Math.PI / 180, c = Math.abs(Math.cos(r)), n = Math.abs(Math.sin(r)), bw = (w * c + t * n) / 2, bh = (w * n + t * c) / 2;
+          var L = cx - bw <= tol, R = cx + bw >= W - tol, A = cy - bh <= tol, B = cy + bh >= H - tol;
+          if (L && R) k = (W + 2 * gx) / W; else x = L ? -gx : R ? gx : 0;
+          if (A && B) { k = Math.max(k, (H + ga + gb) / H); y = (gb - ga) / 2; } else { y = A ? -ga : B ? gb : 0; if (k > 1) y += (A ? 1 : B ? -1 : 0) * bh * (k - 1); }
+        }
+        k = Math.min(1.7, k); a.__tepi = [x, y]; a.style.marginLeft = x ? x.toFixed(2) + 'px' : ''; a.style.marginTop = y && !h.dasar ? y.toFixed(2) + 'px' : ''; a.style.marginBottom = y && h.dasar ? (-y).toFixed(2) + 'px' : ''; if (a.__g) a.__g.style.scale = k > 1.001 ? k.toFixed(4) : '';
+      });
+      p.__kunciTepi = kunci;
     }
     function tinggiBagian(p) {
-      var s = p.parentElement;
-      if (!s || s.__papan !== p || p.__beku) return;
-      var sampul = s.classList.contains('b-sampul'), h = sampul ? p.__ref : p.offsetHeight;
-      var isi = h * p.__skala, penuh = h >= p.__ref;
-      var tinggi = sampul ? p.__layar : Math.max(Math.ceil(isi + (penuh ? 2*p.__aman : 0)), penuh ? p.__layar : 0);
+      var s = p.parentElement; if (!s || s.__papan !== p || p.__beku) return;
+      var sampul = s.classList.contains('b-sampul'), r = p.__acu, ref = sampul ? r.s : r.f, layar = p.__layar, W = p.__lebar, sw = Math.max(.2, (W - 2 * p.__amanX) / r.w), aman = p.__aman, tiga = s.classList.contains('tiga-d');
+      var ada = p.__alir; if (ada === undefined || p.__alirN !== p.childElementCount) { ada = p.__alir = !tiga && fotoTepi(p); p.__alirN = p.childElementCount; }
+      var tinggiLayar = layar / sw, lh = ada && (sampul || tinggiLayar > ref) ? tinggiLayar : ref; if (p.__lh !== lh) { p.__lh = lh; p.style.setProperty('--lh', lh + 'px'); }
+      var h = sampul ? lh : p.offsetHeight, penuh = Math.abs(h - lh) <= 2, k = sw;
+      /* halaman pertama sesudah dibuka juga harus terlihat utuh: iPhone dan browser di dalam WhatsApp tidak bisa layar penuh, layarnya jauh lebih pendek */
+      if (penuh && !ada && (sampul || tiga || S.gul || s.classList.contains('b-utama'))) k = Math.max(sw * .6, Math.min(sw, (layar - 2 * aman) / h));
+      var tinggi = sampul ? layar : penuh ? Math.max(Math.ceil(h * k), layar) : Math.ceil(h * k);
       if (!sampul && s.style.height !== tinggi + 'px') s.style.height = tinggi + 'px';
-      // Hanya ruang di luar desain yang berubah. Koordinat tiap lapisan tetap.
-      var sisa = Math.max(0, tinggi - isi), tepi = penuh ? Math.min(p.__aman, sisa/2) : 0;
-      var y = tepi + (sisa - 2*tepi) * p.__patok;
-      p.style.setProperty('--atas-hp', y + 'px');
+      if (p.__skala !== k) { p.__skala = k; p.style.setProperty('--skala-hp', String(k)); }
+      var sisa = Math.max(0, tinggi - h * k), y = sisa * (penuh ? r.patok : 0), gx = Math.max(0, (W / k - r.w) / 2);
+      p.style.setProperty('--atas-hp', y + 'px'); tepiHiasan(p, gx < .75 ? 0 : gx, y / k < .75 ? 0 : y / k, (sisa - y) / k < .75 ? 0 : (sisa - y) / k);
     }
+    /* tinggi layar untuk halaman isi. Bilah alamat yang muncul dan hilang saat menggulir diabaikan supaya halaman tidak melompat */
+    function layarIsi(w, h) { var fs = !!(document.fullscreenElement || document.webkitFullscreenElement), a = S.layarI; if (!a || a.w !== w || a.fs !== fs || S.gul || Math.abs(h - a.h) > 130) S.layarI = { w: w, h: h, fs: fs }; return S.layarI.h; }
     function proporsi() {
-      var r = acuan();
-      if (!r && !aktifHP) return;
-      var hp = r && (edit ? window.innerWidth < 600 : kelasLayar() === 'hp' && window.ResizeObserver);
-      aktifHP = !!hp;
-      root.classList.toggle('prop-acuan', aktifHP);
-      root.classList.toggle('acuan-pendek', aktifHP && r.h <= 660);
+      var r = acuan(), hp = edit ? window.innerWidth < 600 : kelasLayar() === 'hp' && !!window.ResizeObserver;
+      aktifHP = hp; root.classList.toggle('prop-acuan', aktifHP); root.classList.toggle('acuan-pendek', aktifHP && r.s <= 660);
       if (edit) return;
       var w = root.clientWidth, h = window.innerHeight;
       // Jangan perkecil formulir ketika keyboard virtual muncul.
-      if (hp && document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) &&
-          S.lebarHP === w && h < S.tinggiHP) h = S.tinggiHP;
+      if (hp && document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && S.lebarHP === w && h < S.tinggiHP) h = S.tinggiHP;
       if (hp) { S.lebarHP = w; S.tinggiHP = h; }
       if (!w || !h) return;
-      var amanX = 0, amanY = 0;
-      if (hp) {
-        var css = getComputedStyle(root);
-        amanX = parseFloat(css.getPropertyValue('--aman-x')) || 0;
-        amanY = parseFloat(css.getPropertyValue('--aman-y')) || 0;
-        amanX = Math.max(amanX,parseFloat(css.getPropertyValue('--aman-r')) || 0);
-        amanY = Math.max(amanY,parseFloat(css.getPropertyValue('--aman-b')) || 0);
-      }
-      if (hp && !pantauHP) pantauHP = new ResizeObserver(function (a) {
-        a.forEach(function (x) { tinggiBagian(x.target); });
-      });
+      var amanX = 0, amanY = 0, hi = hp ? layarIsi(w, h) : h;
+      if (hp) { var css = getComputedStyle(root), px = function (n) { return parseFloat(css.getPropertyValue(n)) || 0; }; amanX = Math.max(px('--aman-x'), px('--aman-r')); amanY = Math.max(px('--aman-y'), px('--aman-b')); }
+      if (hp && !pantauHP) pantauHP = new ResizeObserver(function (a) { a.forEach(function (x) { tinggiBagian(x.target); }); });
       root.querySelectorAll('.bag').forEach(function (s) {
         if (!s.__b || s.__diam) return;
         var p = s.__papan;
         if (!hp) {
-          if (p) {
-            pantauHP.unobserve(p);
-            while (p.firstChild) s.insertBefore(p.firstChild,p);
-            p.remove(); delete s.__papan; s.style.removeProperty('height');
-          }
+          if (p) { pantauHP.unobserve(p); p.querySelectorAll(':scope > .hz > .hs').forEach(function (a) { a.style.margin = ''; a.__tepi = null; if (a.__g) a.__g.style.scale = ''; }); while (p.firstChild) s.insertBefore(p.firstChild, p); p.remove(); delete s.__papan; s.style.removeProperty('height'); }
           return;
         }
         if (!p) {
-          p = s.__papan = el('div','papan-hp');
-          Array.from(s.children).forEach(function (x) {
-            if (x.classList.contains('hz') || x.classList.contains('isi')) p.appendChild(x);
-          });
+          p = s.__papan = el('div', 'papan-hp');
+          Array.from(s.children).forEach(function (x) { if (x.classList.contains('hz') || x.classList.contains('isi')) p.appendChild(x); });
           s.appendChild(p); pantauHP.observe(p);
         }
         if (p.__beku) return;
-        p.__patok = r.posisi === 'bawah' ? 1 : r.posisi === 'tengah' ? .5 : 0;
-        p.__aman = amanY;
-        p.__ref = r.h; p.__layar = h; p.__skala = Math.min(Math.max(1,w - 2 * amanX) / r.w,Math.max(1,h - 2 * amanY) / r.h);
-        p.style.setProperty('--w',r.w + 'px');
-        p.style.setProperty('--lh',r.h + 'px');
-        p.style.setProperty('--skala-hp',String(p.__skala));
-        tinggiBagian(p);
+        p.__acu = r; p.__aman = amanY; p.__amanX = amanX; p.__lebar = w; p.__layar = s.classList.contains('b-sampul') ? h : hi; p.__ref = s.classList.contains('b-sampul') ? r.s : r.f;
+        p.style.setProperty('--w', r.w + 'px'); tinggiBagian(p);
       });
     }
     function ukur() { root.style.setProperty('--w', (root.clientWidth || 390) + 'px'); proporsi(); }
-    var ikutiHP = !edit && !!acuan(), cekHP;
+    var ikutiHP = !edit, cekHP;
     function selesaiKetik() { clearTimeout(cekHP); cekHP = setTimeout(function () { if (!selesaiSesi) ukur(); },350); }
     if (ikutiHP) { window.addEventListener('resize',ukur); window.addEventListener('focusout',selesaiKetik); }
     var rafUkur = 0;
@@ -773,15 +769,26 @@ var Undangan = (function () {
     /* nama tamu panjang: mengecil sampai muat 3 baris, tidak pernah dipotong */
     function pas() { var e = S.elTamu; if (!e || !e.isConnected) return; var u = 27; e.style.fontSize = u + 'px'; while (u > 14 && e.scrollHeight > u * 1.25 * 3 + 2) { u--; e.style.fontSize = u + 'px'; } }
     /* halaman pertama & sampul selalu muat satu layar: judul mengecil seperlunya, foto mengisi sisa ruang */
+    /* satu kata yang lebih lebar dari kolomnya ("Nurhalizatunnisa") mengecilkan hurufnya, bukan dipenggal di tengah kata */
+    function pasKata() {
+      root.querySelectorAll('.bag:not(.b-sampul):not(.b-utama) .jd,.bag .nm,.bag .nt').forEach(function (e) {
+        if (!e.clientWidth || e.closest('.bag').__diam) return; if (e.__kata !== undefined) { e.style.fontSize = e.__kata; delete e.__kata; } var w = e.style.overflowWrap, muatnya = e.clientWidth; e.style.overflowWrap = 'normal';
+        if (e.scrollWidth > muatnya) { var u = parseFloat(getComputedStyle(e).fontSize), min = Math.max(13, u * .5); e.__kata = e.style.fontSize; u = Math.max(min, Math.floor(u * muatnya / e.scrollWidth)); e.style.fontSize = u + 'px'; while (u > min && e.scrollWidth > muatnya) { u--; e.style.fontSize = u + 'px'; } }
+        e.style.overflowWrap = w;
+      });
+    }
     function pasLayar() {
+      try { pasLayar1(); } finally { pasKata(); }
+    }
+    function pasLayar1() {
       if (S.elTamu && S.elTamu.isConnected && !(S.sampul && S.sampul.__diam)) pas();
       root.querySelectorAll('.b-utama,.b-sampul').forEach(function (s) {
         if (s.__diam) return;
-        var i = s.querySelector('.isi'), j = i && i.querySelector('.jd.nama'); if (!i || !j) return; s.classList.remove('lega'); j.style.fontSize = ''; i.style.paddingBottom = '';
+        var i = s.querySelector('.isi'), j = i && i.querySelector('.jd.nama'); if (!i || !j) return; s.classList.remove('lega'); j.style.fontSize = j.style.overflowWrap = ''; var jw = j.clientWidth; j.style.overflowWrap = 'normal'; i.style.paddingBottom = '';
         if (s.classList.contains('b-utama')) { var tt = 0, S0 = (s.__papan || s).offsetHeight, W0 = (s.__papan || s).clientWidth; s.querySelectorAll('.hz.dpn .hs').forEach(function (x) { var l = x.offsetLeft, n = x.offsetWidth, k = S0 - x.offsetTop; if (n > W0 * .5 && l < W0 * .35 && l + n > W0 * .65 && x.offsetTop > S0 * .55) tt = Math.max(tt, k * .92); }); if (tt > parseFloat(getComputedStyle(i).paddingBottom)) i.style.paddingBottom = Math.round(tt) + 'px'; }
         var g = getComputedStyle(i), at = parseFloat(g.paddingTop), bw = parseFloat(g.paddingBottom), hr = i.querySelector('.wf') && i.querySelector('.hr'), u = parseFloat(getComputedStyle(j).fontSize);
-        var muat = function () { var a = i.firstElementChild, z = i.lastElementChild; return a.offsetTop >= at - 1.5 && z.offsetTop + z.offsetHeight <= i.clientHeight - bw + 1.5 && j.scrollWidth <= j.clientWidth + 1 && (!hr || hr.offsetHeight <= i.clientHeight * .44); };
-        while (u > 21 && !muat()) { u--; j.style.fontSize = u + 'px'; } if (!muat()) s.classList.add('lega');
+        var muat = function () { var a = i.firstElementChild, z = i.lastElementChild; return a.offsetTop >= at - 1.5 && z.offsetTop + z.offsetHeight <= i.clientHeight - bw + 1.5 && j.scrollWidth <= jw && (!hr || hr.offsetHeight <= i.clientHeight * .44); };
+        while (u > 21 && !muat()) { u--; j.style.fontSize = u + 'px'; } j.style.overflowWrap = ''; if (!muat()) s.classList.add('lega');
       });
     }
     if (document.fonts && document.fonts.addEventListener) { document.fonts.addEventListener('loadingdone', pasLayar); document.fonts.addEventListener('loadingdone', ulangLengkung); }

@@ -4,7 +4,7 @@
 /* ---------- memperbesar kanvas: ukuran halaman di dalam tidak berubah, jadi tata letak tidak bergeser */
 function zoomKe(z, cx, cy) {
   if (!E || !E.fr) return; var k = $('#kv'), r = E.fr.getBoundingClientRect(), R = k.getBoundingClientRect(), s0 = E.skala, y0 = E.w ? E.w.scrollY : 0; if (cx === undefined) { cx = R.left + R.width / 2; cy = R.top + Math.min(R.height, r.height) / 2; } var px = (cx - r.left) / s0, py = (cy - r.top) / s0;
-  E.zoom = Math.max(.4, Math.min(5, z)); if (Math.abs(E.zoom - 1) < .03) E.zoom = 1; ukurKanvas(); var q = E.fr.getBoundingClientRect(); k.scrollLeft += q.left + px * E.skala - cx; var dy = q.top + py * E.skala - cy, t0 = k.scrollTop; k.scrollTop += dy; var sisa = dy - (k.scrollTop - t0); if (E.w && Math.abs(sisa) > 1) E.w.scrollTo(0, y0 + sisa / E.skala);
+  E.zoom = Math.max(E.zmin || .4, Math.min(5, z)); if (Math.abs(E.zoom - 1) < .03) E.zoom = 1; ukurKanvas(); var q = E.fr.getBoundingClientRect(); k.scrollLeft += q.left + px * E.skala - cx; var dy = q.top + py * E.skala - cy, t0 = k.scrollTop; k.scrollTop += dy; var sisa = dy - (k.scrollTop - t0); if (E.w && Math.abs(sisa) > 1) E.w.scrollTo(0, y0 + sisa / E.skala);
 }
 Aksi.zmPas = function () { E.zoom = 1; ukurKanvas(); $('#kv').scrollTo(0, 0); }; Aksi.zmTambah = function () { zoomKe((E.zoom || 1) * 1.25); }; Aksi.zmKurang = function () { zoomKe((E.zoom || 1) / 1.25); };
 /* menggulir saat diperbesar: kanvas dulu, sisanya isi undangan */

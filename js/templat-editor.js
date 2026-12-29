@@ -4,12 +4,16 @@
 function barisTemplat() { return Sesi.token && Sesi.boot ? Data.ada('template.list', {}) || [] : (Depan.k || {}).templat || []; }
 function templatBawaan(semua) {
   var o = {}; barisTemplat().forEach(function (t) { if (t.kode) o[t.kode] = t; });
-  return Object.keys(Templat.TEMA).map(function (k) { var T = Templat.TEMA[k], x = o[k] || {}, ubah = x.versi > 0; return { id: 'b:' + k, tid: 'bawaan-' + k, bawaan: k, platform: true, nama: x.nama || T.nama, ket: ubah ? '' : T.ket, kategori: x.kategori || T.kategori, gambar: ubah ? '' : 'ikon/t-' + k + '.webp', ref: ubah ? x.gambar : '', warna: ubah && x.warna || T.tema.warna, ubah: ubah, versi: x.versi || 0, jenis_acara_id: '', asal: x.jenis_acara_id || 'pernikahan', status: x.status || 'TERBIT', depan: x.depan !== '0' }; }).filter(function (t) { return semua || t.status === 'TERBIT'; });
+  return Object.keys(Templat.TEMA).map(function (k) { var T = Templat.TEMA[k], x = o[k] || {}, ubah = x.versi > 0; return { id: 'b:' + k, tid: 'bawaan-' + k, bawaan: k, platform: true, nama: x.nama || T.nama, ket: ubah ? '' : T.ket, kategori: x.kategori || T.kategori, gambar: ubah ? '' : 'ikon/t-' + k + '.webp', ref: x.gambar || '', warna: ubah && x.warna || T.tema.warna, ubah: ubah, versi: x.versi || 0, jenis_acara_id: '', asal: x.jenis_acara_id || 'pernikahan', status: x.status || 'TERBIT', depan: x.depan !== '0' }; }).filter(function (t) { return semua || t.status === 'TERBIT'; });
 }
 function templatLain(l) { return (l || []).filter(function (t) { return !t.kode; }).map(function (t) { return Object.assign({}, t, { tid: t.id, ref: t.gambar, gambar: '', ubah: true, asal: t.jenis_acara_id, depan: t.platform && t.depan === '1' }); }); }
 function semuaTemplat(l) { return templatBawaan().concat(templatLain(l).filter(function (t) { return t.status === 'TERBIT'; })); }
 /* yang bisa dicoba pengunjung di halaman depan */
-function templatDepan() { return semuaTemplat(barisTemplat()).filter(function (t) { return t.depan; }); }
+function templatDepan() { return semuaTemplat(barisTemplat()).concat(aiDepan()).filter(function (t) { return t.depan; }); }
+/* Template AI tidak ada di daftar template editor; bagi admin diambil dari menu Template AI, bagi pengunjung sudah ikut dari server */
+function aiDepan() { return Sesi.token && Sesi.boot && Sesi.admin() ? (Data.ada('templatAI.list', {}) || []).filter(function (t) { return t.status === 'TERBIT' && t.versi; }).map(function (t) { return Object.assign({}, t, { tid: t.id, ref: t.gambar, gambar: '', ubah: true, platform: true, ai: 1, depan: !!t.depan }); }) : []; }
+/* kartu template selalu gambar diam: sampul buatan admin, sampul bawaan, atau kartu warna bila belum ada */
+function gambarSampul(t, atr) { return gambarTemplat({ nama: t.nama, warna: t.warna, ref: t.ref || (Media.urai(t.gambar) ? t.gambar : ''), gambar: t.kode && !t.versi ? 'ikon/t-' + t.kode + '.webp' : t.bawaan && !t.ubah ? 'ikon/t-' + t.bawaan + '.webp' : '' }, atr); }
 function gambarTemplat(t, atr) { return Media.urai(t.ref) ? '<img alt="" ' + (atr || 'data-ref') + '="' + esc(t.ref) + '">' : t.gambar ? '<img src="' + t.gambar + '" alt="">' : mini({ nama: t.nama, warna: t.warna }); }
 
 /* memindahkan gaya (warna, font, latar, hiasan) dari sebuah desain; isi tulisan tidak disentuh */
@@ -24,7 +28,7 @@ function desainBawaan(t, j) {
 }
 
 /* ---------- kartu dan menu di halaman Template */
-function kartuTemplat(t, a) { return '<button type="button" class="kartu tpl" data-t="' + esc(t.id) + '"' + (a ? ' data-a="' + a + '"' : '') + '><div class="gb">' + (Media.urai(t.ref) ? mini({ nama: t.nama, warna: t.warna }) : '') + gambarTemplat(t) + '</div><div style="padding:12px 14px"><b>' + esc(t.nama) + '</b><p class="kcl redup">' + esc(t.ket || t.kategori || '') + '</p></div></button>'; }
+function kartuTemplat(t, a) { return '<button type="button" class="kartu tpl" data-t="' + esc(t.id) + '"' + (a ? ' data-a="' + a + '"' : '') + '><div class="gb">' + (Media.urai(t.ref) ? mini({ nama: t.nama, warna: t.warna }) : '') + gambarSampul(t) + '</div><div style="padding:12px 14px"><b>' + esc(t.nama) + '</b><p class="kcl redup">' + esc(t.ket || t.kategori || '') + '</p></div></button>'; }
 /* gambar kartu diambil lebih dulu di latar, supaya menu Template langsung terisi saat pertama dibuka */
 function siapkanGambarTemplat() { if (siapkanGambarTemplat.sudah || !Sesi.token) return; var L = templatLain(barisTemplat()).concat(templatBawaan()).filter(function (t) { return Media.urai(t.ref); }).slice(0, 16); if (!L.length) return; siapkanGambarTemplat.sudah = true; var w = document.createElement('div'); w.hidden = true; w.setAttribute('aria-hidden', 'true'); document.body.appendChild(w); L.forEach(function (t, i) { setTimeout(function () { var g = new Image(); w.appendChild(g); Media.gambar(g, t.ref, 480); }, i * 150); }); setTimeout(function () { w.remove(); }, 40000); }
 function bolehTemplat(t) { return t.platform ? Sesi.admin() : true; }
@@ -46,21 +50,27 @@ function ubahTemplat(t, p, pesan) { return Data.tulis('template.ubah', Object.as
 function sunting(t) { Modal.tutupSemua(); Router.pergi('#/editor-template/' + t.tid); }
 Aksi.menuTemplat = function (b) {
   var t = cariTemplat(b.dataset.m), g = function (p, m) { return function () { ubahTemplat(t, p, m).catch(function (e) { toast(e.message, 'salah'); }); }; }; if (!t) return;
-  Menu.buka(b, t.status === 'BUANG' ? [{ ik: 'undo', t: 'Pulihkan', f: g({ status: 'TERBIT' }, 'Template dipulihkan') }] : [{ ik: 'edit', t: 'Edit desain', f: function () { sunting(t); } }, { ik: 'mata', t: 'Lihat', f: function () { Aksi.lihatTemplat({ dataset: { t: t.id } }); } },
+  Menu.buka(b, t.status === 'BUANG' ? [{ ik: 'undo', t: 'Pulihkan', f: g({ status: 'TERBIT' }, 'Template dipulihkan') }] : [{ ik: 'edit', t: 'Edit desain', f: function () { sunting(t); } }, { ik: 'mata', t: 'Lihat', f: function () { Aksi.lihatTemplat({ dataset: { t: t.id } }); } }, { ik: 'gambar', t: 'Gambar sampul', f: function () { aturSampul(t); } },
     Sesi.admin() && t.platform && t.status === 'TERBIT' && (t.depan ? { ik: 'layar', t: 'Jangan tampilkan di halaman depan', f: g({ depan: 0 }, t.nama + ' tidak tampil lagi di halaman depan') } : { ik: 'layar', t: 'Tampilkan di halaman depan', f: g({ depan: 1 }, t.nama + ' tampil di halaman depan') }),
     t.status === 'ARSIP' ? { ik: 'mata', t: 'Tampilkan lagi', f: g({ status: 'TERBIT' }, 'Template ditampilkan lagi') } : { ik: 'mati', t: 'Sembunyikan', f: g({ status: 'ARSIP' }, 'Template disembunyikan') },
     t.bawaan && t.ubah && { ik: 'segar', t: 'Kembalikan ke asli', f: function () { Modal.tanya('Kembalikan ' + t.nama + ' ke desain asli?', 'Perubahan Anda pada template ini dihapus. Undangan yang sudah memakainya tidak berubah.', 'Kembalikan', function () { return Data.tulis('template.asli', { id: t.tid }, { sesudah: [['template.list', {}]] }).then(function () { depanBerubah(); toast('Desain asli dipakai lagi'); Router.segarkan(); }); }); } },
     { ik: 'hapus', t: 'Hapus', bahaya: true, f: function () { Modal.tanya('Hapus template ' + t.nama + '?', 'Undangan yang sudah memakainya tidak berubah.' + (t.bawaan ? ' Template bawaan masih bisa dipulihkan dari halaman ini.' : ' Template ini tidak bisa dikembalikan.'), 'Hapus', function () { return ubahTemplat(t, { status: 'HAPUS' }, 'Template dihapus'); }); } }]);
 };
-Aksi.lihatTemplat = function (b) {
-  var t = cariTemplat(b.dataset.t), J = Data.ada('jenis.list', {}) || [], S; if (!t) return; var j = J.filter(function (x) { return x.id === t.asal; })[0] || J[0];
-  Modal.buka({
-    judul: t.nama, kaki: (bolehTemplat(t) && t.status !== 'BUANG' ? '<button type="button" class="tb" data-x="edit">' + ik('edit') + 'Edit desain</button>' : '') + (t.status === 'TERBIT' ? '<button type="button" class="tb u" data-x="pakai">Gunakan Template Ini</button>' : ''), isi: '<iframe title="Pratinjau template" src="u/?bingkai=1" style="width:100%;max-width:390px;height:min(66dvh,700px);border:0;border-radius:18px;margin:auto;display:block;background:#eee"></iframe>',
-    pasang: function (f, m) {
-      var fr = $('iframe', f), des = t.bawaan ? desainBawaan(t, j) : Data.ambil('template.ambil', { id: t.tid }); saatBingkai(fr).then(function (w) { return des.then(function (d) { if (!fr.isConnected) return; w.document.getElementById('undangan').textContent = ''; S = w.Undangan.tampil(w.document.getElementById('undangan'), Templat.denganContoh(d), { contoh: true, jenis: j }).mulai(); }); }).catch(function (e) { toast(e.message, 'salah'); });
-      f.addEventListener('click', function (e) { var x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'edit') return sunting(t); m.tutup(true); mulaiBuat(t); });
-    }, saatTutup: function () { if (S) S.akhir(); }
+/* mengganti gambar di kartu: unggah sendiri, atau dibuat dari halaman sampulnya */
+function aturSampul(t) {
+  var berkas = null, blob = null, ai = !!t.ai; Modal.buka({ judul: 'Gambar sampul ' + t.nama, isi: '<div class="gsp"><div class="gsp-g">' + gambarSampul(t) + '</div><div class="tumpuk"><p class="redup">Gambar ini tampil di kartu template. Animasinya baru berjalan setelah ditekan Coba.</p><button type="button" class="tb" data-gu>' + ik('unggah') + 'Unggah gambar</button>' + (ai ? '' : '<button type="button" class="tb" data-go>' + ik('segar') + 'Ambil dari desain</button>') + '<p class="kcl redup">Paling pas gambar tegak, misalnya tangkapan layar HP.</p></div></div>', tombol: 'Simpan',
+    pasang: function (f) {
+      isiMedia(f); var lihat = function (b) { blob = b; $('.gsp-g', f).innerHTML = '<img alt="" src="' + URL.createObjectURL(b) + '">'; };
+      $('[data-gu]', f).onclick = function () { Unggah.pilih('FOTO').then(function (x) { if (x.length) return sampulJpg(x[0]).then(lihat); }).catch(function (e) { toast(e.message, 'salah'); }); };
+      if (!ai) $('[data-go]', f).onclick = function () { var b = this; b.classList.add('proses'); var J = Data.ada('jenis.list', {}) || [], j = J.filter(function (x) { return x.id === t.asal; })[0] || J[0]; (t.bawaan ? desainBawaan(t, j) : Data.ambil('template.ambil', { id: t.tid })).then(function (d) { return potretSampul(Templat.salin(d), j); }).then(lihat).catch(function () { toast('Gambar tidak bisa dibuat di browser ini. Unggah gambar saja.', 'salah'); }).then(function () { b.classList.remove('proses'); }); };
+    },
+    kirim: function () { if (!blob) { toast('Pilih gambar terlebih dahulu.', 'salah'); return false; } return unggahPotret(blob).then(function (g) { if (!g) throw new Error('Gambar belum terunggah. Coba lagi.'); return ai ? tulisAI('templatAI.atur', { id: t.id, nama: t.nama, kategori: t.kategori, untuk_paket: t.paket, gambar: g }, 'Gambar sampul disimpan').then(depanBerubah) : ubahTemplat(t, { gambar: g }, 'Gambar sampul disimpan'); }); }
   });
+}
+Aksi.lihatTemplat = function (b) {
+  var t = cariTemplat(b.dataset.t), J = Data.ada('jenis.list', {}) || []; if (!t) return; var j = J.filter(function (x) { return x.id === t.asal; })[0] || J[0];
+  modalPratinjau(t.nama, function () { return Promise.resolve(t.bawaan ? desainBawaan(t, j) : Data.ambil('template.ambil', { id: t.tid })).then(function (d) { return { d: Templat.denganContoh(d), jenis: j, contoh: true }; }); }, { kaki: (bolehTemplat(t) && t.status !== 'BUANG' ? '<button type="button" class="tb" data-x="edit">' + ik('edit') + 'Edit desain</button>' : '') + (t.status === 'TERBIT' ? '<button type="button" class="tb u" data-x="pakai">Gunakan Template Ini</button>' : ''),
+    klik: function (e, m) { var x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'edit') return sunting(t); m.tutup(true); mulaiBuat(t); } });
 };
 
 /* ---------- editor untuk template: editor yang sama, disimpan sebagai draf template */
@@ -70,7 +80,7 @@ Halaman['editor-template'] = {
     gayaEditor(); root.innerHTML = '<div class="muat-awal"><span class="putaran"></span>Membuka template…</div>';
     Promise.all([panggil('template.buka', { id: id }), Data.ambil('aset.list', {}), Data.ambil('template.list', {})]).then(function (h) {
       if (basi()) return; var r = h[0].data, t = r.templat, T = Templat.TEMA[t.kode], d = r.desain || Templat.buat(t.kode, r.jenis); d.acara = Templat.denganContoh({ acara: {}, bagian: [] }).acara;
-      E = { id: id, tpl: { id: id, nama: t.nama || (T ? T.nama : 'Template'), kategori: t.kategori || (T ? T.kategori : 'Lainnya'), platform: t.platform, gambar: t.gambar, kode: t.kode }, u: { judul: t.nama || '', slug: '', versi_terbit: 0 }, jenis: r.jenis, d: d, versi: r.versi, b: '', h: '', kiri: 'bagian', kanan: 'isi', lebar: 390, undo: [], redo: [], kotor: 0, simpanKe: 0, root: root }; bangunEditor(); if (r.draf) toast('Melanjutkan perubahan yang belum disimpan ke template.');
+      E = { id: id, tpl: { id: id, nama: t.nama || (T ? T.nama : 'Template'), kategori: t.kategori || (T ? T.kategori : 'Lainnya'), platform: t.platform, gambar: t.gambar, kode: t.kode }, u: { judul: t.nama || '', slug: '', versi_terbit: 0 }, jenis: r.jenis, d: d, versi: r.versi, b: '', h: '', kiri: 'bagian', kanan: 'isi', lebar: 390, zoom: 0, undo: [], redo: [], kotor: 0, simpanKe: 0, root: root }; bangunEditor(); if (r.draf) toast('Melanjutkan perubahan yang belum disimpan ke template.');
     }).catch(function (e) { if (!basi()) root.innerHTML = '<div class="muat-awal" style="flex-direction:column"><p>' + esc(e.message) + '</p><a class="tb u" href="#/template">Kembali</a></div>'; });
   }
 };
@@ -98,10 +108,10 @@ function fontData(n) {
 function unggahPotret(b) { return dataUrl(b).then(function (s) { return Data.tulis('aset.unggah', { rid: rid(), jenis: 'PRATINJAU', format: 'jpg', nama: 'Gambar template', b64: s.split(',')[1] }, { batas: 60000 }); }).then(function (a) { return a.ref; }).catch(function () { return ''; }); }
 function potretTerunggah(desain, jenis) { return potretSampul(desain, jenis).then(unggahPotret).catch(function () { return ''; }); }
 function potretSampul(desain, jenis) {
-  var W = 390, H = 844, K = 1.6, fr = document.createElement('iframe'), S; fr.src = 'u/?bingkai=1'; fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1; fr.style.cssText = 'position:fixed;left:-4000px;top:0;width:' + W + 'px;height:' + H + 'px;border:0;visibility:hidden'; document.body.appendChild(fr);
+  var W = 390, H = 790, K = 1.6, fr = document.createElement('iframe'), S; fr.src = 'u/?bingkai=1'; fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1; fr.style.cssText = 'position:fixed;left:-4000px;top:0;width:' + W + 'px;height:' + H + 'px;border:0;visibility:hidden'; document.body.appendChild(fr);
   var beres = function () { try { if (S) S.akhir(); } catch (e) { } fr.remove(); }, jaga = new Promise(function (ok, no) { setTimeout(function () { no(new Error('terlalu lama')); }, 25000); });
   var kerja = saatBingkai(fr).then(function (w) {
-    var d = w.document, r = d.getElementById('undangan'); r.textContent = ''; S = w.Undangan.tampil(r, Templat.denganContoh(desain), { edit: true, contoh: true, jenis: jenis }).mulai(); var s = d.querySelector('.b-sampul') || d.querySelector('.bag'), im = Array.from(s.querySelectorAll('img')), n = 0;
+    var d = w.document, r = d.getElementById('undangan'); r.textContent = ''; d.documentElement.style.setProperty('--lhe', H + 'px'); d.documentElement.style.setProperty('--lh-sampul', H + 'px'); d.documentElement.classList.add('kanvas-hp'); S = w.Undangan.tampil(r, Templat.denganContoh(desain), { edit: true, contoh: true, jenis: jenis }).mulai(); var s = d.querySelector('.b-sampul') || d.querySelector('.bag'), im = Array.from(s.querySelectorAll('img')), n = 0;
     return new Promise(function (ok) { var t = setInterval(function () { if (im.every(function (i) { return i.src && i.complete; }) || ++n > 80) { clearInterval(t); setTimeout(ok, 350); } }, 100); }).then(function () {
       var asli = {}; (JSON.stringify(desain).match(/drv:[\w-]+:\w+:[01]/g) || []).forEach(function (x) { asli[Media.urai(x) ? Media.urai(x).id : ''] = x; }); im = Array.from(s.querySelectorAll('img')); var u = s.closest('.und').cloneNode(false), c = s.cloneNode(true), ic = Array.from(c.querySelectorAll('img'));
       c.querySelectorAll('video,iframe,canvas,script').forEach(function (e) { e.remove(); }); u.appendChild(c); var F = {}; F[((desain.tema || {}).font || {}).judul] = F[((desain.tema || {}).font || {}).isi] = F[((desain.tema || {}).font || {}).tulis] = 1; Object.keys(d.__font || {}).forEach(function (n) { if (Media.urai(n) || JSON.stringify(desain.bagian[0]).indexOf(n) > -1) F[n] = 1; }); delete F.undefined;

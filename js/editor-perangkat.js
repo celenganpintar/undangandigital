@@ -2,7 +2,7 @@
    Yang bisa berbeda hanya letak, ukuran, putaran, dan tampil/sembunyi. Selisihnya disimpan di unsur itu sendiri: pr = {tab:{…}, lap:{…}}.
    Selama editor terbuka, unsur "dibungkus": membaca x/y/lebar… memberi nilai perangkat yang sedang diatur, menulisnya hanya mengubah perangkat itu.
    Saat disimpan (JSON), nilai HP kembali menjadi nilai utama. */
-var ALAT = 'hp', UKURAN_LAYAR = { 360: [616, 'hp'], 390: [670, 'hp'], 430: [760, 'hp'], 768: [950, 'tab'], 1366: [650, 'lap'] }, NAMA_ALAT = { hp: 'HP', tab: 'Tablet', lap: 'Laptop' };
+var ALAT = 'hp', UKURAN_LAYAR = { 390: [670, 'hp'], 768: [950, 'tab'], 1366: [650, 'lap'] }, NAMA_ALAT = { hp: 'HP', tab: 'Tablet', lap: 'Laptop' };
 var LETAK_H = ['x', 'y', 'dasar', 'lebar', 'rentang', 'rot', 'sembunyi'], LETAK_B = ['x', 'y', 's', 'r', 'lb', 'sembunyi'], SEPASANG = { x: 1, y: 1, dasar: 1 };
 function bungkusUnsur(o, kunci, induk) {
   if (!o || typeof o !== 'object' || o.__bk) return o; var asal = {}, wadah = induk || o; Object.defineProperty(o, '__bk', { value: asal });
@@ -23,8 +23,8 @@ function unsurBeda(b, a) { var n = 0, h = function (o) { if (o && o.pr && o.pr[a
 
 /* ---------- berpindah perangkat */
 Aksi.edLebar = function (b) {
-  var L = +b.dataset.l, a = UKURAN_LAYAR[L][1]; akhiriSunting(); hentiWaktu(); if (E.S) E.S.henti3(); var ganti = a !== ALAT; ALAT = a; E.lebar = L; E.zoom = 1; ukurKanvas(); $('#kv').scrollTo(0, 0); if (ganti) gambarSemua(); tandaiAlat();
-  if (E.S) setTimeout(function () { if (E && E.lebar === L) keKanvas(elHs() || elBlok() || elBag(), !!kyKini().length); }, 80);
+  var L = +b.dataset.l, a = (UKURAN_LAYAR[L] || UKURAN_LAYAR[390])[1]; akhiriSunting(); hentiWaktu(); if (E.S) E.S.henti3(); var ganti = a !== ALAT; ALAT = a; E.lebar = L; E.zoom = 0; ukurKanvas(); $('#kv').scrollTo(0, 0); if (ganti) gambarSemua(); tandaiAlat();
+  if (E.S) setTimeout(function () { if (E && ALAT === a) keKanvas(elHs() || elBlok() || elBag(), !!kyKini().length); }, 80);
 };
 function tandaiAlat() {
   if (!E || !E.ed) return; var w = $('.dvc'); $$('[data-a=edLebar]').forEach(function (b) { var a = UKURAN_LAYAR[b.dataset.l][1]; b.classList.toggle('on', a === ALAT); b.classList.toggle('beda', a !== 'hp' && E.d.bagian.some(function (x) { return unsurBeda(x, a); })); }); if (!w) return; w.hidden = ALAT === 'hp'; if (ALAT === 'hp') return;
