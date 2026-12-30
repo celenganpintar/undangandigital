@@ -1,5 +1,5 @@
 /* editor-alat.js — tampilan editor yang mudah: kepala panel, bilah alat cepat di atas kanvas, panel Teks & Foto, paduan warna/font, dan panduan singkat. */
-function judulPanel(t, ket) { return '<div class="pj"><h2>' + t + '</h2>' + (ket ? '<p>' + ket + '</p>' : '') + '</div>'; }
+function judulPanel(t, ket) { return '<div class="pj"><h2>' + t + '</h2>' + (ket ? '<p class="ket-x">' + ket + '</p>' : '') + '</div>'; }
 function keBagian() { return 'Ditambahkan ke <b>' + Templat.DEF[bg().tipe].label + '</b>'; }
 /* kepala panel pengaturan: tombol kembali + nama yang sedang diubah */
 function kepalaPanel(n, bagian) { return '<div class="ep-kpl"><button type="button" class="tb i t" data-a="' + (bagian ? 'edKeDaftar' : 'edSelesaiHias') + '" aria-label="' + (bagian ? 'Kembali ke daftar halaman' : 'Selesai, kembali') + '">' + ik('kiri') + '</button><h2>' + n + '</h2></div>'; }

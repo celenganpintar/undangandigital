@@ -2,7 +2,7 @@
 /* nama bawaan lama ditampilkan sebagai UnDigi; nama yang diisi admin tetap dipakai */
 function namaApp(n) { return !n || n === 'Undangan Digital' ? 'UnDigi' : n; }
 function merekHtml(n) { n = namaApp(n); return n === 'UnDigi' ? '<div class="logo merek"><img src="ikon/undigi-logo.webp" width="110" height="40" alt="UnDigi"></div>' : '<div class="logo"><img src="ikon/undigi.png" alt=""><span>' + esc(n) + '</span></div>'; }
-var U = CC.util, VERSI = '2.16.0';
+var U = CC.util, VERSI = '2.17.0';
 function esc(v) { return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
