@@ -3,7 +3,7 @@ var Depan = {
   HAL: { beranda: 'Beranda', fitur: 'Fitur', contoh: 'Template', tentang: 'Tentang Kami', kontak: 'Kontak', masuk: 'Masuk' },
   IKON: { orang: 'Orang', link: 'Link', palet: 'Palet warna', pesan: 'Pesan', bunga: 'Kilau', scan: 'Pindai QR', kunci: 'Gembok', musik: 'Musik', gambar: 'Gambar', video: 'Video', hati: 'Hati', kalender: 'Kalender', peta: 'Lokasi', grafik: 'Grafik', hadiah: 'Hadiah', wa: 'WhatsApp', hp: 'HP', amplop: 'Amplop', jam: 'Jam', centang: 'Centang' },
   BAWAAN: {
-    umum: { logo: '', latar: '#F8F4FD', tinta: '#2D183C', aksen: '#721BD0', dua: '#FF4068', font: '', gambar: '', fitur: 1, contoh: 1, tentang: 1, kontak: 1 },
+    umum: { logo: '', latar: '#F6F4F0', tinta: '#2A2B36', aksen: '#7477B0', dua: '#D8A89C', font: '', gambar: '', fitur: 1, contoh: 1, tentang: 1, kontak: 1 },
     beranda: { judul: 'Satu undangan, nama berbeda untuk setiap tamu', sub: 'Rancang undangan digital sendiri, kirim link pribadi lewat WhatsApp, lalu pantau siapa yang akan hadir.', tombol: 'Masuk', tombol2: 'Lihat template', gambar: '' },
     fitur: { judul: 'Dari desain sampai hari acara', sub: 'Semua yang diperlukan ada di satu tempat.', item: [{ ikon: 'orang', judul: 'Link pribadi', ket: 'Setiap tamu mendapat link sendiri dengan namanya di sampul.' }, { ikon: 'palet', judul: 'Desain bebas', ket: 'Geser teks, foto, dan hiasan langsung di layar. Tanpa kode.' }, { ikon: 'bunga', judul: 'Animasi dan 3D', ket: 'Undangan bergerak lembut saat dibuka dan digulir.' }, { ikon: 'pesan', judul: 'RSVP dan ucapan', ket: 'Jawaban hadir dan doa tamu terkumpul otomatis.' }, { ikon: 'kunci', judul: 'Undangan privat', ket: 'Link bisa dikunci ke HP penerimanya saja.' }, { ikon: 'scan', judul: 'Check-in QR', ket: 'Catat tamu yang datang dengan memindai kode.' }] },
     contoh: { judul: 'Pilih gaya, lalu ubah sesuka Anda', sub: 'Ketuk salah satu untuk melihatnya seperti tamu.', bawaan: 1, ukuran: '390x844', lebar: 390, tinggi: 844, item: [] },
@@ -14,7 +14,7 @@ var Depan = {
   TAMU: ['Bapak Ahmad & Keluarga', 'Ibu Rina', 'Sahabat Kuliah', 'Dr. Yusuf & Istri'],
   k: null, hal: '',
   /* pengaturan admin digabung dengan bawaan, jadi isian yang belum pernah diubah tetap terisi */
-  gabung: function (x) { var B = this.BAWAAN, o = {}; x = x && typeof x === 'object' ? x : {}; Object.keys(B).forEach(function (k) { o[k] = Object.assign({}, B[k], x[k]); }); var u = o.umum, lama = { latar: '#E9EEF9', tinta: '#17233D', aksen: '#3F6FCB', dua: '#E06C8A' }; Object.keys(lama).forEach(function (w) { if (String(u[w]).toUpperCase() === lama[w]) u[w] = B.umum[w]; }); return Templat.salin(o); },
+  gabung: function (x) { var B = this.BAWAAN, o = {}; x = x && typeof x === 'object' ? x : {}; Object.keys(B).forEach(function (k) { o[k] = Object.assign({}, B[k], x[k]); }); var u = o.umum, lama = { latar: ['#E9EEF9', '#F8F4FD'], tinta: ['#17233D', '#2D183C'], aksen: ['#3F6FCB', '#721BD0'], dua: ['#E06C8A', '#FF4068'] }; Object.keys(lama).forEach(function (w) { if (lama[w].indexOf(String(u[w]).toUpperCase()) > -1) u[w] = B.umum[w]; }); return Templat.salin(o); },
   adaKontak: function (d, k) { var c = d.kontak; return !!(c.wa || (k || {}).kontak_admin || c.email || c.ig || c.alamat); },
   menu: function (d, k) { return ['beranda', 'fitur', 'contoh', 'tentang', 'kontak'].filter(function (h) { return h === 'beranda' || (d.umum[h] && (h !== 'kontak' || Depan.adaKontak(d, k))); }); },
   img: function (ref, k, alt) { return '<img class="' + k + '" alt="' + esc(alt || '') + '" data-dref="' + esc(ref) + '">'; },

@@ -298,7 +298,7 @@ var Undangan = (function () {
       var a = el('div', 'hs'), g = el('div', 'hs-g'), m = el('div', 'hs-m'), u = el('div', 'hs-u'); a.dataset.h = h.id; gayaHiasan(a, h);
       var q = /^orn:([a-z-]{2,30})$/.exec(h.aset || '');
       if (h.aset === 'teks') { var tx = el('div', 'hs-t', TB(h.tk)); u.appendChild(tx); a.__tx = tx; isiTeks(a, h); }
-      else if (Bentuk.nama(h.aset)) { a.__b = el('div', 'hs-b'); u.appendChild(a.__b); a.__taj = tajam || 1; Bentuk.gaya(a.__b, h, fotoBentuk(a, h)); }
+      else if (Bentuk.nama(h.aset)) { a.__b = el('div', 'hs-b'); u.appendChild(a.__b); a.__taj = tajam || 1; a.hidden = gambarBentuk(a, h); }
       else if (q) u.innerHTML = Ornamen.svg(q[1], h.warna); else if (Media.urai(h.aset)) {
         if (Media.urai(h.aset).f === 'json') { var k = el('div', 'lot'); u.appendChild(k); Promise.all([muatSkrip('vendor/lottie.min.js'), Media.muat(h.aset).then(function (x) { return fetch(x); }).then(function (r) { return r.json(); })]).then(function (r) { if (selesaiSesi || !k.isConnected) return; k.__a = lottie.loadAnimation({ container: k, renderer: 'svg', loop: true, autoplay: !tenang, animationData: r[1] }); rasioHias(a,h); }).catch(function () { }); }
         else { var i = el('img'); i.alt = ''; i.draggable = false;
@@ -329,6 +329,11 @@ var Undangan = (function () {
       var g = warna(c.gw); s.webkitTextStroke = g && c.gt ? angka(c.gt, 0, 6, 1) + 'px ' + g : ''; s.paintOrder = g ? 'stroke fill' : ''; var l = gayaLatarTeks(e, c); s.width = l && !c.penuh ? 'fit-content' : ''; s.marginInline = r === 'center' ? 'auto' : r === 'left' ? '0 auto' : 'auto 0';
     }
     function fotoBentuk(a, h) { return function (ref, z) { var r = foto(ref); if (!r) return null; var i = el('img'); i.alt = ''; i.draggable = false; if (/^contoh:/.test(r)) i.src = Templat.ilustrasi(r.slice(7), S.d.tema.warna); else Media.gambar(i, r, Media.lebar(480 * (a.__taj || 1) * z * angka(h.lebar, 3, 200, 30) / 100), true); return i; }; }
+    /* bingkai berperan (v2.19): diisi foto pelanggan. Tanpa foto, contohnya hanya tampil di editor dan pratinjau template. */
+    function gambarBentuk(a, h) {
+      var q = Templat.isiPeran(h, S.d), sm = !!h.sembunyi; Bentuk.gaya(a.__b, q || h, fotoBentuk(a, h)); if (!h.fp) { if (a.__b.dataset.fp) delete a.__b.dataset.fp; return sm; }
+      if (edit && !o.mini) a.__b.dataset.fp = (!q && o.pelanggan ? 'Contoh · ' : '') + Templat.namaPeran(h.fp, o.jenis); return sm || !q && !edit && !o.contoh && !o.contohFoto;
+    }
     /* poros goyang/putar: titik di gambar (0–100%) yang diam saat gambar bergerak */
     function gayaPoros(u, ul) { var s = u.style, x = ul.px, y = ul.py; s.transformOrigin = x === undefined && y === undefined ? '' : angka(x, 0, 100, 50) + '% ' + angka(y, 0, 100, 50) + '%'; if (ul.k !== undefined && ul.k !== '') { var k = angka(ul.k, .1, 10, 1); s.setProperty('--ua', 2.2 * k + 'deg'); s.setProperty('--uk', k); } else { s.removeProperty('--ua'); s.removeProperty('--uk'); } }
     S.gayaPoros = function (a) { if (a && a.__u) gayaPoros(a.__u, (a.__h || {}).ulang || {}); };
@@ -343,7 +348,7 @@ var Undangan = (function () {
       var svg = u.querySelector('svg');
       if (svg) svg.setAttribute('preserveAspectRatio',t ? 'none' : 'xMidYMid meet');
     }
-    function gayaHiasan(a, h) { rasioHias(a,h); if (a.__tx) isiTeks(a, h); var fl = Bentuk.saring(h.flt); if (fl) a.style.setProperty('--flt', fl); else a.style.removeProperty('--flt'); if (a.__b && Bentuk.nama(h.aset)) Bentuk.gaya(a.__b, h, fotoBentuk(a, h)); var s = a.style; s.left = angka(h.x, -900, 900, 0) + '%'; s.width = angka(h.lebar, 1, 200, 30) + '%'; var y = 'calc(var(--w) * ' + angka(h.y, -100, 900, 0) / 100 + ')'; s.top = h.dasar ? 'auto' : y; s.bottom = h.dasar ? 'calc(var(--w) * ' + (angka(h.y, -100, 900, 0) / 100 - .5) + ')' : 'auto'; s.opacity = angka(h.op, 0, 100, 100) / 100; s.transform = 'rotate(' + angka(h.rot, -360, 360, 0) + 'deg)' + (h.balik ? ' scaleX(-1)' : ''); a.hidden = !!h.sembunyi; }
+    function gayaHiasan(a, h) { rasioHias(a,h); if (a.__tx) isiTeks(a, h); var fl = Bentuk.saring(h.flt); if (fl) a.style.setProperty('--flt', fl); else a.style.removeProperty('--flt'); var smb = a.__b && Bentuk.nama(h.aset) ? gambarBentuk(a, h) : !!h.sembunyi, s = a.style; s.left = angka(h.x, -900, 900, 0) + '%'; s.width = angka(h.lebar, 1, 200, 30) + '%'; var y = 'calc(var(--w) * ' + angka(h.y, -100, 900, 0) / 100 + ')'; s.top = h.dasar ? 'auto' : y; s.bottom = h.dasar ? 'calc(var(--w) * ' + (angka(h.y, -100, 900, 0) / 100 - .5) + ')' : 'auto'; s.opacity = angka(h.op, 0, 100, 100) / 100; s.transform = 'rotate(' + angka(h.rot, -360, 360, 0) + 'deg)' + (h.balik ? ' scaleX(-1)' : ''); a.hidden = smb; }
 
     function bagian(b, i) {
       clearInterval(S.tmr[b.id]); clearInterval(S.tmr['l' + b.id]);
@@ -500,7 +505,7 @@ var Undangan = (function () {
       var P = J.P, n = P.length, w = {}, i, a, z, u; if (ulang && n > 1) dt %= J.ulang; if (n > 1 && dt > J.T && ulang) { a = P[n - 1]; z = P[0]; u = (dt - J.T) / P[0].d; i = 0; if (Math.abs(a.L - z.L) > 1) cepat = true; }
       else { i = n - 1; for (var q = 0; q < n; q++) if (dt < J.J[q].c) { i = q; break; } z = P[i]; a = P[i - 1]; u = i && dt < J.J[i].b ? (dt - J.J[i].a) / z.d : 1; }
       if (u >= 1 || !a) { w[z.id] = 1; return { x: z.x, y: z.y, D: z.D, L: z.L, F: z.f, w: w, i: i, u: 1, f: 1 }; }
-      w[a.id] = Math.max(0, 1 - u / .4); w[z.id] = Math.max(w[z.id] || 0, (u - .6) / .4, 0); w['>'] = [a.id, z.id]; if (z.g && i && !cepat) { w[a.id] = Math.max(0, Math.min(1, (.97 - u) / .22)); w[z.id] = Math.min(1, u / .15); }
+      w[a.id] = Math.max(0, 1 - u / .4); w[z.id] = Math.max(w[z.id] || 0, (u - .6) / .4, 0); w['>'] = [a.id, z.id]; if ((z.g || a.sl) && i && !cepat) { w[a.id] = Math.max(0, Math.min(1, (.97 - u) / .22)); w[z.id] = Math.min(1, u / .15); }
       /* menembus ke ruang lain: gambar lama membesar melewati kamera, gambar baru sudah terlihat mendekat dari jauh */
       if (!cepat && z.L > a.L + 1) { w[a.id] = Math.max(0, Math.min(1, (.92 - u) / .37)); w[z.id] = Math.min(1, u / .35); } else if (!cepat && z.L < a.L - 1) { w[a.id] = Math.max(0, Math.min(1, (.62 - u) / .4)); w[z.id] = Math.max(0, Math.min(1, (u - .12) / .4)); }
       if (cepat) { var y = u < .5 ? a : z; w[a.id] = u < .5 ? 1 : 0; w[z.id] = u < .5 ? 0 : 1; return { x: y.x, y: y.y, D: y.D, L: y.L, F: y.f, w: w, i: i, u: u, f: Math.min(1, Math.abs(u - .5) / .3) }; }

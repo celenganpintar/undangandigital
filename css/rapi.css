@@ -3,7 +3,7 @@
 /* teks penjelas disembunyikan; isinya tetap ada di halaman */
 .ket-x{display:none!important}
 .hadir-r{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
-.hadir-r span{font-size:13px;font-weight:600;color:var(--redup);background:rgba(255,255,255,.75);border:1px solid var(--garis);border-radius:99px;padding:4px 12px;overflow-wrap:anywhere}
+.hadir-r span{font-size:13px;font-weight:600;color:var(--redup);background:#FEFDFB;border:1px solid var(--garis);border-radius:99px;padding:4px 12px;overflow-wrap:anywhere}
 
 /* kartu lebih ringkas */
 .ang{padding:12px 16px}
@@ -18,7 +18,7 @@
 .pv-pilih{font-weight:600}
 
 /* ---------- menu samping laptop */
-.ciut-tb{align-self:flex-end;flex:none;width:32px;height:28px;border:1px solid var(--garis);border-radius:10px;background:rgba(255,255,255,.7);color:var(--redup);cursor:pointer;font-size:15px;line-height:1}
+.ciut-tb{align-self:flex-end;flex:none;width:32px;height:28px;border:1px solid var(--garis);border-radius:10px;background:#FEFDFB;color:var(--redup);cursor:pointer;font-size:15px;line-height:1}
 @media (min-width:781px){
   .rangka.ciut{grid-template-columns:92px minmax(0,1fr)}
   .rangka.ciut .sisi{padding-left:8px;padding-right:8px;align-items:stretch;overflow-x:hidden}
@@ -35,24 +35,20 @@
 .judul-kecil{display:none}
 @media (max-width:780px){
   .ciut-tb{display:none}
-  .nav-hp,.nav-hp.kecil{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:430px;margin:0 auto;padding:5px;border:1px solid rgba(255,255,255,.9);border-radius:999px;background:rgba(255,255,255,.93);box-shadow:0 8px 26px rgba(83,49,103,.18),0 0 0 1px rgba(114,27,208,.07);transition:max-width .24s ease}
+  .nav-hp,.nav-hp.kecil{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:430px;margin:0 auto;padding:5px;border:1px solid rgba(255,255,255,.9);border-radius:999px;background:#FEFDFB;box-shadow:0 8px 26px rgba(60,57,70,.18),0 0 0 1px rgba(60,57,70,.07)}
   .nav-hp a,.nav-hp button{position:relative;z-index:1;min-height:44px;gap:1px;padding:4px 1px;border-radius:999px;font-size:10.5px;min-width:0}
   .nav-hp .ik{width:20px;height:20px}
   .nav-hp .on{background:none}
-  .nav-hp i.ind{position:absolute;left:0;top:5px;bottom:5px;width:0;border-radius:999px;background:rgba(236,223,255,.95);opacity:0;pointer-events:none;transform-origin:center}
+  .nav-hp i.ind{position:absolute;left:0;top:5px;bottom:5px;width:0;border-radius:999px;background:var(--aks);opacity:0;pointer-events:none;transform-origin:center}
   .nav-hp.kecil{max-width:272px}
   .nav-hp.kecil a,.nav-hp.kecil button{font-size:0;gap:0;min-height:40px}
-  .judul-kecil{display:block;position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;translate:-50% 0;max-width:72vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:6px 16px;border-radius:99px;background:rgba(255,255,255,.94);border:1px solid var(--rim);box-shadow:0 5px 18px rgba(83,49,103,.14);font-size:13.5px;font-weight:600;color:var(--tinta);z-index:30;opacity:0;pointer-events:none;transition:opacity .18s}
+  .judul-kecil{display:block;position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;translate:-50% 0;max-width:72vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:6px 16px;border-radius:99px;background:#FEFDFB;border:1px solid var(--rim);box-shadow:0 5px 18px rgba(60,57,70,.14);font-size:13.5px;font-weight:600;color:var(--tinta);z-index:30;opacity:0;pointer-events:none;transition:opacity .18s}
   .judul-kecil.tampil{opacity:1}
   .konten{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   .ang{padding:10px 13px}
   .ang b{font-size:22px}
   .und-k .mini{width:min(38%,124px);font-size:12.5px}
 }
-@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-  @media (max-width:780px){.nav-hp,.nav-hp.kecil{background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}}
-}
-@media (prefers-reduced-transparency:reduce){.nav-hp,.nav-hp.kecil{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media (prefers-reduced-motion:reduce){.nav-hp,.judul-kecil{transition:none!important}}
 
 /* ---------- editor laptop */

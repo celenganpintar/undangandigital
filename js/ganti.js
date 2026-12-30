@@ -25,7 +25,7 @@ function gantiGambar(L, ref) {
   var x = E; if (!L.length || !x) return Promise.resolve(); return Promise.all([batasGambar(L[0].h.aset), batasGambar(ref)]).then(function (r) { if (E !== x) return; catat(); pasangGanti(L, ref, r[0], r[1]); selesaiGanti(L.map(function (o) { return o.b.id; })); toast(L.length > 1 ? 'Diganti di ' + L.length + ' tempat' : 'Gambar diganti', '', 'Urungkan', Aksi.edUndo); });
 }
 function pasangGanti(L, ref, A, B) {
-  var alat = ALAT; ALAT = 'hp'; try { L.forEach(function (o) { var h = o.h, s = elBag(o.b.id), e = s && s.querySelector('.hs[data-h="' + h.id + '"]'); if (Bentuk.nama(h.aset)) { h.bt = h.bt || {}; h.bt.foto = ref; } else { if (e && Media.urai(h.aset) || /^orn:/.test(h.aset)) pasPengganti(h, e, s.clientWidth, s.clientHeight, A, B); h.aset = ref; delete h.warna; } h.sg = E.id; }); } finally { ALAT = alat; }
+  var alat = ALAT; ALAT = 'hp'; try { L.forEach(function (o) { var h = o.h, s = elBag(o.b.id), e = s && s.querySelector('.hs[data-h="' + h.id + '"]'); if (Bentuk.nama(h.aset)) { BingkaiFoto.lepas(h, E.d); h.bt = BingkaiFoto.pasang(h.bt || {}, ref); } else { if (e && Media.urai(h.aset) || /^orn:/.test(h.aset)) pasPengganti(h, e, s.clientWidth, s.clientHeight, A, B); h.aset = ref; delete h.warna; } h.sg = E.id; }); } finally { ALAT = alat; }
 }
 function selesaiGanti(ids) { ids.filter(function (i, n) { return ids.indexOf(i) === n; }).forEach(function (i) { gambarBagian(i); }); gambarKiri(); gambarKanan(); berubah(); }
 

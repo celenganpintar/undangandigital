@@ -19,7 +19,7 @@ CC.bersihAcara = function (jenis, x) {
   (jenis.skema || []).forEach(function (s) {
     var v = A[s.k];
     if (s.tipe === 'foto') v = CC.refGambar(v); else if (s.tipe === 'tanggal') v = CC.util.tanggalSah(v) ? v : ''; else if (s.tipe === 'jam') v = /^([01]?\d|2[0-3])[:.][0-5]\d$/.test(v || '') ? String(v).replace('.', ':') : ''; else v = T(v, s.tipe === 'paragraf' || s.tipe === 'tautan' ? 1000 : 200);
-    if (v) o.acara[s.k] = v;
+    if (v) o.acara[s.k] = v; if (s.tipe === 'foto' && CC.refGambar(A[s.k + '_png'])) o.acara[s.k + '_png'] = A[s.k + '_png'];      // foto yang sama tanpa latar (v2.19)
   });
   ['zona', 'zona_resepsi'].forEach(function (k) { if (k === 'zona' || CC.nikah(jenis)) o.acara[k] = CC.ZONA.indexOf(A[k]) > -1 ? A[k] : k === 'zona' ? 'WITA' : o.acara.zona; });
   if (CC.nikah(jenis)) { o.acara.nama_akad = T(A.nama_akad, 60) || 'Akad Nikah'; o.acara.nama_resepsi = T(A.nama_resepsi, 60) || 'Resepsi'; var d = x.ada || {}; o.ada = { akad: d.akad === undefined || Number(d.akad) ? 1 : 0, resepsi: d.resepsi === undefined || Number(d.resepsi) ? 1 : 0 }; if (!o.ada.akad && !o.ada.resepsi) o.ada.akad = 1; }
@@ -56,7 +56,7 @@ CC.lingkup = function (jenis, data, tujuan, varian) {
     if (E.indexOf('RESEPSI') < 0) delete A.nama_resepsi; if (E.indexOf('AKAD') < 0) delete A.nama_akad;
     data.susunan = data.susunan.filter(function (x) { return !x.acara || E.indexOf(x.acara) > -1; }); data.ada = { akad: E.indexOf('AKAD') > -1 ? 1 : 0, resepsi: E.indexOf('RESEPSI') > -1 ? 1 : 0 };
   }
-  if (varian === 'tanpa' || data.foto === 'tanpa') { (jenis.skema || []).forEach(function (s) { if (s.tipe === 'foto') delete A[s.k]; }); data.galeri = []; data.cerita.forEach(function (c) { c.foto = ''; }); }
+  if (varian === 'tanpa' || data.foto === 'tanpa') { (jenis.skema || []).forEach(function (s) { if (s.tipe === 'foto') { delete A[s.k]; delete A[s.k + '_png']; } }); data.galeri = []; data.cerita.forEach(function (c) { c.foto = ''; }); }
   var u = daftar[0] || {}; ['judul', 'tanggal', 'jam', 'jam_selesai', 'zona', 'tempat', 'alamat', 'peta'].forEach(function (k) { A['acara_aktif_' + k] = u[k] || ''; });
   if (daftar.length > 1) A.acara_aktif_judul = daftar.map(function (x) { return x.judul; }).join(' & ');
   delete data.lewati; return { acara: A, data: data, daftar: daftar, aktif: E };
@@ -70,7 +70,7 @@ CC.kelengkapan = function (jenis, data) {
     W('panggilan_pria', 'Nama panggilan pria', ada('panggilan_pria'), 1); W('nama_pria', 'Nama lengkap pria', ada('nama_pria'), 1); W('panggilan_wanita', 'Nama panggilan wanita', ada('panggilan_wanita'), 1); W('nama_wanita', 'Nama lengkap wanita', ada('nama_wanita'), 1); W('ortu', 'Nama orang tua', ada('ortu_pria') && ada('ortu_wanita'), 1, 'ortu');
     CC.acaraTujuan(jenis, data, 'GABUNGAN').forEach(function (e) { var r = CC.rincianAcara(jenis, data, e); W(CC.KOLOM_ACARA[e].tanggal, 'Tanggal ' + r.judul, CC.util.tanggalSah(r.tanggal), 2); W(CC.KOLOM_ACARA[e].jam, 'Jam ' + r.judul, r.jam, 2); W(CC.KOLOM_ACARA[e].tempat, 'Tempat ' + r.judul, r.tempat, 2); });
   } else (jenis.skema || []).forEach(function (s) { if (s.wajib && s.tipe !== 'foto') W(s.k, s.label, ada(s.k), /^(tanggal|jam|jam_selesai|tempat|alamat|peta)$/.test(s.k) ? 2 : 1); });
-  W('foto_utama', 'Foto', data.foto === 'tanpa' || ada('foto_utama') || ada('foto_pria') || ada('foto_wanita'), 3, 'foto'); W('galeri', 'Galeri', data.foto === 'tanpa' || data.galeri.length, 3, 'galeri');
+  W('foto_utama', 'Foto', data.foto === 'tanpa' || ada('foto_utama') || ada('foto_pria') || ada('foto_wanita') || Object.keys(A).some(function (k) { return /^foto_\w+_png$/.test(k) && A[k]; }), 3, 'foto'); W('galeri', 'Galeri', data.foto === 'tanpa' || data.galeri.length, 3, 'galeri');
   W('cerita', nk ? 'Cerita cinta' : 'Cerita', data.cerita.length, 4, 'cerita'); W('rekening', 'Amplop digital', data.rekening.length || data.alamat_kado, 4, 'hadiah');
   var n = L.filter(function (x) { return x.ok; }).length; return { persen: Math.round(n / L.length * 100), kurang: L.filter(function (x) { return !x.ok; }), jumlah: L.length };
 };
@@ -103,8 +103,15 @@ CC.rakit = function (dasar, jenis, data, o) {
   });
   /* satu kata yang sangat panjang pada nama panggilan: hurufnya diperkecil supaya tidak terpenggal di tengah kata */
   if (CC.nikah(jenis)) { var pjg = [L.acara.panggilan_pria, L.acara.panggilan_wanita].join(' ').split(/[\s-]+/).reduce(function (m, k) { return Math.max(m, k.length); }, 0), kecil = Math.max(.6, 12 / pjg); if (kecil < 1) d.bagian.forEach(function (b) { if (!/^(sampul|utama|penutup)$/.test(b.tipe)) return; b.gaya = b.gaya && typeof b.gaya === 'object' ? b.gaya : {}; b.gaya.skala = Math.max(.6, (Number(b.gaya.skala) || 1) * kecil); }); }
-  delete d.kustom; CC.terapkanUbahan(d, o.ubahan); return d;
+  delete d.kustom; CC.terapkanUbahan(d, o.ubahan); CC.siapPeran(d, D, o.varian === 'tanpa' || D.foto === 'tanpa'); return d;
 };
+
+/* ---------- bingkai berperan (v2.19) */
+CC.bingkaiPeran = function (d) { var L = []; ((d && d.bagian) || []).forEach(function (b) { (b.hiasan || []).forEach(function (h) { if (h && h.fp && /^btk:/.test(h.aset || '')) L.push(h); }); }); return L; };
+/* foto galeri ikut dibawa walau halaman galerinya tidak ada; undangan tanpa foto menyembunyikan bingkainya */
+CC.siapPeran = function (d, data, tanpa) { CC.bingkaiPeran(d).forEach(function (h) { var m = /^galeri_(\d{1,2})$/.exec(h.fp); if (tanpa) h.sembunyi = 1; else if (m && data.galeri[m[1] - 1]) d.acara[h.fp] = data.galeri[m[1] - 1]; }); };
+/* untuk tamu: bingkai yang fotonya tidak diisi disembunyikan, dan foto contohnya tidak ikut dikirim */
+CC.peranBuang = function (d) { CC.bingkaiPeran(d).forEach(function (h) { if (h.bt && typeof h.bt === 'object') { if (Templat.isiPeran(h, d)) h.bt.foto = Templat.refPeran(h.fp, d.acara, Templat.galeriDi(d)).ref; else { delete h.bt.foto; h.sembunyi = 1; } } else if (!Templat.isiPeran(h, d)) h.sembunyi = 1; }); return d; };
 
 /* ---------- penyesuaian pelanggan. Kunci: "<id bagian>/h:<id hiasan>" atau "<id bagian>/k:<nama blok>"; template AI memakai data-id langsung.
    x, y = geseran dalam persen lebar layar; s = pengali ukuran; aset = gambar pengganti; sembunyi = 1 */
@@ -116,7 +123,7 @@ CC.kelompok = function (t) { return t === 'GABUNGAN' ? 'GABUNGAN' : 'TERPISAH'; 
 CC.elemenDesain = function (d, izin) {
   izin = izin || {}; var L = [];
   d.bagian.forEach(function (b) {
-    var tiga = b.kam && b.kam.on; (b.hiasan || []).forEach(function (h) { var id = b.id + '/h:' + h.id, tk = h.aset === 'teks', latar = !tk && Number(h.lebar) >= 95, z = Array.isArray(izin[id]) ? izin[id] : latar || (tiga && !tk && !h.slot) || h.peran && h.peran.p ? [] : tk ? ['move', 'fontSize', 'hide'] : ['move', 'resize', 'hide'].concat(/^drv:/.test(h.aset || '') ? ['replace'] : []); L.push({ id: id, bagian: b.tipe, jenis: tk ? 'teks' : 'gambar', nama: h.slot || (tk ? CC.util.teks(h.tk, 40) : 'Hiasan'), izin: z }); });
+    var tiga = b.kam && b.kam.on; (b.hiasan || []).forEach(function (h) { var id = b.id + '/h:' + h.id, tk = h.aset === 'teks', latar = !tk && Number(h.lebar) >= 95, btk = /^btk:/.test(h.aset || ''), z = Array.isArray(izin[id]) ? izin[id] : btk ? (h.kunci || latar || tiga ? ['replace'] : ['move', 'resize', 'hide', 'replace']) : latar || (tiga && !tk && !h.slot) || h.peran && h.peran.p ? [] : tk ? ['move', 'fontSize', 'hide'] : ['move', 'resize', 'hide'].concat(/^drv:/.test(h.aset || '') ? ['replace'] : []); L.push({ id: id, bagian: b.tipe, jenis: tk ? 'teks' : 'gambar', nama: h.slot || (tk ? CC.util.teks(h.tk, 40) : 'Hiasan'), izin: z }); });
     var k = b.id + '/k:*'; L.push({ id: k, bagian: b.tipe, jenis: 'blok', nama: 'Isi bagian', izin: Array.isArray(izin[k]) ? izin[k] : ['move', 'fontSize', 'resize', 'hide'] });
   }); return L;
 };
@@ -137,11 +144,15 @@ CC.bersihUbahan = function (dasar, ubah) {
       else if (k === 's') { var s = n(k, B.sMin, B.sMaks); if (s !== 1 && z.indexOf('resize') < 0 && z.indexOf('fontSize') < 0) tolak('Ukuran elemen ini dikunci oleh admin.'); if (s !== 1) x.s = s; }
       else if (k === 'aset') { if (!u.aset) return; if (z.indexOf('replace') < 0) tolak('Gambar ini tidak boleh diganti.'); if (!CC.refGambar(u.aset)) throw CC.galat('VALIDASI', 'Gambar pengganti tidak valid.'); x.aset = u.aset; }
       else if (k === 'sembunyi') { if (!Number(u.sembunyi)) return; if (z.indexOf('hide') < 0) tolak('Elemen ini tidak boleh disembunyikan.'); x.sembunyi = 1; }
+      else if (k === 'fz' || k === 'fx' || k === 'fy') { if (z.indexOf('replace') < 0) tolak('Foto ini tidak boleh diubah.'); x[k] = k === 'fz' ? n(k, .1, 6) : n(k, -400, 400); }
+      else if (k === 'fr') { if (z.indexOf('replace') < 0) tolak('Foto ini tidak boleh diubah.'); if (CC.refGambar(u.fr)) x.fr = u.fr; }
       else tolak('Perubahan "' + CC.util.teks(k, 30) + '" tidak tersedia untuk pelanggan.');
     });
     if (Object.keys(x).length) o[id] = x;
   }); return o;
 };
+/* bingkai foto: bentuk dan letaknya tetap, hanya foto di dalamnya yang diganti atau diatur */
+CC.fotoBingkai = function (t, u) { if (!u.aset && u.fz === undefined && u.fx === undefined && u.fy === undefined) return; var b = t.bt = t.bt && typeof t.bt === 'object' ? t.bt : {}; if (u.aset) { b.foto = u.aset; delete t.fp; } if (u.fr) b.utk = u.fr; ['z', 'px', 'py', 'ox', 'oy', 'utuh'].forEach(function (k) { delete b[k]; }); if (u.fz !== undefined) b.z = u.fz; if (u.fx !== undefined) b.ox = u.fx; if (u.fy !== undefined) b.oy = u.fy; };
 CC.terapkanUbahan = function (d, ubah) {
   var N = function (v, a) { v = Number(v); return isFinite(v) ? v : a; };
   var blok = function (p, u) { if (u.x) p.x = N(p.x, 0) + u.x; if (u.y) p.y = N(p.y, 0) + u.y; if (u.s) p.s = N(p.s, 1) * u.s; if (u.sembunyi) p.sembunyi = 1; };
@@ -153,7 +164,7 @@ CC.terapkanUbahan = function (d, ubah) {
   Object.keys(ubah || {}).forEach(function (id) {
     var m = /^([\w-]+)\/([hk]):([\w-]+)$/.exec(id), u = ubah[id], b = m && d.bagian.filter(function (x) { return x.id === m[1]; })[0], t, P; if (!b) return;
     if (m[2] === 'k') { b.blok = b.blok && typeof b.blok === 'object' ? b.blok : {}; t = b.blok[m[3]] = b.blok[m[3]] || {}; blok(t, u); }
-    else { t = (b.hiasan || []).filter(function (h) { return h.id === m[3]; })[0]; if (!t) return; var tk = t.aset === 'teks'; if (tk && u.s) { t.ts = t.ts || {}; t.ts.uk = N(t.ts.uk, 7) * u.s; } hias(t, u, tk, t.dasar); if (u.aset) t.aset = u.aset; }
+    else { t = (b.hiasan || []).filter(function (h) { return h.id === m[3]; })[0]; if (!t) return; var tk = t.aset === 'teks'; if (tk && u.s) { t.ts = t.ts || {}; t.ts.uk = N(t.ts.uk, 7) * u.s; } hias(t, u, tk, t.dasar); if (/^btk:/.test(t.aset || '')) CC.fotoBingkai(t, u); else if (u.aset) t.aset = u.aset; }
     P = t.pr && typeof t.pr === 'object' ? t.pr : {}; Object.keys(P).forEach(function (k) { if (!P[k] || typeof P[k] !== 'object') return; if (m[2] === 'k') blok(P[k], u); else hias(P[k], u, t.aset === 'teks', P[k].dasar === undefined ? t.dasar : P[k].dasar); });
   }); return d;
 };

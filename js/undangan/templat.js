@@ -111,6 +111,23 @@ var Templat = (function () {
     return d;
   }
   function kosong(jenis) { var d = buat('zaitun', jenis); d.tema = { templat: '', warna: { latar: '#FFFFFF', utama: '#2B2B2B', aksen: '#8A6D3B', teks: '#4A4A4A', kartu: '#F6F6F4' }, font: { judul: 'Playfair Display', isi: 'Nunito', tulis: 'Great Vibes' }, buka: 'pudar', partikel: '', bentuk: 'lembut', anim: { teks: 'pudar', foto: 'naik', d: 1, kuat: 1, ulang: 0 } }; d.musik.aset = ''; d.bagian = ['sampul', 'utama', 'lokasi', 'rsvp', 'ucapan', 'penutup'].map(function (t) { return bagianBaru(t, jenis, null, 0); }); d.bagian[0].varian = 'tengah'; d.bagian[1].varian = 'teks'; return d; }
+  /* ---------- peran foto (v2.19). h.fp = kolom data yang mengisi bingkai: foto_pria, foto_pria_png (tanpa latar), foto_utama, galeri_1, dan seterusnya.
+     h.bt.foto tetap foto contoh dari pembuat template. bt.utk = foto yang dipakai saat letak di dalam bingkai diatur; foto lain mulai dari letak pas. */
+  function refPeran(fp, A, G) {
+    var sah = function (v) { return typeof v === 'string' && /^drv:/.test(v) ? v : ''; }, m = /^galeri_(\d{1,2})$/.exec(fp || ''), r; A = A || {}; if (!fp) return null;
+    if (m) { r = sah((Array.isArray(G) ? G : [])[m[1] - 1]) || sah(A[fp]); return r ? { ref: r, png: 0 } : null; }
+    r = sah(A[fp]); if (r) return { ref: r, png: /_png$/.test(fp) ? 1 : 0 }; r = /_png$/.test(fp) ? sah(A[fp.slice(0, -4)]) : ''; return r ? { ref: r, png: 0, ganti: 1 } : null;
+  }
+  function galeriDi(d) { var b = (d && d.bagian || []).filter(function (x) { return x.tipe === 'galeri'; })[0]; return b && b.isi && b.isi.foto || []; }
+  /* wujud bingkai setelah diisi foto pelanggan; null bila fotonya belum ada */
+  function isiPeran(h, d) {
+    var q = h && h.fp && /^btk:/.test(h.aset || '') ? refPeran(h.fp, d && d.acara, galeriDi(d)) : null, bt; if (!q) return null; bt = Object.assign({}, h.bt || {}); 
+    if (bt.utk !== q.ref) { ['z', 'px', 'py', 'ox', 'oy', 'utuh'].forEach(function (k) { delete bt[k]; }); if (q.png) bt.utuh = 1; } bt.foto = q.ref; return { id: h.id, aset: h.aset, lebar: h.lebar, rentang: h.rentang, bt: bt };
+  }
+  var NAMA_PERAN = { foto_pria: 'Pria', foto_wanita: 'Wanita', foto_utama: 'Berdua' };
+  function namaPeran(fp, jenis) { var m = /^galeri_(\d+)$/.exec(fp || ''), k = String(fp || '').replace(/_png$/, ''), s; if (!fp) return ''; if (m) return 'Galeri ' + m[1]; s = (jenis && jenis.skema || []).filter(function (x) { return x.k === k; })[0]; return ((!jenis || jenis.id === 'pernikahan') && NAMA_PERAN[k] || s && s.label || 'Foto') + (/_png$/.test(fp) ? ' · tanpa latar' : ''); }
+  function daftarPeran(jenis) { var L = []; (jenis && jenis.skema || []).filter(function (s) { return s.tipe === 'foto'; }).forEach(function (s) { L.push(s.k, s.k + '_png'); }); return L; }
+
   /* contoh untuk pratinjau galeri template; tokoh fiktif */
   var CONTOH = { zona: 'WITA', panggilan_pria: 'Raka', nama_pria: 'Raka Aditya Pratama', ortu_pria: 'Bapak Surya Pratama & Ibu Lestari', foto_pria: 'contoh:pria', panggilan_wanita: 'Nadia', nama_wanita: 'Nadia Kirana Putri', ortu_wanita: 'Bapak Hendra Wijaya & Ibu Ratna', foto_wanita: 'contoh:wanita', foto_utama: 'contoh:berdua', tanggal: '2027-08-14', jam: '09:00', jam_selesai: '10:30', tempat: 'Masjid Al-Hikmah', alamat: 'Jl. Melati No. 12, Makassar', peta: '', tanggal_resepsi: '2027-08-14', jam_resepsi: '11:00', jam_resepsi_selesai: '14:00', tempat_resepsi: 'Taman Anggrek', alamat_resepsi: 'Jl. Kenanga No. 8, Makassar', panggilan_anak: 'Bima', nama_anak: 'Bima Arya Saputra', ortu: 'Bapak Arif & Ibu Dewi', tanggal_lahir: '2027-07-20', panggilan: 'Alya', nama: 'Alya Ramadhani', usia: '17' };
   function denganContoh(d) { d = salin(d); d.acara = Object.assign({}, CONTOH); d.bagian.forEach(function (b) { if (b.tipe === 'galeri') b.isi.foto = ['contoh:1', 'contoh:2', 'contoh:3', 'contoh:4', 'contoh:5']; if (b.tipe === 'amplop') b.isi.item = [{ bank: 'Bank Contoh', nomor: '0000 1111 2222', nama: 'Nadia Kirana Putri' }]; }); return d; }
@@ -132,5 +149,5 @@ var Templat = (function () {
   /* kanvas HP: lebar, tinggi layar saat bilah browser masih tampil (sampul), dan tinggi layar penuh (isi). Desain lama yang proporsinya pernah dikunci tetap memakai ukurannya sendiri. */
   var KANVAS_HP = { 360: [616, 800], 390: [670, 844], 430: [760, 932] };
   function acuanHP(d) { var p = d && d.tema && d.tema.proporsiHP, u = p && KANVAS_HP[p.w]; if (u && u.indexOf(p.h) > -1) return { w: p.w, s: p.h, f: p.h, patok: p.posisi === 'atas' ? 0 : p.posisi === 'bawah' ? 1 : .5, lama: 1 }; return { w: 390, s: 670, f: 844, patok: .5 }; }
-  return { acuanHP: acuanHP, KANVAS_HP: KANVAS_HP, ruas: ruas, DEF: DEF, KOM: KOM, TEMA: TEMA, buat: buat, kosong: kosong, bagianBaru: bagianBaru, denganContoh: denganContoh, ilustrasi: ilustrasi, id: id, salin: salin, hiasanBaru: function (aset) { var h = H('', 35, 20, 30); h.aset = aset; h.id = 'h' + id(); h.masuk = { p: 'membesar', d: 1, j: 0 }; h.depan = 1; return h; } };
+  return { refPeran: refPeran, galeriDi: galeriDi, isiPeran: isiPeran, namaPeran: namaPeran, daftarPeran: daftarPeran, acuanHP: acuanHP, KANVAS_HP: KANVAS_HP, ruas: ruas, DEF: DEF, KOM: KOM, TEMA: TEMA, buat: buat, kosong: kosong, bagianBaru: bagianBaru, denganContoh: denganContoh, ilustrasi: ilustrasi, id: id, salin: salin, hiasanBaru: function (aset) { var h = H('', 35, 20, 30); h.aset = aset; h.id = 'h' + id(); h.masuk = { p: 'membesar', d: 1, j: 0 }; h.depan = 1; return h; } };
 })();

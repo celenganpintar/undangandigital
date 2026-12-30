@@ -24,7 +24,7 @@ var Jaringan = {
     return this.kirim({ action: action, token: o.token || '', payload: payload || {} }, o.baca, o.batas, o.sekali).then(function (r) { if (r.ok) return r.data; var e = new Error(r.error.message); e.code = r.error.code; e.fields = r.error.fields; throw e; });
   }
 };
-function muatSkrip(u) { muatSkrip.c = muatSkrip.c || {}; return muatSkrip.c[u] || (muatSkrip.c[u] = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = KONFIG.AKAR + u + (/^js\//.test(u) ? '?v=2.18.0' : ''); s.onload = ok; s.onerror = function () { delete muatSkrip.c[u]; no(new Error('Gagal memuat ' + u)); }; document.head.appendChild(s); })); }
+function muatSkrip(u) { muatSkrip.c = muatSkrip.c || {}; return muatSkrip.c[u] || (muatSkrip.c[u] = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = KONFIG.AKAR + u + (/^js\//.test(u) ? '?v=2.19.0' : ''); s.onload = ok; s.onerror = function () { delete muatSkrip.c[u]; no(new Error('Gagal memuat ' + u)); }; document.head.appendChild(s); })); }
 
 /* ---- Media: foto, gambar bergerak, musik, dan font. ref = 'drv:<id berkas>:<format>:<bergerak 0/1>' */
 var Media = {

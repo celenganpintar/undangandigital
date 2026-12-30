@@ -283,3 +283,7 @@ html.geser .edit [data-k]{pointer-events:auto}html.geser .edit .hs{touch-action:
 .gerak-pil[hidden]{display:none}
 .gerak-pil button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:8px;font:500 13px/1.2 system-ui,sans-serif;color:#222;cursor:pointer}
 .gerak-pil button[aria-pressed=true]{background:#E8EEF9;font-weight:700}
+
+/* bingkai foto yang kosong dan tak terlihat: hanya di editor diberi garis tipis supaya mudah ditemukan */
+.edit .hs-b[data-fp]::before{content:attr(data-fp);position:absolute;z-index:3;left:4px;top:4px;max-width:calc(100% - 8px);padding:3px 6px;border-radius:6px;background:rgba(61,63,112,.82);color:#fff;font:600 10px/1.2 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.edit .hs-b.bt-kosong::after{content:"+ Foto";position:absolute;inset:0;display:grid;place-items:center;border:1.5px dashed rgba(120,125,170,.75);background:rgba(255,255,255,.18);color:rgba(80,84,130,.9);font:600 calc(var(--w)*.032)/1 system-ui,sans-serif}

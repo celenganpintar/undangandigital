@@ -22,15 +22,25 @@ var Bentuk = (function () {
   function poli(p) { return 'polygon(' + p.map(function (x) { return x[0].toFixed(2) + '% ' + x[1].toFixed(2) + '%'; }).join(',') + ')'; }
   function svgTitik(p) { return p.map(function (x) { return x[0].toFixed(2) + ',' + x[1].toFixed(2); }).join(' '); }
   var BAYANG = { halus: 'drop-shadow(0 3px 8px rgba(0,0,0,.22))', kuat: 'drop-shadow(0 6px 16px rgba(0,0,0,.42))' };
+  /* foto digeser bebas atau lebih kecil dari bingkai (v2.19): letaknya dihitung dari ukuran asli foto. Tanpa itu, cara lama tetap dipakai persis.
+     z = besar terhadap ukuran yang pas memenuhi bingkai; ox, oy = geseran dalam % lebar dan tinggi bingkai */
+  function letak(f, c, t) {
+    var s = f.style, z = angka(c.z, .1, 6, 1), ox = angka(c.ox, -400, 400, 0), oy = angka(c.oy, -400, 400, 0), bebas = z < 1 || z > 4 || ox || oy || c.utuh, r, w, h; f.__letak = bebas ? function () { letak(f, c, t); } : null;
+    if (!f.__dengar) { f.__dengar = 1; f.addEventListener('load', function () { if (f.__letak) f.__letak(); }); }
+    r = bebas && f.naturalWidth ? f.naturalHeight / f.naturalWidth : 0; if (!r) { if (s.position) ['position', 'width', 'height', 'left', 'top', 'maxWidth', 'objectFit'].forEach(function (k) { s[k] = ''; }); return; }
+    if (c.utuh) { z = Math.min(100, t / r) / Math.max(100, t / r); ox = 0; oy = (100 - Math.max(100, t / r) * z * r * 100 / t) / 2; }      // foto tanpa latar: utuh, berdiri di dasar bingkai
+    w = Math.max(100, t / r) * z; h = w * r * 100 / t; s.position = 'absolute'; s.maxWidth = 'none'; s.objectFit = 'fill'; s.width = w.toFixed(3) + '%'; s.height = h.toFixed(3) + '%'; s.left = ((100 - w) * (c.utuh ? 50 : angka(c.px, 0, 100, 50)) / 100 + ox).toFixed(3) + '%'; s.top = ((100 - h) * (c.utuh ? 50 : angka(c.py, 0, 100, 50)) / 100 + oy).toFixed(3) + '%'; s.transform = '';
+  }
   /* menggambar atau memperbarui bentuk. buatFoto(ref, zoom) mengembalikan elemen gambar atau null */
   function gaya(e, h, buatFoto) {
-    var d = D[nama(h.aset)], c = h.bt && typeof h.bt === 'object' ? h.bt : {}, t = angka(h.rentang || c.t, 2, 2000, d.t), i = e.firstChild, g = e.lastChild, z = angka(c.z, 1, 4, 1), tebal = angka(c.g, 0, 24, 0), gw = warna(c.gw) || 'var(--aksen)', ref = String(c.foto || '');
+    var d = D[nama(h.aset)], c = h.bt && typeof h.bt === 'object' ? h.bt : {}, t = angka(h.rentang || c.t, 2, 2000, d.t), i = e.firstChild, g = e.lastChild, z = angka(c.z, 1, 4, 1), tebal = c.tak ? 0 : angka(c.g, 0, 24, 0), gw = warna(c.gw) || 'var(--aksen)', ref = String(c.foto || '');
     if (!i) { i = document.createElement('div'); i.className = 'bt-i'; g = document.createElement('div'); g.className = 'bt-g'; e.appendChild(i); e.appendChild(g); }
     if (e.__ref !== ref) { e.__ref = ref; i.textContent = ''; e.__img = ref ? buatFoto(ref, z) : null; if (e.__img) i.appendChild(e.__img); }
     var f = e.__img, px = angka(c.px, 0, 100, 50) + '% ' + angka(c.py, 0, 100, 50) + '%', tb = 'calc(var(--w) * ' + tebal / 390 + ')', r = d.p ? '' : d.r ? d.r(t) : 'calc(var(--w) * ' + angka(h.lebar, 3, 200, 30) / 100 * angka(c.sudut, 0, 50, d.sudut) / 100 + ')';
-    e.style.aspectRatio = '100 / ' + t; e.style.filter = BAYANG[c.byg] || '';
-    if (f) { f.style.objectPosition = px; f.style.transformOrigin = px; f.style.transform = z > 1 ? 'scale(' + z + ')' : ''; }
-    i.style.background = c.kosong ? 'none' : warna(c.w) || (f ? 'none' : 'var(--aksen)'); i.style.borderRadius = r; i.style.clipPath = i.style.webkitClipPath = d.p ? poli(d.p) : '';
+    e.style.aspectRatio = '100 / ' + t; e.style.filter = c.tak ? '' : BAYANG[c.byg] || '';
+    if (f) { f.style.objectPosition = px; f.style.transformOrigin = px; f.style.transform = z > 1 ? 'scale(' + z + ')' : ''; letak(f, c, t); }
+    e.classList.toggle('bt-kosong', !f && !!(c.tak || c.kosong && !tebal)); e.classList.toggle('bt-foto', !!(f || c.tak));
+    i.style.background = c.kosong || c.tak ? 'none' : warna(c.w) || (f ? 'none' : 'var(--aksen)'); i.style.borderRadius = r; i.style.clipPath = i.style.webkitClipPath = d.p ? poli(d.p) : '';
     g.style.borderRadius = r; g.style.border = !d.p && tebal ? tb + ' solid ' + gw : ''; g.innerHTML = d.p && tebal ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="' + svgTitik(d.p) + '" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>' : '';
     if (g.firstChild) { g.firstChild.firstChild.style.stroke = gw; g.firstChild.firstChild.style.strokeWidth = tb; }
   }
