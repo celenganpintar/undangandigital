@@ -48,7 +48,7 @@ CC.catat = function (ctx, aksi, objek, ket) {
   CC.env.db.insert('LOG', { id: CC.env.uuid(), waktu: CC.env.sekarang(), pengguna_id: ctx.me.id, nama: ctx.me.nama || ctx.me.email, aksi: aksi, objek: CC.util.teks(objek, 120), keterangan: CC.util.teks(ket, 200) });
 };
 CC.setelan = function (k, d) { var r = CC.env.db.get('PENGATURAN', k); return r && r.nilai !== '' ? r.nilai : (d || ''); };
-CC.sayaPublik = function (u) { var a = CC.aksesJenis(u), kt = CC.kuotaKeluar(u); return { alur: CC.sederhana(u) ? 'sederhana' : '', akses_jenis: a, jenis_utama: CC.jenisUtama(u), maks_template: kt.maks, pakai_template: kt.pakai, id: u.id, email: u.email, nama: u.nama, peran: u.peran, paket: u.paket, kuota_undangan: u.kuota_undangan, kuota_tamu: u.kuota_tamu, masa_aktif: u.masa_aktif }; };
+CC.sayaPublik = function (u) { var a = CC.aksesJenis(u), kt = CC.kuotaKeluar(u); return { editor: u.peran === 'ADMIN' ? 'buat' : CC.hakEditor(u), gerak: CC.GERAK.indexOf(u.gerak) > 0 ? u.gerak : '', alur: CC.sederhana(u) ? 'sederhana' : '', akses_jenis: a, jenis_utama: CC.jenisUtama(u), maks_template: kt.maks, pakai_template: kt.pakai, id: u.id, email: u.email, nama: u.nama, peran: u.peran, paket: u.paket, kuota_undangan: u.kuota_undangan, kuota_tamu: u.kuota_tamu, masa_aktif: u.masa_aktif }; };
 
 /* ---------- masuk */
 CC.A['auth.config'] = { publik: true, fn: function () { return { client_id: CC.env.clientId(), nama_aplikasi: CC.setelan('nama_aplikasi', 'Undangan Digital'), kontak_admin: CC.setelan('kontak_admin'), beranda: CC.util.json(CC.setelan('beranda'), null), templat: CC.templatDepan() }; } };
@@ -77,6 +77,11 @@ CC.A['auth.boot'] = { fn: function (ctx) { return { me: CC.sayaPublik(ctx.me), b
 CC.A['auth.keluarSemua'] = { tulis: true, fn: function (ctx) { CC.env.db.update('PENGGUNA', ctx.me.id, { sesi_min: Date.now() }); return true; } };
 CC.A['profil.simpan'] = { tulis: true, fn: function (ctx, p) { var n = CC.util.teks(p.nama, 80); if (!n) throw CC.galat('VALIDASI', 'Nama wajib diisi.', { nama: 'Wajib diisi' }); CC.env.db.update('PENGGUNA', ctx.me.id, { nama: n }); return true; } };
 
+/* ---------- v2.15.0: hak editor dan pilihan gerak. '' = Editor Terbatas (perilaku lama), 'penuh', 'buat' = penuh + membuat template. */
+CC.hakEditor = function (u) { if (!u) return ''; if (u.peran === 'ADMIN') return 'buat'; var e = String(u.editor || ''); return e === 'penuh' || e === 'buat' ? e : ''; };
+CC.GERAK = ['', 'auto', 'aktif', 'mati'];
+CC.A['akun.gerak'] = { tulis: true, fn: function (ctx, p) { if (CC.GERAK.indexOf(p.gerak) < 0) throw CC.galat('VALIDASI', 'Pilihan animasi tidak dikenal.'); CC.env.db.update('PENGGUNA', ctx.me.id, { gerak: p.gerak }); return true; } };
+
 /* ---------- pengguna (admin) */
 CC.A['pengguna.list'] = {
   admin: true, fn: function () {
@@ -99,13 +104,14 @@ CC.A['pengguna.simpan'] = {
       if (p.akses_jenis === null) { baru.akses_jenis = ''; baru.jenis_utama = ''; } else { var ak = (Array.isArray(p.akses_jenis) ? p.akses_jenis : []).filter(function (x, i, a) { return J[x] && a.indexOf(x) === i; }); baru.akses_jenis = JSON.stringify(ak); baru.jenis_utama = ak.indexOf(p.jenis_utama) > -1 ? p.jenis_utama : ak[0] || ''; if (p.jenis_utama && ak.length && ak.indexOf(p.jenis_utama) < 0) f.jenis_utama = 'Jenis utama harus termasuk jenis yang diizinkan'; }
     }
     if (p.maks_template !== undefined) { var mt = Number(p.maks_template); if (p.maks_template === '' || p.maks_template === null) baru.maks_template = lama ? '' : CC.setelan('maks_template', '1'); else if (!(mt >= 1 && mt <= 1000 && Math.floor(mt) === mt)) f.maks_template = 'Isi bilangan bulat 1 sampai 1000'; else baru.maks_template = String(mt); }
+    if (p.editor !== undefined) baru.editor = p.peran !== 'ADMIN' && (p.editor === 'penuh' || p.editor === 'buat') ? p.editor : '';
     if (p.alur !== undefined) { baru.alur = p.alur === 'sederhana' ? 'sederhana' : ''; if (baru.alur && !lama) { if (baru.akses_jenis === undefined) { baru.akses_jenis = '["pernikahan"]'; baru.jenis_utama = 'pernikahan'; } if (!baru.maks_template) baru.maks_template = CC.setelan('maks_template', '1'); } }
     if (Object.keys(f).length) throw CC.galat('VALIDASI', 'Periksa isian yang ditandai.', f);
     var d = { email: email, nama: U.teks(p.nama, 80), peran: p.peran === 'ADMIN' ? 'ADMIN' : 'PENGGUNA', status: p.status === 'NONAKTIF' ? 'NONAKTIF' : 'AKTIF', paket: U.teks(p.paket, 30) || 'UJICOBA', kuota_undangan: ku, kuota_tamu: kt, masa_aktif: p.masa_aktif || '' };
     Object.assign(d, baru); if (p.id && !lama) throw CC.galat('TIDAK_ADA', 'Pengguna tidak ditemukan.');
     if (lama) {
       if (lama.id === ctx.me.id && (d.peran !== 'ADMIN' || d.status !== 'AKTIF')) throw CC.galat('VALIDASI', 'Anda tidak bisa menonaktifkan atau menurunkan peran akun sendiri.');
-      CC.env.db.update('PENGGUNA', lama.id, d); CC.catat(ctx, 'Ubah pengguna', email, d.status);
+      CC.env.db.update('PENGGUNA', lama.id, d); CC.catat(ctx, 'Ubah pengguna', email, d.status + (baru.editor !== undefined && baru.editor !== String(lama.editor || '') ? ' · editor ' + (baru.editor || 'terbatas') : ''));
       return { id: lama.id };
     }
     d.id = U.uid(p.rid) ? p.rid : CC.env.uuid(); d.sesi_min = 0; d.dibuat_pada = CC.env.sekarang();

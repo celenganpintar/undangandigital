@@ -39,7 +39,8 @@ Halaman.template = {
   judul: 'Template', muat: function () { return [['template.list', {}], ['jenis.list', {}]]; }, f: 'Semua',
   gambar: function (l) {
     var s = this, admin = Sesi.admin(), semua = templatBawaan(true).filter(function (t) { return admin || t.status === 'TERBIT'; }).concat(templatLain(l)), K = ['Semua', 'Bunga', 'Klasik', 'Mewah', 'Minimalis', 'Lainnya', 'Template Saya'], st = function (x) { return semua.filter(function (t) { return t.status === x; }); }, a = st('TERBIT').filter(function (t) { return s.f === 'Semua' || (s.f === 'Template Saya' ? !t.platform : t.kategori === s.f); }), G = function (x) { return '<div class="g4 tpls">' + x.map(kartuKelola).join('') + '</div>'; }, arsip = st('ARSIP'), buang = st('BUANG');
-    return atas('Template', admin ? 'Tekan titik tiga pada template untuk mengubah, menyembunyikan, atau menampilkannya di halaman depan.' : 'Pilih gaya, lalu ubah sesuka Anda.') + '<div class="pil">' + K.map(function (k) { return '<button data-a="saringTemplat" data-k="' + k + '" class="' + (k === s.f ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div>' + (a.length ? G(a) : kosong('pita', 'Belum ada template di sini', 'Simpan desain undangan Anda sebagai template lewat menu titik tiga di Undangan Saya.')) + (arsip.length ? '<h2>Disembunyikan</h2>' + G(arsip) : '') + (buang.length ? '<h2>Dihapus, masih bisa dipulihkan</h2>' + G(buang) : '');
+    var buat = Sesi.editor() === 'buat';
+    return atas('Template', admin ? 'Tekan titik tiga pada template untuk mengubah, menyembunyikan, atau menampilkannya di halaman depan.' : buat ? 'Template buatan Anda hanya terlihat oleh Anda.' : 'Pilih gaya, lalu ubah sesuka Anda.', buat ? '<button class="tb u" data-a="tplBaru">' + ik('tambah') + 'Buat template</button>' : '') + '<div class="pil">' + K.map(function (k) { return '<button data-a="saringTemplat" data-k="' + k + '" class="' + (k === s.f ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div>' + (a.length ? G(a) : kosong('pita', 'Belum ada template di sini', 'Simpan desain undangan Anda sebagai template lewat menu titik tiga di Undangan Saya.')) + (arsip.length ? '<h2>Disembunyikan</h2>' + G(arsip) : '') + (buang.length ? '<h2>Dihapus, masih bisa dipulihkan</h2>' + G(buang) : '');
   }
 };
 Aksi.saringTemplat = function (b) { Halaman.template.f = b.dataset.k; Router.segarkan(true); };
@@ -69,9 +70,41 @@ function aturSampul(t) {
 }
 Aksi.lihatTemplat = function (b) {
   var t = cariTemplat(b.dataset.t), J = Data.ada('jenis.list', {}) || []; if (!t) return; var j = J.filter(function (x) { return x.id === t.asal; })[0] || J[0];
-  modalPratinjau(t.nama, function () { return Promise.resolve(t.bawaan ? desainBawaan(t, j) : Data.ambil('template.ambil', { id: t.tid })).then(function (d) { return { d: Templat.denganContoh(d), jenis: j, contoh: true }; }); }, { kaki: (bolehTemplat(t) && t.status !== 'BUANG' ? '<button type="button" class="tb" data-x="edit">' + ik('edit') + 'Edit desain</button>' : '') + (t.status === 'TERBIT' ? '<button type="button" class="tb u" data-x="pakai">Gunakan Template Ini</button>' : ''),
-    klik: function (e, m) { var x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'edit') return sunting(t); m.tutup(true); mulaiBuat(t); } });
+  modalPratinjau(t.nama, function () { return Promise.resolve(t.bawaan ? desainBawaan(t, j) : Data.ambil('template.ambil', { id: t.tid })).then(function (d) { return { d: Templat.denganContoh(d), jenis: j, contoh: true }; }); }, { kaki: (bolehTemplat(t) && t.status !== 'BUANG' ? '<button type="button" class="tb" data-x="edit">' + ik('edit') + 'Edit desain</button>' : '') + (t.status === 'TERBIT' && Sesi.editor() === 'buat' && !t.ai ? '<button type="button" class="tb" data-x="salin">' + ik('salin') + 'Salin jadi template saya</button>' : '') + (t.status === 'TERBIT' && (Sesi.admin() || !alurSederhana()) ? '<button type="button" class="tb u" data-x="pakai">Gunakan Template Ini</button>' : ''),
+    klik: function (e, m) { var x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'edit') return sunting(t); m.tutup(true); if (x.dataset.x === 'salin') return salinTemplat(t, j); mulaiBuat(t); } });
 };
+
+/* ---------- v2.15.0: template buatan pelanggan berizin (dan admin) */
+function bukaTemplatBaru(h, pesan) { toast(pesan); return Data.ambil('template.list', {}, { paksa: true }).then(function () { Router.pergi('#/editor-template/' + h.id); }); }
+function salinTemplat(t, j) {
+  return Data.tulis('template.duplikat', { rid: rid(), id: t.tid, jenis_acara_id: (j || {}).id || '', nama: (t.nama + ' (salinan)').slice(0, 60), kategori: t.kategori }, { sesudah: [['template.list', {}]] }).then(function (h) { return bukaTemplatBaru(h, 'Salinan dibuat. Template asal tidak berubah.'); }).catch(function (e) { toast(e.message, 'salah'); });
+}
+Aksi.tplBaru = function (b) {
+  Menu.buka(b, [{ ik: 'tambah', t: 'Dari halaman kosong', f: function () { formTemplatBaru('kosong'); } }, { ik: 'lapis', t: '3D dari beberapa gambar PNG', f: function () { formTiga(); } }, { ik: 'unggah', t: 'Impor template AI (ZIP desain)', f: function () { imporDesain(); } }, { ik: 'salin', t: 'Salin template AI (HTML)', f: function () { pilihSalinAI(); } }, { ik: 'daftar', t: 'Panduan & prompt untuk AI', f: function () { panduanV2(); } }]);
+};
+/* template AI HTML/ZIP → salinan berformat editor; template asalnya tidak berubah */
+function editSalinanAI(id, platform) {
+  toast('Menyiapkan salinan yang bisa diedit…'); return Promise.all([panggil('templatAI.salin', { id: id }, { baca: true }), jenisAktif()]).then(function (h) {
+    var t = h[0].data, j = h[1].filter(function (x) { return x.id === t.jenis_acara_id; })[0] || h[1][0];
+    return KonversiAI.dari(t.isi.ai, j).then(function (k) { return Data.tulis('template.baru', { rid: rid(), dari_ai: id, platform: platform ? 1 : 0, nama: (t.nama + ' (bisa diedit)').slice(0, 60), kategori: t.kategori, jenis_acara_id: j.id, desain: k.desain }, { sesudah: [['template.list', {}]] }).then(function (b) { return bukaTemplatBaru(b, k.catatan); }); });
+  }).catch(function (e) { toast(e.message, 'salah'); });
+}
+function pilihSalinAI() {
+  panggil('templatAI.salin', { daftar: 1 }, { baca: true }).then(function (r) {
+    var L = r.data; if (!L.length) return toast('Belum ada template AI yang tersedia untuk akun ini.');
+    Modal.buka({ judul: 'Salin template AI', tombol: 'Salin & edit', isi: isian('id', 'Template', L[0].id, { pilih: L.map(function (t) { return [t.id, t.nama]; }) }), kirim: function (d) { Modal.tutupSemua(); editSalinanAI(d.id, false); return false; } });
+  }).catch(function (e) { toast(e.message, 'salah'); });
+}
+function formTemplatBaru() {
+  Data.ambil('jenis.list', {}).then(function (J) {
+    J = J.filter(function (j) { return j.status === 'AKTIF'; });
+    Modal.buka({ judul: 'Template baru', tombol: 'Buat & edit', isi: isian('nama', 'Nama template', '', { maks: 60 }) + isian('jenis', 'Jenis acara', J[0].id, { pilih: J.map(function (j) { return [j.id, j.nama]; }) }), kirim: function (d) {
+      if (!d.nama.trim()) throw Galat({ message: 'Isi nama', fields: { nama: 'Wajib diisi' } });
+      var j = J.filter(function (x) { return x.id === d.jenis; })[0];
+      return Data.tulis('template.baru', { rid: rid(), nama: d.nama, jenis_acara_id: j.id, desain: Templat.kosong(j) }, { sesudah: [['template.list', {}]] }).then(function (h) { return bukaTemplatBaru(h, 'Template dibuat. Tambahkan gambar, teks, dan animasi.'); });
+    } });
+  }).catch(function (e) { toast(e.message, 'salah'); });
+}
 
 /* ---------- editor untuk template: editor yang sama, disimpan sebagai draf template */
 Halaman['editor-template'] = {

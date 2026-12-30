@@ -14,7 +14,7 @@ var PADUAN = [['Klasik', 'Cormorant Garamond', 'Lora', 'Great Vibes'], ['Mewah',
 Aksi.edPalet = function (b) { var x = PALET[+b.dataset.i], w = E.d.tema.warna; catat(); ['latar', 'utama', 'aksen', 'teks', 'kartu'].forEach(function (k, i) { w[k] = x[i + 1]; }); terapkan('D.tema.warna.latar', true); toast('Warna ' + x[0] + ' dipakai', '', 'Urungkan', Aksi.edUndo); };
 Aksi.edPaduan = function (b) { var x = PADUAN[+b.dataset.i]; catat(); E.d.tema.font = Object.assign({}, E.d.tema.font, { judul: x[1], isi: x[2], tulis: x[3] }); terapkan('D.tema.font.judul', true); toast('Font ' + x[0] + ' dipakai', '', 'Urungkan', Aksi.edUndo); };
 /* tulisan yang diambil dari menu Data: jelaskan artinya dan beri jalan pintas */
-function ketData(v) { var m = /\{\{\s*([a-z0-9_]+)/.exec(v || ''); return m ? '<div class="ktd">' + ik('data') + '<span>Terisi dari Data</span>' + (E.tpl ? '' : '<button type="button" class="tb k" data-a="edKeData" data-k="' + m[1] + '">Ubah</button>') + '</div>' : ''; }
+function ketData(v) { var m = /\{\{\s*([a-z0-9_]+)/.exec(v || ''); return m ? '<div class="ktd">' + ik('data') + '<span>Terisi dari Data</span>' + (E.tpl || E.pn ? '' : '<button type="button" class="tb k" data-a="edKeData" data-k="' + m[1] + '">Ubah</button>') + '</div>' : ''; }
 Aksi.edKeData = function (b) { var k = b.dataset.k; if (E.h || E.k) pilihBagian(E.b); E.kiri = 'data'; gambarKiri(); bukaPanel('kr'); var i = $('#ek [data-p="D.acara.' + k + '"]'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus({ preventScroll: true }); } };
 Aksi.edKel = function (b) { E.kel = b.dataset.k; gambarKiri(); };
 

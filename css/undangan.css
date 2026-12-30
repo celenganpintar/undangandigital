@@ -214,7 +214,8 @@ html.magnet .und:not(.terkunci)>.bag::after{content:"";position:absolute;left:0;
 .b-sampul .tb.buka.ptj,.b-sampul .tb.buka.ptj span{color:var(--teks0)!important}.b-sampul .buka.ptj{width:auto;min-width:0;padding:10px 20px;border:1px solid color-mix(in srgb,var(--aksen0) 55%,transparent);border-radius:99px;background:color-mix(in srgb,var(--kartu) 94%,transparent);font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,.14)}.ptj svg{color:var(--aksen0)}.und:not(.edit) .pt-geser svg{animation:geserb 1.8s ease-in-out infinite}@keyframes geserb{0%,100%{translate:-5px 0}50%{translate:5px 0}}
 .und:not(.edit) .hs[data-pr=gulungan]>.hs-g{clip-path:inset(50% 0)}.und:not(.edit) .hs[data-pr=muncul]>.hs-g{opacity:0}.edit .hs[data-pr=gulungan]>.hs-g{opacity:.3}.edit .hs[data-pr=muncul]>.hs-g{opacity:.6}
 @media (max-height:660px){:where(html:not(.kanvas-hp) .und:not(.prop-acuan)) .b-sampul.v-bebas:has(.ptj) .sapa{padding-block:8px}:where(html:not(.kanvas-hp) .und:not(.prop-acuan)) .b-sampul.v-bebas:has(.ptj) .nt{font-size:20px}:where(html:not(.kanvas-hp) .und:not(.prop-acuan)) .b-sampul.v-bebas:has(.ptj) .sb{gap:9px}}
-@media (prefers-reduced-motion:reduce){.ajak-b,.ptj svg{animation:none!important}}
+@media (prefers-reduced-motion:reduce){html:not(.gerak-aktif) .ajak-b,html:not(.gerak-aktif) .ptj svg{animation:none!important}}
+html.gerak-mati *,html.gerak-mati *::before,html.gerak-mati *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
 
 .und .kembali-penuh{position:fixed;z-index:39;right:max(14px,calc(50vw - var(--kol)/2 + 14px));top:max(16px,calc(env(safe-area-inset-top) + 12px));background:var(--tb);color:var(--tbt);border:1px solid #ffffff50;width:44px;height:44px;padding:0;border-radius:50%;box-shadow:0 2px 12px #0002;display:grid;place-items:center;cursor:pointer}
 .und:has(input:focus,textarea:focus,select:focus) .kembali-penuh{display:none}
@@ -273,3 +274,10 @@ html.geser .edit [data-k]{pointer-events:auto}html.geser .edit .hs{touch-action:
 /* v2.14.0 editor: satu tampilan pada satu waktu */
 .lihat-sampul .bag:not(.b-sampul),.lihat-isi .b-sampul{display:none!important}
 @media(max-width:600px){html,#gulung{scrollbar-width:none!important}html::-webkit-scrollbar,#gulung::-webkit-scrollbar{display:none!important}}
+
+/* v2.15.0: pilihan animasi untuk tamu */
+.gerak-tb{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;border:0;border-radius:999px;padding:6px 11px;font:600 11px/1 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.42);opacity:.75;cursor:pointer}
+.gerak-pil{position:fixed;left:8px;bottom:calc(40px + env(safe-area-inset-bottom));z-index:60;display:grid;gap:2px;padding:6px;border-radius:12px;background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.gerak-pil[hidden]{display:none}
+.gerak-pil button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:8px;font:500 13px/1.2 system-ui,sans-serif;color:#222;cursor:pointer}
+.gerak-pil button[aria-pressed=true]{background:#E8EEF9;font-weight:700}

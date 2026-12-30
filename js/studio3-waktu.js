@@ -90,7 +90,7 @@ function bukaPaket3() {
 }
 
 /* ---------- isi tulisan bawaan dan data acara */
-function dataDi3(t) { var z = St3, k = {}, m, r = /\{\{\s*([a-z0-9_]+)/g; while ((m = r.exec(t || ''))) k[m[1]] = 1; return z.x.tpl ? [] : (z.x.jenis.skema || []).filter(function (s) { return k[s.k] && s.tipe !== 'foto'; }); }
+function dataDi3(t) { var z = St3, k = {}, m, r = /\{\{\s*([a-z0-9_]+)/g; while ((m = r.exec(t || ''))) k[m[1]] = 1; return z.x.tpl || z.x.pn ? [] : (z.x.jenis.skema || []).filter(function (s) { return k[s.k] && s.tipe !== 'foto'; }); }
 function isianData3(t) { var L = dataDi3(t), z = St3; return L.map(function (s) { var tp = { tanggal: 'date', jam: 'time' }[s.tipe] || 'text'; return '<label class="is"><span class="lb">' + esc(s.label) + '</span><input type="' + tp + '" data-n="acara.' + s.k + '" maxlength="300" value="' + esc(z.acara[s.k] || '') + '"></label>'; }).join('') + (L.length ? '<p class="redup">Data ini dipakai di seluruh undangan.</p>' : ''); }
 function isiBlok3() { var z = St3, k = z.h.slice(2), f = isianBlok(z.b, k); return f || null; }
 function panelIsiBlok3() { var z = St3, f = isiBlok3(), v; if (!f) return '<p class="redup">Isi bagian ini diganti di menu Data atau tab Isi pada editor.</p>'; v = String((z.b.isi || {})[f.k] || ''); return '<div class="is"><label>Tulisan</label>' + isianKetik('tkb3', { area: 2, label: 'Tulisan', ph: f.g || '' }) + '</div>' + isianData3(v); }

@@ -252,6 +252,7 @@ CC.A['undangan.tautanDraf'] = { fn: function (ctx, p) { var u = CC.milik(ctx, p.
 CC.templatBoleh = function (ctx, id, ubah) {
   var t = CC.env.db.get('TEMPLATE', id), admin = ctx.me.peran === 'ADMIN'; if (t && !admin && !CC.bolehJenis(ctx.me, t.jenis_acara_id) && !CC.kodeBawaan(id)) throw CC.galat('AKSES', 'Akun Anda belum mendapat akses untuk template ini.');
   if (!t || t.status === 'HAPUS' || !(t.pemilik_id === ctx.me.id || (!t.pemilik_id && (admin || (!ubah && t.status === 'TERBIT'))))) throw CC.galat('TIDAK_ADA', 'Template tidak ditemukan.');
+  if (ubah && !admin && CC.sederhana(ctx.me) && CC.hakEditor(ctx.me) !== 'buat') throw CC.galat('DILARANG', 'Akun Anda belum mendapat izin membuat atau menyunting template.');
   return t;
 };
 /* Empat template bawaan ada di kode frontend. Barisnya di tabel TEMPLATE baru dibuat saat admin mengubahnya:

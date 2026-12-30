@@ -11,6 +11,12 @@
   var usaiJaga = sp.has('bingkai') || !LayarMuat.jaga ? null : LayarMuat.jaga(root);
   /* Kanvas editor & galeri template: induknya yang menggambar */
   if (sp.has('bingkai')) { root.textContent = ''; window.siapBingkai = true; if (parent !== window && parent.saatBingkaiSiap) parent.saatBingkaiSiap(window); return; }
+  /* v2.15.0: tamu boleh menyalakan atau mengurangi animasi untuk dirinya sendiri */
+  (function () {
+    var b = document.createElement('button'), m = document.createElement('div'); if (!b.setAttribute) return; b.type = 'button'; b.className = 'gerak-tb'; b.textContent = 'Animasi'; b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); m.className = 'gerak-pil'; m.hidden = true;
+    Gerakan.PILIHAN.forEach(function (p) { var c = document.createElement('button'); c.type = 'button'; c.textContent = p[1]; c.setAttribute('aria-pressed', p[0] === Gerakan.ambil()); c.onclick = function () { if (p[0] === Gerakan.ambil()) { m.hidden = true; return; } Gerakan.pasang(p[0]); location.reload(); }; m.appendChild(c); });
+    b.onclick = function () { m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); }; document.body.appendChild(m); document.body.appendChild(b);
+  })();
   function siap(f) { if (KONFIG.DEMO) muatSkrip('js/demo.js').then(function () { return Demo.siap(); }).then(f).catch(function (e) { layar('Undangan tidak dapat dibuka', e.message, true); }); else f(); }
 
   /* bentuk link: /slug/kode (Vercel) atau /u/?slug/kode (GitHub Pages) */

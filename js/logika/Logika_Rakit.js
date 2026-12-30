@@ -87,23 +87,23 @@ CC.rakit = function (dasar, jenis, data, o) {
   var acaraItem = function (item, cadangan) { var a = (Array.isArray(item) ? item : []).filter(milik); if (!a.length) a = CC.salin(cadangan || []); if (!CC.nikah(jenis)) return a; return a.filter(function (x) { return E.indexOf(milik(x)) > -1; }).map(function (x) { var m = milik(x); x = ubahKunci(x); if (x.judul !== undefined) x.judul = J[m]; if (dua && m === 'RESEPSI') x.zona = '{{zona_resepsi}}'; return x; }); };
   d.acara = L.acara; delete d.pratinjau; delete d.disimpan; d.musik = musik;
   d.bagian.forEach(function (b) {
-    var i = b.isi = b.isi || {}, bebas = function (k, v) { if (i[k] !== undefined && !/\{\{/.test(i[k] || '')) i[k] = v; };
-    if (/^(sampul|utama)$/.test(b.tipe)) { bebas('judul', jenis.format_judul); if (i.foto) i.foto = 'acara:foto_utama'; if (CC.nikah(jenis) && !dua && (!i.atas || i.atas === jenis.sebutan || i.atas === jenis.nama)) i.atas = J[E[0]]; if (b.tipe === 'sampul' && i.tanggal !== undefined) bebas('tanggal', '{{tanggal|angka}}'); if (b.tipe === 'utama' && i.sub) bebas('sub', '{{tanggal}}'); }
+    var i = b.isi = b.isi || {}, bebas = function (k, v) { if (!d.kustom && i[k] !== undefined && !/\{\{/.test(i[k] || '')) i[k] = v; };
+    if (/^(sampul|utama)$/.test(b.tipe)) { bebas('judul', jenis.format_judul); if (i.foto && !(d.kustom && /^drv:/.test(i.foto))) i.foto = 'acara:foto_utama'; if (CC.nikah(jenis) && !dua && (!i.atas || i.atas === jenis.sebutan || i.atas === jenis.nama)) i.atas = J[E[0]]; if (b.tipe === 'sampul' && i.tanggal !== undefined) bebas('tanggal', '{{tanggal|angka}}'); if (b.tipe === 'utama' && i.sub) bebas('sub', '{{tanggal}}'); }
     else if (b.tipe === 'pembuka') { if (D.kutipan) { i.teks = D.kutipan; i.sumber = D.sumber; } }
-    else if (b.tipe === 'tokoh') { if (!(Array.isArray(i.item) ? i.item : []).every(function (x) { return /\{\{/.test((x || {}).nama || ''); }) || !(i.item || []).length) i.item = CC.salin(bw.tokoh || [{ nama: jenis.format_judul, ket: '' }]); i.item.forEach(function (x) { if (x.foto && !/^acara:/.test(x.foto)) x.foto = ''; if (/ortu_(pria|wanita)/.test(x.ket || '') && !L.acara[/ortu_pria/.test(x.ket) ? 'ortu_pria' : 'ortu_wanita']) x.ket = ''; }); }
+    else if (b.tipe === 'tokoh') { if (!(Array.isArray(i.item) ? i.item : []).every(function (x) { return /\{\{/.test((x || {}).nama || ''); }) || !(i.item || []).length) i.item = CC.salin(bw.tokoh || [{ nama: jenis.format_judul, ket: '' }]); i.item.forEach(function (x) { if (x.foto && !/^acara:/.test(x.foto) && !d.kustom) x.foto = ''; if (/ortu_(pria|wanita)/.test(x.ket || '') && !L.acara[/ortu_pria/.test(x.ket) ? 'ortu_pria' : 'ortu_wanita']) x.ket = ''; }); }
     else if (b.tipe === 'hitung') { if (dua) { i.teks = 'Menuju ' + J.AKAD + '\n{{tanggal}}'; } else bebas('teks', '{{tanggal}}'); }
     else if (b.tipe === 'kalender') { if (!/\{\{/.test(i.judul || '')) i.judul = '{{tanggal|bulan}} {{tanggal|tahun}}'; }
     else if (b.tipe === 'lokasi') { i.item = acaraItem(i.item, bw.lokasi); if (D.keterangan) i.teks = D.keterangan; }
     else if (b.tipe === 'susunan') i.item = D.susunan.length ? D.susunan.map(function (x) { return { jam: x.jam, judul: x.judul, ket: x.ket }; }) : acaraItem(i.item, bw.susunan);
     else if (b.tipe === 'galeri') i.foto = D.galeri; else if (b.tipe === 'cerita') i.item = D.cerita; else if (b.tipe === 'amplop') { i.item = D.rekening; i.alamat = D.alamat_kado; } else if (b.tipe === 'video') i.url = D.video; else if (b.tipe === 'tanya') i.item = [];
     else if (b.tipe === 'dresscode') { i.warna = D.dresscode.warna; if (D.dresscode.teks) i.teks = D.dresscode.teks; if (!i.warna.length && !D.dresscode.teks) b.sembunyi = 1; }
-    else if (b.tipe === 'penutup') { bebas('nama', jenis.format_judul); if (i.foto) i.foto = 'acara:foto_utama'; }
+    else if (b.tipe === 'penutup') { bebas('nama', jenis.format_judul); if (i.foto && !(d.kustom && /^drv:/.test(i.foto))) i.foto = 'acara:foto_utama'; }
     /* tulisan bebas yang berisi jadwal: hanya yang sesuai tujuan yang dipertahankan */
     if (CC.nikah(jenis) && !dua) { var H = b.hiasan || [], adaRes = H.some(function (h) { return RES.test(h.tk || ''); }); b.hiasan = H.filter(function (h) { var t = h.tk || ''; if (E[0] === 'AKAD') return !RES.test(t); return RES.test(t) || !adaRes || !AKD.test(t); }).map(function (h) { if (h.tk) h.tk = ubahKunci({ t: h.tk }).t; return h; }); }
   });
   /* satu kata yang sangat panjang pada nama panggilan: hurufnya diperkecil supaya tidak terpenggal di tengah kata */
   if (CC.nikah(jenis)) { var pjg = [L.acara.panggilan_pria, L.acara.panggilan_wanita].join(' ').split(/[\s-]+/).reduce(function (m, k) { return Math.max(m, k.length); }, 0), kecil = Math.max(.6, 12 / pjg); if (kecil < 1) d.bagian.forEach(function (b) { if (!/^(sampul|utama|penutup)$/.test(b.tipe)) return; b.gaya = b.gaya && typeof b.gaya === 'object' ? b.gaya : {}; b.gaya.skala = Math.max(.6, (Number(b.gaya.skala) || 1) * kecil); }); }
-  CC.terapkanUbahan(d, o.ubahan); return d;
+  delete d.kustom; CC.terapkanUbahan(d, o.ubahan); return d;
 };
 
 /* ---------- penyesuaian pelanggan. Kunci: "<id bagian>/h:<id hiasan>" atau "<id bagian>/k:<nama blok>"; template AI memakai data-id langsung.

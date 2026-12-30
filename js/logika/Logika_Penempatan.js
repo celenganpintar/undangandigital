@@ -130,6 +130,7 @@ CC.A['penempatan.pakai'] = { tulis: true, fn: function (ctx, p) {
   var f = ada ? CC.env.desain.baca('PENEMPATAN', id, 'DRAF') : null, d = f ? CC.salin(f.isi) : { ubah: {}, musik: null };
   if (aktif && d.t === h.t.id && Number(d.tv) === h.t.versi && d.varian === varian) return CC.penempatanKeluar(ada, u);          // klik ganda atau template yang sama
   d.t = h.t.id; d.tv = h.t.versi; d.varian = varian; var k = CC.kunciUbah(d), aw = CC.ubahanAwal(d, h.dasar); delete d.ubah[k]; d.ubah[k] = aw; var K = Object.keys(d.ubah); while (K.length > 30) delete d.ubah[K.shift()];
+  var lamaD = f && CC.env.desain.baca('PENEMPATAN', id, 'DASAR'); if (lamaD && lamaD.isi.kustom) CC.riwayatTulis({ id: id }, { versi: f.versi, isi: { bagian: [], draf: f.isi, dasar: lamaD.isi } }, 'sendiri', 'Sebelum ganti template');
   CC.env.desain.tulis('PENEMPATAN', id, 'DASAR', (f ? f.versi : 0) + 1, '', h.dasar); CC.env.desain.tulis('PENEMPATAN', id, 'DRAF', (f ? f.versi : 0) + 1, CC.util.teks(p.rid, 48), d);
   var r = { template_id: h.t.id, template_versi: h.t.versi, template_nama: h.t.nama, varian: varian, ai: h.t.ai ? '1' : '', beda: '1', diperbarui_pada: CC.env.sekarang() }; r.sidik_data = CC.sidikData(jenis, data, { tujuan: tuj, varian: varian });
   if (ada) { if (!aktif) r.status = Number(ada.versi_terbit) && ada.status === 'ARSIP' && klp === mode ? 'TERBIT' : 'DRAF'; db.update('PENEMPATAN', id, r); }
@@ -148,8 +149,8 @@ CC.A['penempatan.ubah'] = { tulis: true, fn: function (ctx, p) {
 } };
 /* memasang versi template terbaru pada draf. Yang sudah terbit tidak berubah sampai pemilik menerbitkannya. */
 CC.A['penempatan.perbarui'] = { tulis: true, fn: function (ctx, p) {
-  var h = CC.penempatanMilik(ctx, p.id), f = CC.bacaDraf(h.x), jenis = CC.jenisDari(h.u); CC.cekJenis(ctx.me, h.u.jenis_acara_id); var b = CC.dasarTemplat(CC.pemilikDari(h.u), jenis, h.x.template_id), d = CC.salin(f.isi), lama = d.ubah[CC.kunciUbah(d)] || {}, E = function (x) { var o = {}; (x.ai ? x.ai.elemen || [] : CC.elemenDesain(x, {})).forEach(function (e) { o[e.id] = 1; }); return o; }, a = E(f.dasar), z = E(b.dasar), baru = CC.saringUbahan(b.dasar, lama);
-  var lap = { dari: Number(d.tv) || 0, ke: b.t.versi, ditambah: Object.keys(z).filter(function (k) { return !a[k]; }), dihapus: Object.keys(a).filter(function (k) { return !z[k]; }), dilepas: Object.keys(lama).filter(function (k) { return !baru[k]; }) }; if (!p.jalankan) return lap;
+  var h = CC.penempatanMilik(ctx, p.id), f = CC.bacaDraf(h.x), jenis = CC.jenisDari(h.u); CC.cekJenis(ctx.me, h.u.jenis_acara_id); var b = CC.dasarTemplat(CC.pemilikDari(h.u), jenis, h.x.template_id); if (p.jalankan && f.dasar.kustom && !p.timpa) throw CC.galat('KUSTOM', 'Desain ini sudah diubah di Editor Penuh. Memasang versi terbaru akan mengganti perubahan itu.'); var d = CC.salin(f.isi), lama = d.ubah[CC.kunciUbah(d)] || {}, E = function (x) { var o = {}; (x.ai ? x.ai.elemen || [] : CC.elemenDesain(x, {})).forEach(function (e) { o[e.id] = 1; }); return o; }, a = E(f.dasar), z = E(b.dasar), baru = CC.saringUbahan(b.dasar, lama);
+  var lap = { dari: Number(d.tv) || 0, ke: b.t.versi, ditambah: Object.keys(z).filter(function (k) { return !a[k]; }), dihapus: Object.keys(a).filter(function (k) { return !z[k]; }), dilepas: Object.keys(lama).filter(function (k) { return !baru[k]; }), kustom: f.dasar.kustom ? 1 : 0 }; if (!p.jalankan) return lap;
   CC.riwayatTulis({ id: h.x.id }, { versi: f.versi, isi: { bagian: [], draf: f.isi, dasar: f.dasar } }, 'sendiri', 'Sebelum pembaruan template'); d.tv = b.t.versi; d.ubah[CC.kunciUbah(d)] = baru;
   CC.env.desain.tulis('PENEMPATAN', h.x.id, 'DASAR', f.versi + 1, '', b.dasar); CC.env.desain.tulis('PENEMPATAN', h.x.id, 'DRAF', f.versi + 1, '', d); CC.env.db.update('PENEMPATAN', h.x.id, { template_versi: b.t.versi, beda: '1' }); return lap;
 } };
@@ -223,3 +224,69 @@ CC.tampilPenempatan = function (x) { return !!x && Number(x.versi_terbit) > 0 &&
 CC.hakTamu = function (x, t) { var E = (CC.util.json(x.ringkas, {}).acara || []).map(function (e) { return e.id; }), k = String((t && t.tujuan) || ''); if (x.tujuan !== 'GABUNGAN') return (k === 'KEDUANYA' || k === x.tujuan) ? E : []; if (k === 'AKAD' || k === 'RESEPSI') return E[0] === 'UTAMA' ? E : E.filter(function (e) { return e === k; }); return E; };
 CC.desainTamu = function (x, hak) { var E = CC.util.json(x.ringkas, {}).acara || []; if (x.tujuan === 'GABUNGAN' && E.length > 1 && hak && hak.length === 1) return CC.env.desain.baca('PENEMPATAN', x.id, 'TERBIT_' + hak[0]); return CC.env.desain.baca('PENEMPATAN', x.id, 'TERBIT'); };
 CC.judulTempat = function (u, x) { var r = CC.util.json(x.ringkas, {}), a = r.acara || []; return (r.judul || u.judul) + (x.tujuan !== 'GABUNGAN' && a[0] ? ' · ' + a[0].judul : ''); };
+
+/* ---------- v2.15.0: Editor Penuh dan template sendiri. Setiap aksi memeriksa ulang hak akun saat ini, jadi pencabutan langsung berlaku.
+   Yang disimpan hanya data desain yang sudah disaring; tidak pernah HTML atau JavaScript dari pelanggan. */
+CC.wajibEditor = function (ctx, tingkat) {
+  var h = CC.hakEditor(ctx.me); if (!h || (tingkat === 'buat' && h !== 'buat')) throw CC.galat('DILARANG', tingkat === 'buat' ? 'Akun Anda belum mendapat izin membuat template.' : 'Akun Anda memakai Editor Terbatas.');
+};
+/* rujukan berkas milik paket sebuah Template AI yang boleh dipakai akun ini */
+CC.asetTemplatAI = function (ctx, o, id) {
+  var t = id && CC.env.db.get('TEMPLATE', id), L = []; if (!t || !CC.aiTemplat(t) || t.status === 'HAPUS') return L;
+  if (ctx.me.peran !== 'ADMIN' && !CC.bolehTemplat(o, t.jenis_acara_id, t)) return L;
+  for (var v = 1; v <= Math.max(Number(t.versi) || 0, Number(t.versi_draf) || 0); v++) { var d = CC.env.desain.baca('TEMPLATE', t.id, 'V' + v); if (d && d.isi.ai) Object.keys(d.isi.ai.aset || {}).forEach(function (k) { L.push(d.isi.ai.aset[k]); }); }
+  return L;
+};
+/* gambar, video, dan musik dalam desain harus milik sendiri, milik bersama, sudah ada di desain sebelumnya, atau berasal dari template asalnya */
+CC.cekAsetDesain = function (ctx, pemilikId, baru, lama, boleh) { CC.cekAset(ctx, { pemilik_id: pemilikId }, baru, [lama || {}, boleh || []]); };
+CC.A['templatAI.salin'] = { fn: function (ctx, p) {
+  CC.wajibEditor(ctx);
+  if (p.daftar) return CC.env.db.all('TEMPLATE').filter(function (t) { return CC.aiTemplat(t) && t.status !== 'HAPUS' && Number(t.versi) && (ctx.me.peran === 'ADMIN' || (t.status === 'TERBIT' && CC.bolehJenis(ctx.me, t.jenis_acara_id) && CC.bolehTemplat(ctx.me, t.jenis_acara_id, t))); }).map(function (t) { return { id: t.id, nama: t.nama, jenis_acara_id: t.jenis_acara_id }; });
+  var t = CC.env.db.get('TEMPLATE', p.id); if (!t || !CC.aiTemplat(t) || t.status === 'HAPUS' || (ctx.me.peran !== 'ADMIN' && !(CC.bolehJenis(ctx.me, t.jenis_acara_id) && CC.bolehTemplat(ctx.me, t.jenis_acara_id, t)))) throw CC.galat('TIDAK_ADA', 'Template ini tidak tersedia untuk akun Anda.');
+  var v = ctx.me.peran === 'ADMIN' ? Number(t.versi) || Number(t.versi_draf) : Number(t.versi), d = CC.env.desain.baca('TEMPLATE', t.id, 'V' + v); if (!d || !d.isi.ai) throw CC.galat('TIDAK_ADA', 'Berkas template tidak ditemukan.');
+  return { id: t.id, nama: t.nama, kategori: t.kategori, jenis_acara_id: t.jenis_acara_id, isi: d.isi };
+} };
+CC.simpanTemplatBaru = function (ctx, p, desain) {
+  var U = CC.util, admin = ctx.me.peran === 'ADMIN', platform = admin && !!p.platform, nama = U.teks(p.nama, 60); if (!nama) throw CC.galat('VALIDASI', 'Nama template wajib diisi.', { nama: 'Wajib diisi' });
+  var id = U.uid(p.rid) ? p.rid : CC.env.uuid(), ada = CC.env.db.get('TEMPLATE', id); if (ada) { if (ada.pemilik_id !== (platform ? '' : ctx.me.id)) throw CC.galat('TIDAK_ADA', 'Template tidak ditemukan.'); return { id: id }; }
+  if (!platform && CC.env.db.all('TEMPLATE').filter(function (t) { return t.pemilik_id === ctx.me.id && t.status !== 'HAPUS'; }).length >= 30) throw CC.galat('KUOTA', 'Maksimal 30 template pribadi.');
+  var jid = p.jenis_acara_id || CC.jenisUtama(ctx.me) || 'pernikahan'; if (!CC.env.db.get('JENIS_ACARA', jid)) jid = 'pernikahan'; if (!admin) CC.cekJenis(ctx.me, jid);
+  desain.acara = {}; delete desain.pratinjau; delete desain.disimpan; delete desain.izin;
+  CC.env.desain.tulis('TEMPLATE', id, 'TERBIT', 1, '', desain);
+  CC.env.db.insert('TEMPLATE', { id: id, nama: nama, jenis_acara_id: jid, pemilik_id: platform ? '' : ctx.me.id, kategori: U.teks(p.kategori, 30) || 'Lainnya', warna: CC.warnaDari(desain), status: 'TERBIT', versi: 1, diperbarui_pada: CC.env.sekarang(), gambar: /^drv:[\w-]{5,80}:(jpg|png|webp):0$/.test(p.gambar || '') ? p.gambar : '', depan: '' });
+  CC.catat(ctx, 'Buat template', nama, platform ? 'untuk semua' : 'pribadi'); return { id: id };
+};
+CC.A['template.baru'] = { tulis: true, fn: function (ctx, p) {
+  CC.wajibEditor(ctx, 'buat'); var d = CC.bersihDesain(p.desain);
+  CC.cekAsetDesain(ctx, ctx.me.id, d, null, CC.asetTemplatAI(ctx, ctx.me, p.dari_ai)); return CC.simpanTemplatBaru(ctx, p, d);
+} };
+/* salinan dibuat di server dari desain yang tersimpan; template asal tidak disentuh */
+CC.A['template.duplikat'] = { tulis: true, fn: function (ctx, p) {
+  CC.wajibEditor(ctx, 'buat'); var jid = p.jenis_acara_id || CC.jenisUtama(ctx.me) || 'pernikahan', bw = CC.kodeBawaan(p.id), t = CC.env.db.get('TEMPLATE', p.id), d;
+  if (bw && !(t && Number(t.versi) > 0)) { if (t && t.status !== 'TERBIT' && ctx.me.peran !== 'ADMIN') throw CC.galat('TIDAK_ADA', 'Template tidak ditemukan.'); var j = CC.env.db.get('JENIS_ACARA', jid); if (!j) throw CC.galat('TIDAK_ADA', 'Jenis acara tidak ditemukan.'); d = CC.dasarBawaan(bw, CC.jenisKeluar(j)); }
+  else { t = CC.templatBoleh(ctx, p.id); if (CC.aiTemplat(t)) throw CC.galat('VALIDASI', 'Template AI disalin lewat tombol Jadikan bisa diedit.'); var x = CC.env.desain.baca('TEMPLATE', p.id, 'TERBIT'); if (!x || !x.isi.bagian) throw CC.galat('TIDAK_ADA', 'Template tidak ditemukan.'); d = x.isi; jid = t.jenis_acara_id; }
+  return CC.simpanTemplatBaru(ctx, Object.assign({}, p, { jenis_acara_id: jid }), CC.bersihDesain(d));
+} };
+/* Editor Penuh untuk desain alur sederhana: yang disunting adalah desain dasar milik undangan itu sendiri, bukan template induknya. */
+/* sebelum disunting pertama kali, isian yang selama ini diisi otomatis dari Data Acara dibuat terikat ke data */
+CC.siapEdit = function (dasar, jenis) {
+  var d = CC.salin(dasar); d.bagian.forEach(function (b) { var i = b.isi = b.isi || {}, isi = function (k, v) { if (i[k] !== undefined && !/\{\{/.test(i[k] || '')) i[k] = v; };
+    if (/^(sampul|utama)$/.test(b.tipe)) { isi('judul', jenis.format_judul); if (b.tipe === 'sampul') isi('tanggal', '{{tanggal|angka}}'); else isi('sub', '{{tanggal}}'); if (i.foto) i.foto = 'acara:foto_utama'; }
+    else if (b.tipe === 'tokoh') (i.item || []).forEach(function (x) { if (x.foto && !/^acara:/.test(x.foto)) x.foto = ''; });
+    else if (b.tipe === 'penutup') { isi('nama', jenis.format_judul); if (i.foto) i.foto = 'acara:foto_utama'; } });
+  return d;
+};
+CC.A['penempatan.desain'] = { fn: function (ctx, p) {
+  CC.wajibEditor(ctx); var h = CC.penempatanMilik(ctx, p.id), f = CC.bacaDraf(h.x), a = CC.bacaAcara(h.u);
+  return { penempatan: CC.penempatanKeluar(h.x, h.u), undangan: CC.undanganKeluar(h.u), jenis: CC.jenisDari(h.u), data: a.isi, dasar: f.dasar.kustom || f.dasar.ai ? f.dasar : CC.siapEdit(f.dasar, CC.jenisDari(h.u)), versi: f.versi, t: f.isi.t };
+} };
+CC.A['penempatan.simpanDesain'] = { tulis: true, fn: function (ctx, p) {
+  CC.wajibEditor(ctx); var h = CC.penempatanMilik(ctx, p.id), f = CC.bacaDraf(h.x); CC.cekJenis(ctx.me, h.u.jenis_acara_id);
+  if (p.rid && f.rid === p.rid) return { versi: f.versi }; if (Number(p.versi) !== f.versi && !p.paksa && !(p.rid_lalu && f.rid === p.rid_lalu)) throw CC.galat('KONFLIK', 'Desain ini sudah diubah di tab atau perangkat lain.');
+  var d = CC.bersihDesain(p.desain); d.acara = {}; delete d.pratinjau; delete d.disimpan; d.izin = f.dasar.izin || {}; d.kustom = 1;
+  CC.cekAsetDesain(ctx, h.u.pemilik_id, d, f.dasar, CC.asetTemplatAI(ctx, CC.pemilikDari(h.u), h.x.template_id));
+  var draf = CC.salin(f.isi); if (!f.dasar.kustom) { CC.riwayatTulis({ id: h.x.id }, { versi: f.versi, isi: { bagian: [], draf: f.isi, dasar: f.dasar } }, 'sendiri', 'Sebelum Editor Penuh'); }
+  if (f.dasar.ai) draf.ubah = {};                       // hak edit lama merujuk elemen Template AI; desain baru diedit langsung
+  CC.env.desain.tulis('PENEMPATAN', h.x.id, 'DASAR', f.versi + 1, '', d); CC.env.desain.tulis('PENEMPATAN', h.x.id, 'DRAF', f.versi + 1, CC.util.teks(p.rid, 48), draf);
+  CC.env.db.update('PENEMPATAN', h.x.id, { ai: '', beda: '1' }); return { versi: f.versi + 1 };
+} };

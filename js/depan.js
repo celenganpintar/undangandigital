@@ -3,7 +3,7 @@ var Depan = {
   HAL: { beranda: 'Beranda', fitur: 'Fitur', contoh: 'Template', tentang: 'Tentang Kami', kontak: 'Kontak', masuk: 'Masuk' },
   IKON: { orang: 'Orang', link: 'Link', palet: 'Palet warna', pesan: 'Pesan', bunga: 'Kilau', scan: 'Pindai QR', kunci: 'Gembok', musik: 'Musik', gambar: 'Gambar', video: 'Video', hati: 'Hati', kalender: 'Kalender', peta: 'Lokasi', grafik: 'Grafik', hadiah: 'Hadiah', wa: 'WhatsApp', hp: 'HP', amplop: 'Amplop', jam: 'Jam', centang: 'Centang' },
   BAWAAN: {
-    umum: { logo: '', latar: '#E9EEF9', tinta: '#17233D', aksen: '#3F6FCB', dua: '#E06C8A', font: '', gambar: '', fitur: 1, contoh: 1, tentang: 1, kontak: 1 },
+    umum: { logo: '', latar: '#F8F4FD', tinta: '#2D183C', aksen: '#721BD0', dua: '#FF4068', font: '', gambar: '', fitur: 1, contoh: 1, tentang: 1, kontak: 1 },
     beranda: { judul: 'Satu undangan, nama berbeda untuk setiap tamu', sub: 'Rancang undangan digital sendiri, kirim link pribadi lewat WhatsApp, lalu pantau siapa yang akan hadir.', tombol: 'Masuk', tombol2: 'Lihat template', gambar: '' },
     fitur: { judul: 'Dari desain sampai hari acara', sub: 'Semua yang diperlukan ada di satu tempat.', item: [{ ikon: 'orang', judul: 'Link pribadi', ket: 'Setiap tamu mendapat link sendiri dengan namanya di sampul.' }, { ikon: 'palet', judul: 'Desain bebas', ket: 'Geser teks, foto, dan hiasan langsung di layar. Tanpa kode.' }, { ikon: 'bunga', judul: 'Animasi dan 3D', ket: 'Undangan bergerak lembut saat dibuka dan digulir.' }, { ikon: 'pesan', judul: 'RSVP dan ucapan', ket: 'Jawaban hadir dan doa tamu terkumpul otomatis.' }, { ikon: 'kunci', judul: 'Undangan privat', ket: 'Link bisa dikunci ke HP penerimanya saja.' }, { ikon: 'scan', judul: 'Check-in QR', ket: 'Catat tamu yang datang dengan memindai kode.' }] },
     contoh: { judul: 'Pilih gaya, lalu ubah sesuka Anda', sub: 'Ketuk salah satu untuk melihatnya seperti tamu.', bawaan: 1, ukuran: '390x844', lebar: 390, tinggi: 844, item: [] },
@@ -14,16 +14,16 @@ var Depan = {
   TAMU: ['Bapak Ahmad & Keluarga', 'Ibu Rina', 'Sahabat Kuliah', 'Dr. Yusuf & Istri'],
   k: null, hal: '',
   /* pengaturan admin digabung dengan bawaan, jadi isian yang belum pernah diubah tetap terisi */
-  gabung: function (x) { var B = this.BAWAAN, o = {}; x = x && typeof x === 'object' ? x : {}; Object.keys(B).forEach(function (k) { o[k] = Object.assign({}, B[k], x[k]); }); return Templat.salin(o); },
+  gabung: function (x) { var B = this.BAWAAN, o = {}; x = x && typeof x === 'object' ? x : {}; Object.keys(B).forEach(function (k) { o[k] = Object.assign({}, B[k], x[k]); }); var u = o.umum, lama = { latar: '#E9EEF9', tinta: '#17233D', aksen: '#3F6FCB', dua: '#E06C8A' }; Object.keys(lama).forEach(function (w) { if (String(u[w]).toUpperCase() === lama[w]) u[w] = B.umum[w]; }); return Templat.salin(o); },
   adaKontak: function (d, k) { var c = d.kontak; return !!(c.wa || (k || {}).kontak_admin || c.email || c.ig || c.alamat); },
   menu: function (d, k) { return ['beranda', 'fitur', 'contoh', 'tentang', 'kontak'].filter(function (h) { return h === 'beranda' || (d.umum[h] && (h !== 'kontak' || Depan.adaKontak(d, k))); }); },
   img: function (ref, k, alt) { return '<img class="' + k + '" alt="' + esc(alt || '') + '" data-dref="' + esc(ref) + '">'; },
   gaya: function (e, u) {
-    var c = function (n) { return warnaAman(u[n], Depan.BAWAAN.umum[n]); }, a = c('aksen'), s = e.style, f = u.font; [['--dl', c('latar')], ['--dt', c('tinta')], ['--da', a], ['--dd', c('dua')], ['--dat', rasio(a, '#ffffff') >= 3.4 ? '#FFFFFF' : '#17191F'], ['--dj', f ? Font.css(f) : 'var(--f)']].forEach(function (x) { s.setProperty(x[0], x[1]); }); if (f) Font.pakai([f]);
+    var c = function (n) { return warnaAman(u[n], Depan.BAWAAN.umum[n]); }, a = c('aksen'), s = e.style, f = u.font; [['--dl', c('latar')], ['--dt', c('tinta')], ['--da', a], ['--dd', c('dua')], ['--dat', rasio(a, '#ffffff') >= 3.4 ? '#FFFFFF' : '#17191F'], ['--dj', f ? Font.css(f) : 'var(--serif, var(--f))']].forEach(function (x) { s.setProperty(x[0], x[1]); }); if (f) Font.pakai([f]);
   },
   kerangka: function (d, k) {
-    var n = esc(k.nama_aplikasi || 'Undangan Digital'), u = d.umum;
-    return (Media.urai(u.gambar) ? '<div class="dp-lt">' + this.img(u.gambar, '') + '</div>' : '') + '<header class="dp-a"><a class="dp-logo" href="#/beranda">' + (Media.urai(u.logo) ? this.img(u.logo, '', '') : '<img src="ikon/ikon.svg" alt="">') + '<b id="nm">' + n + '</b></a><nav class="dp-nav" id="dpn" aria-label="Menu">' + this.menu(d, k).map(function (h) { return '<a href="#/' + h + '" data-dh="' + h + '">' + Depan.HAL[h] + '</a>'; }).join('') + '</nav><a class="dp-tb u" href="#/masuk" data-dh="masuk">Masuk</a><button type="button" class="dp-hm" aria-label="Buka menu" aria-expanded="false" aria-controls="dpn">' + ik('lain') + '</button></header><main class="dp-i" tabindex="-1"></main>';
+    var nm = namaApp(k.nama_aplikasi), n = esc(nm), u = d.umum, merek = nm === 'UnDigi' && !Media.urai(u.logo);
+    return (Media.urai(u.gambar) ? '<div class="dp-lt">' + this.img(u.gambar, '') + '</div>' : '') + '<header class="dp-a"><a class="dp-logo' + (merek ? ' merek' : '') + '" href="#/beranda">' + (Media.urai(u.logo) ? this.img(u.logo, '', '') : '<img src="ikon/' + (merek ? 'undigi-logo.webp' : 'undigi.png') + '" alt="">') + '<b id="nm">' + n + '</b></a><nav class="dp-nav" id="dpn" aria-label="Menu">' + this.menu(d, k).map(function (h) { return '<a href="#/' + h + '" data-dh="' + h + '">' + Depan.HAL[h] + '</a>'; }).join('') + '</nav><a class="dp-tb u" href="#/masuk" data-dh="masuk">Masuk</a><button type="button" class="dp-hm" aria-label="Buka menu" aria-expanded="false" aria-controls="dpn">' + ik('lain') + '</button></header><main class="dp-i" tabindex="-1"></main>';
   },
   /* isi tiap halaman. contoh = true untuk pratinjau di dashboard */
   isi: function (h, d, k, contoh, darurat) {
@@ -63,8 +63,8 @@ var Depan = {
   aktif: function () { return !Sesi.token || !Sesi.boot; },
   susun: function (h, darurat, baru) {
     var k = this.k || { nama_aplikasi: 'Undangan Digital' }, d = this.gabung(k.beranda), r = $('#app > .dp'); if (h !== 'masuk' && this.menu(d, k).indexOf(h) < 0) h = 'beranda'; this.hal = h;
-    document.title = (h === 'beranda' ? '' : this.HAL[h] + ' · ') + (k.nama_aplikasi || 'Undangan Digital'); var ketik = $('#fd') && baru && darurat && h === 'masuk';
-    if (ketik) { this.gaya(r, d.umum); $('#nm').textContent = k.nama_aplikasi; return; }          // jangan menghapus sandi yang sedang diketik
+    document.title = (h === 'beranda' ? '' : this.HAL[h] + ' · ') + namaApp(k.nama_aplikasi); var ketik = $('#fd') && baru && darurat && h === 'masuk';
+    if (ketik) { this.gaya(r, d.umum); $('#nm').textContent = namaApp(k.nama_aplikasi); return; }          // jangan menghapus sandi yang sedang diketik
     if (r && !baru) this.pindah(r, h, d, k, false, darurat); else { $('#app').innerHTML = '<div class="dp"></div>'; r = $('#app > .dp'); this.gambar(r, h, d, k, false, darurat); }
     scrollTo(0, 0); if (h === 'masuk') pasangMasuk(darurat, k);
   }
@@ -120,7 +120,7 @@ Halaman.depan = {
     return s.is('judul', 'Judul', { maks: 80 }) + s.is('sub', 'Penjelasan', { area: 2, maks: 200 });
   },
   pasang: function (el) {
-    var s = this, f = $('#dpf', el), g = function (e) { var t = e.target, n = t.dataset.dp; if (t.dataset.dpt) return aturDepan(t); if (!n) return; var o = t.dataset.i !== undefined ? s.v[s.t].item[+t.dataset.i] : s.v[s.t]; o[n] = t.type === 'checkbox' ? (t.checked ? 1 : 0) : t.value; s.ubah = true; if (n === 'ukuran') return Router.segarkan(true); s.pra(); }; f.addEventListener('input', g); f.addEventListener('submit', function (e) { e.preventDefault(); Aksi.dpSimpan(); }); s.pra(); if (s.ro) s.ro.disconnect(); s.ro = new ResizeObserver(function () { s.ukur(); }); s.ro.observe($('.dpa-w', el));
+    var s = this, f = $('#dpf', el), g = function (e) { var t = e.target, n = t.dataset.dp; if (t.dataset.dpt) return aturDepan(t); if (!n) return; var o = t.dataset.i !== undefined ? s.v[s.t].item[+t.dataset.i] : s.v[s.t]; o[n] = t.type === 'checkbox' ? (t.checked ? 1 : 0) : t.value; s.ubah = true; if (n === 'ukuran') return Router.segarkan(true); s.pra(); }; f.addEventListener('input', g); f.addEventListener('submit', function (e) { e.preventDefault(); Aksi.dpSimpan(); }); s.pra(); if (s.ro) s.ro.disconnect(); s.ro = new ResizeObserver(function () { s.ukur(); }); s.ro.observe($('.dpa-p', el));
   },
   lepas: function () { if (this.ro) this.ro.disconnect(); },
   pra: function () { var r = $('.dpa-w .dp'); if (!r) return; var d = Templat.salin(this.v); if (this.t === 'umum' ? false : this.t !== 'masuk' && this.t !== 'beranda') d.umum[this.t] = 1; if (d.kontak.wa) d.kontak.wa = U.wa(d.kontak.wa) || d.kontak.wa; d.kontak.ig = d.kontak.ig.replace(/^@/, ''); Depan.gambar(r, this.hal(), d, { nama_aplikasi: Sesi.boot.nama_aplikasi, kontak_admin: this.p.kontak_admin || (this.t === 'kontak' ? '' : '62') }, true); this.ukur(); },

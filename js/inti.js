@@ -1,5 +1,8 @@
 /* inti.js — mesin dashboard: data tampil seketika dari cache lalu disegarkan di latar, router, modal, dan alat bantu. */
-var U = CC.util, VERSI = '2.14.0';
+/* nama bawaan lama ditampilkan sebagai UnDigi; nama yang diisi admin tetap dipakai */
+function namaApp(n) { return !n || n === 'Undangan Digital' ? 'UnDigi' : n; }
+function merekHtml(n) { n = namaApp(n); return n === 'UnDigi' ? '<div class="logo merek"><img src="ikon/undigi-logo.webp" width="110" height="40" alt="UnDigi"></div>' : '<div class="logo"><img src="ikon/undigi.png" alt=""><span>' + esc(n) + '</span></div>'; }
+var U = CC.util, VERSI = '2.16.0';
 function esc(v) { return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -17,9 +20,12 @@ var Sesi = {
   token: '', boot: null,
   muat: function () { try { this.token = localStorage.getItem('ud_token') || ''; this.boot = JSON.parse(sessionStorage.getItem('ud_boot') || 'null'); } catch (e) { } },
   simpan: function (t) { this.token = t; try { localStorage.setItem('ud_token', t); } catch (e) { } },
-  setBoot: function (b) { this.boot = b; try { sessionStorage.setItem('ud_boot', JSON.stringify(b)); } catch (e) { } },
+  setBoot: function (b) { this.boot = b; if (b && b.me && b.me.gerak && typeof Gerakan !== 'undefined' && !Gerakan.ambil()) Gerakan.pasang(b.me.gerak); try { sessionStorage.setItem('ud_boot', JSON.stringify(b)); } catch (e) { } },
   hapus: function () { this.token = ''; this.boot = null; Data.kosongkan(); try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('ud_form_') === 0) localStorage.removeItem(k); }); localStorage.removeItem('ud_token'); sessionStorage.removeItem('ud_boot'); localStorage.removeItem('ud_pilih'); } catch (e) { } },
-  admin: function () { return !!this.boot && this.boot.me.peran === 'ADMIN'; }
+  admin: function () { return !!this.boot && this.boot.me.peran === 'ADMIN'; },
+  /* '' = Editor Terbatas, 'penuh', 'buat'. Server memeriksa ulang di setiap aksi. */
+  editor: function () { var m = this.boot && this.boot.me; return !m ? '' : m.peran === 'ADMIN' ? 'buat' : m.editor || ''; },
+  bolehBuat: function () { var m = this.boot && this.boot.me; return !!m && (m.alur !== 'sederhana' || this.editor() === 'buat'); }
 };
 /* ---------- panggilan server */
 var Muat = { n: 0, ubah: function (d) { this.n = Math.max(0, this.n + d); var g = $('.garis-muat'); if (g) g.classList.toggle('on', this.n > 0); } };
@@ -91,7 +97,7 @@ var Halaman = {}, Aksi = {}, Router = {
     if (r.id === 'masuk' || r.id === 'darurat') { location.replace('#/ringkasan'); return; }
     var ar = arahkan(r); if (ar) { location.replace(ar); return; }
     H = Halaman[r.id]; if (!H || (H.admin && !Sesi.admin())) { location.replace('#/ringkasan'); return; }
-    this.id = r.id; this.arg = r.arg; this.q = r.q; this.h = H; document.title = H.judul + ' · ' + (Sesi.boot.nama_aplikasi || 'Undangan Digital');
+    this.id = r.id; this.arg = r.arg; this.q = r.q; this.h = H; document.title = H.judul + ' · ' + (namaApp(Sesi.boot.nama_aplikasi));
     if (H.penuh) { $('#app').innerHTML = '<div class="garis-muat"></div><div id="penuh"></div>'; return H.gambar($('#penuh'), r.arg, r.q, function () { return seq !== self.seq; }); }
     if (!$('#isi')) gambarRangka(); tandaiNav(r.id); var isi = $('#isi'), d = H.muat ? H.muat(r.q) : [], siap = d.map(function (x) { return Data.ada(x[0], x[1]); });
     window.scrollTo(0, 0);
@@ -106,7 +112,7 @@ var Halaman = {}, Aksi = {}, Router = {
 /* v2.13.0: pelanggan alur baru diarahkan ke formulir, halaman undangan, atau katalognya sendiri */
 function arahkan(r) {
   var u = r.id === 'editor' && r.arg ? (Data.ada('undangan.list', {}) || []).concat(Data.ada('undangan.semua', {}) || []).filter(function (x) { return x.id === r.arg; })[0] : null; if (u && u.alur === 'baru') return '#/acara/' + u.id;
-  if (r.id === 'template' && alurSederhana()) { var b = (Data.ada('undangan.list', {}) || []).filter(function (x) { return x.alur === 'baru'; }), p = b.filter(function (x) { return x.id === Pilih.get(); })[0] || b[0]; return p ? '#/katalog/' + p.id + '?t=' + (p.mode === 'TERPISAH' ? 'AKAD' : 'GABUNGAN') : '#/mulai'; }
+  if (r.id === 'template' && alurSederhana() && Sesi.editor() !== 'buat') { var b = (Data.ada('undangan.list', {}) || []).filter(function (x) { return x.alur === 'baru'; }), p = b.filter(function (x) { return x.id === Pilih.get(); })[0] || b[0]; return p ? '#/katalog/' + p.id + '?t=' + (p.mode === 'TERPISAH' ? 'AKAD' : 'GABUNGAN') : '#/mulai'; }
   return arahkanAwal(r);
 }
 function isiMedia(r) { $$('img[data-ref]', r).forEach(function (i) { var x = i.dataset.ref; i.removeAttribute('data-ref'); Media.gambar(i, x, 480); }); $$('[data-font]', r).forEach(function (e) { var f = e.dataset.font; Font.pakai([f]); e.style.fontFamily = Font.css(f); }); }
