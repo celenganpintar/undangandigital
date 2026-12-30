@@ -360,7 +360,7 @@ var Undangan = (function () {
       if (warna(g.aksen)) { st.setProperty('--aksen', g.aksen); st.setProperty('--tb', g.aksen); st.setProperty('--tbt', terang(g.aksen) > 150 ? '#1E1E1E' : '#FFFFFF'); }
       if (g.fontJudul) { st.setProperty('--fj', Font.css(g.fontJudul)); } if (g.fontIsi) { st.setProperty('--fi', Font.css(g.fontIsi)); Font.pakai([g.fontJudul, g.fontIsi]); } else if (g.fontJudul) Font.pakai([g.fontJudul]);
       if (g.skala) st.setProperty('--sk', angka(g.skala, .6, 1.8, 1)); if (g.skalaIsi) st.setProperty('--si', angka(g.skalaIsi, .85, 1.6, 1)); if (g.jarak) st.setProperty('--js', angka(g.jarak, -.05, .4, 0) + 'em'); if (/^(left|right|center)$/.test(g.rata || '')) st.setProperty('--rt', g.rata); if (g.padat) st.setProperty('--pd', angka(g.padat, .3, 2.5, 1));
-      s.appendChild(l); var J3 = jalur3(b), tj = !kam3(b) ? 1 : J3 ? Math.max(1.4, Math.min(3, Math.max.apply(0, J3.map(function (p) { return 1000 / (1000 - p.D + p.L); })) * 1.15)) : 1.4, hb = el('div', 'hz'), hd = el('div', 'hz dpn'); (b.hiasan || []).forEach(function (h) { (h.depan ? hd : hb).appendChild(hiasan(h, tj)); }); s.appendChild(hb); s.appendChild(el('div', 'isi', isi)); s.appendChild(hd); s.__b = b; tandaiBlok(s, b); lapisan(s, b); var ck = cssKom(b); if (ck) s.appendChild(el('style', '', ck)); if (kam3(b)) { s.classList.add('tiga-d'); susun3(s); if (J3) { s.classList.add('jalur3'); if (!edit && bisa3) { var w0 = {}; w0[J3[0].id] = 1; s.querySelectorAll('.hs').forEach(function (x) { lihat3(x, tampil3(x.__h.di, w0)); }); if (akhir3(b)) lihat3(s.querySelector(':scope > .isi, :scope > .papan-hp > .isi'), 0); else if (b.tipe !== 'sampul') lihat3(s.querySelector(':scope > .isi, :scope > .papan-hp > .isi'), tampil3(b.kam.di, w0)); } } } return s;
+      s.appendChild(l); var J3 = jalur3(b), tj = !kam3(b) ? 1 : J3 ? Math.max(1.4, Math.min(J3.some(function (p) { return p.m; }) ? 6 : 3, Math.max.apply(0, J3.map(function (p) { return 1000 / (1000 - p.D + p.L) * Math.exp(p.m); })) * 1.15)) : 1.4, hb = el('div', 'hz'), hd = el('div', 'hz dpn'); (b.hiasan || []).forEach(function (h) { (h.depan ? hd : hb).appendChild(hiasan(h, tj)); }); s.appendChild(hb); s.appendChild(el('div', 'isi', isi)); s.appendChild(hd); s.__b = b; tandaiBlok(s, b); lapisan(s, b); var ck = cssKom(b); if (ck) s.appendChild(el('style', '', ck)); if (kam3(b)) { s.classList.add('tiga-d'); susun3(s); if (J3) { s.classList.add('jalur3'); if (!edit && bisa3) { var w0 = {}; w0[J3[0].id] = 1; s.querySelectorAll('.hs').forEach(function (x) { lihat3(x, tampil3(x.__h.di, w0)); }); if (akhir3(b)) lihat3(s.querySelector(':scope > .isi, :scope > .papan-hp > .isi'), 0); else if (b.tipe !== 'sampul') lihat3(s.querySelector(':scope > .isi, :scope > .papan-hp > .isi'), tampil3(b.kam.di, w0)); } } } return s;
     }
     S.gayaHiasan = gayaHiasan;
     /* b.lap = urutan bebas belakang → depan (gambar, teks, isi bawaan). Yang di bawah isi bawaan pertama diberi angka negatif agar tetap di belakang kartunya. */
@@ -425,7 +425,7 @@ var Undangan = (function () {
     function dalam(h) { return angka(h.z === '' || h.z === null ? undefined : h.z, -100, 100, h.depan ? 40 : -40); }
     function ukur3(a) {
       var bidang = a.sec.__papan || a.sec; a.w = bidang.clientWidth; a.h = bidang.clientHeight; a.kam = kam3(a.b) && !a.hanya && !(ringan && !a.jl && !a.uji);
-      a.l = Array.from(a.sec.querySelectorAll('.hs')).filter(function (e) { return !e.hidden && (a.kam || Gerak.ada(e.__h)) && lolos(e, a.hanya); }).map(function (e) { return { e: e, c: e.__h, hs: true, x: e.offsetLeft + e.offsetWidth / 2, y: e.offsetTop + e.offsetHeight / 2 }; }).concat(blokGerak(a.sec).filter(function (e) { return lolos(e, a.hanya); }).map(function (e) { return { e: e, c: e.__h, hs: false, x: 0, y: 0 }; })); a.ukur = 0; a.th = null; a.dalam3 = !!a.jl && a.jl.P.some(function (p) { return p.L > 0; });
+      a.l = Array.from(a.sec.querySelectorAll('.hs')).filter(function (e) { return !e.hidden && (a.kam || Gerak.ada(e.__h)) && lolos(e, a.hanya); }).map(function (e) { return { e: e, c: e.__h, hs: true, x: e.offsetLeft + e.offsetWidth / 2, y: e.offsetTop + e.offsetHeight / 2 }; }).concat(blokGerak(a.sec).filter(function (e) { return lolos(e, a.hanya); }).map(function (e) { return { e: e, c: e.__h, hs: false, x: 0, y: 0 }; })); a.ukur = 0; a.th = null; a.dr3 = null; a.l.forEach(function (o) { if (o.hs && o.c.dr) { a.dr3 = a.dr3 || {}; a.dr3[o.c.dr] = 1; } }); a.dalam3 = !!a.jl && a.jl.P.some(function (p) { return p.L > 0; });
     }
     function blokGerak(sec) { return Array.from(sec.querySelectorAll('[data-k]')).filter(function (e) { return Gerak.ada(e.__h) || (e.__h.ulang && e.__h.ulang.p) || ada3(e.__h) && jalur3(sec.__b); }); }
     function ada3(h) { return !!(h && (h.m3 && h.m3.p || h.k3 && h.k3.p || h.g3 && h.g3.p)); }
@@ -465,7 +465,9 @@ var Undangan = (function () {
     /* isi bawaan tinggal di ruang adegan tempatnya muncul */
     function ruangIsi3(b) { var k = b.kam, P = Array.isArray(k.pos) ? k.pos.filter(Boolean) : [], q; if (k.akhir) q = P[P.length - 1]; else if (Array.isArray(k.di) && k.di.length) q = P.filter(function (p) { return k.di.indexOf(p.id) > -1; })[0]; return q ? ruang3(q) : 0; }
     function jalur3(b) { var k = b && b.kam; if (!k || !k.on || !Array.isArray(k.pos)) return null; var P = k.pos.filter(function (p) { return p && typeof p === 'object'; }).slice(0, 20).map(titik3); return P.length ? P : null; }
-    function titik3(p) { return { id: String(p.id || ''), g: p.g === 'kiri' || p.g === 'kanan', x: angka(p.x, -900, 900, 0), y: angka(p.y, -250, 250, 0), L: ruang3(p), D: ruang3(p) + 1000 * (1 - 1 / angka(p.s, .6, 4, 1)), f: angka(p.f, -100, 100, 0), d: angka(p.d, .3, 20, 3), t: angka(p.t, 0, 30, 1.5), s: angka(p.s, .6, 4, 1), a: Array.isArray(p.a) && p.a.length === 3 ? [angka(p.a[0], -900, 900, 0), angka(p.a[1], -250, 250, 0), angka(p.a[2], .6, 4, 1)] : null }; }
+    function titik3(p) { return { id: String(p.id || ''), g: p.g === 'kiri' || p.g === 'kanan', x: angka(p.x, -900, 900, 0), y: angka(p.y, -250, 250, 0), L: ruang3(p), D: ruang3(p) + 1000 * (1 - 1 / angka(p.s, .6, 4, 1)), f: angka(p.f, -100, 100, 0), d: angka(p.d, .3, 20, 3), t: angka(p.t, 0, 30, 1.5), s: angka(p.s, .6, 4, 1) * lensa3(p), m: Math.log(lensa3(p)), hl: p.hl === 0 ? 0 : 1, a: Array.isArray(p.a) && p.a.length === 3 ? [angka(p.a[0], -900, 900, 0), angka(p.a[1], -250, 250, 0), angka(p.a[2], .6, 48, 1)] : null }; }
+    /* Zoom sampai 4x menggerakkan kamera maju menembus tumpukan. Selebihnya (p.o) memperbesar gambar seperti lensa, jadi tidak ada gambar yang terlewati */
+    function lensa3(p) { return angka(p.o, 1, 12, 1); }
     /* k.akhir: tulisan bawaan & tombol buka baru muncul di adegan terakhir. Mengembalikan id adegan itu */
     function akhir3(b) { var P = b.kam && b.kam.akhir ? jalur3(b) : null; return P && P.length > 1 ? P[P.length - 1] : null; }
     function ulang3(b) { return b.kam.ul === 'ulang' && !b.kam.akhir; }
@@ -498,19 +500,21 @@ var Undangan = (function () {
     function jadwal3(P) {
       var T = 0, J = P.map(function (p, i) { var g = { a: T, b: T + (i ? p.d : 0) }; T = g.b + p.t; g.c = T; return g; });
       /* singgah tanpa berhenti dilewati dengan mulus: kecepatan di titik itu dirata-rata, bukan nol */
-      P.forEach(function (p, i) { p.v = { x: 0, y: 0, D: 0 }; if (!i || i === P.length - 1 || p.t > .05) return; ['x', 'y', 'D'].forEach(function (n) { var m1 = (p[n] - P[i - 1][n]) / p.d, m2 = (P[i + 1][n] - p[n]) / P[i + 1].d; if (m1 * m2 > 0) p.v[n] = 2 * m1 * m2 / (m1 + m2); }); });
+      P.forEach(function (p, i) { p.v = { x: 0, y: 0, D: 0, m: 0 }; if (!i || i === P.length - 1 || p.t > .05) return; ['x', 'y', 'D', 'm'].forEach(function (n) { var m1 = (p[n] - P[i - 1][n]) / p.d, m2 = (P[i + 1][n] - p[n]) / P[i + 1].d; if (m1 * m2 > 0) p.v[n] = 2 * m1 * m2 / (m1 + m2); }); });
       return { P: P, J: J, T: T, ulang: T + P[0].d };
     }
     function kamDi(J, dt, ulang, cepat) {
       var P = J.P, n = P.length, w = {}, i, a, z, u; if (ulang && n > 1) dt %= J.ulang; if (n > 1 && dt > J.T && ulang) { a = P[n - 1]; z = P[0]; u = (dt - J.T) / P[0].d; i = 0; if (Math.abs(a.L - z.L) > 1) cepat = true; }
       else { i = n - 1; for (var q = 0; q < n; q++) if (dt < J.J[q].c) { i = q; break; } z = P[i]; a = P[i - 1]; u = i && dt < J.J[i].b ? (dt - J.J[i].a) / z.d : 1; }
-      if (u >= 1 || !a) { w[z.id] = 1; return { x: z.x, y: z.y, D: z.D, L: z.L, F: z.f, w: w, i: i, u: 1, f: 1 }; }
+      if (u >= 1 || !a) { w[z.id] = 1; return { x: z.x, y: z.y, D: z.D, m: z.m, L: z.L, F: z.f, w: w, i: i, u: 1, f: 1 }; }
       w[a.id] = Math.max(0, 1 - u / .4); w[z.id] = Math.max(w[z.id] || 0, (u - .6) / .4, 0); w['>'] = [a.id, z.id]; if ((z.g || a.sl) && i && !cepat) { w[a.id] = Math.max(0, Math.min(1, (.97 - u) / .22)); w[z.id] = Math.min(1, u / .15); }
       /* menembus ke ruang lain: gambar lama membesar melewati kamera, gambar baru sudah terlihat mendekat dari jauh */
       if (!cepat && z.L > a.L + 1) { w[a.id] = Math.max(0, Math.min(1, (.92 - u) / .37)); w[z.id] = Math.min(1, u / .35); } else if (!cepat && z.L < a.L - 1) { w[a.id] = Math.max(0, Math.min(1, (.62 - u) / .4)); w[z.id] = Math.max(0, Math.min(1, (u - .12) / .4)); }
-      if (cepat) { var y = u < .5 ? a : z; w[a.id] = u < .5 ? 1 : 0; w[z.id] = u < .5 ? 0 : 1; return { x: y.x, y: y.y, D: y.D, L: y.L, F: y.f, w: w, i: i, u: u, f: Math.min(1, Math.abs(u - .5) / .3) }; }
+      if (cepat) { var y = u < .5 ? a : z; w[a.id] = u < .5 ? 1 : 0; w[z.id] = u < .5 ? 0 : 1; return { x: y.x, y: y.y, D: y.D, m: y.m, L: y.L, F: y.f, w: w, i: i, u: u, f: Math.min(1, Math.abs(u - .5) / .3) }; }
       var h = function (k) { var u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * a[k] + (u3 - 2 * u2 + u) * z.d * a.v[k] + (3 * u2 - 2 * u3) * z[k] + (u3 - u2) * z.d * z.v[k]; };
-      return { x: h('x'), y: h('y'), D: h('D'), L: a.L + (z.L - a.L) * u, F: a.f + (z.f - a.f) * u, w: w, i: i, u: u, f: 1 };
+      /* mendekat dengan lensa: titik tujuan bergerak lurus ke tengah, tidak melayang keluar layar dulu */
+      if (Math.abs(a.m - z.m) > .05 && Math.abs(a.L - z.L) < 1) { var Dk = h('D'), mk = Math.max(0, h('m')), S1 = function (D, m) { return Math.max(200, 1000 - D + a.L) / Math.exp(m); }, r0 = S1(a.D, a.m), r1 = S1(z.D, z.m), v = Math.abs(r0 - r1) < 1 ? u : Math.max(0, Math.min(1, (r0 - S1(Dk, mk)) / (r0 - r1))); return { x: a.x + (z.x - a.x) * v, y: a.y + (z.y - a.y) * v, D: Dk, m: mk, hl: z.hl, L: a.L, F: a.f + (z.f - a.f) * u, w: w, i: i, u: u, f: 1 }; }
+      return { x: h('x'), y: h('y'), D: h('D'), m: a.m || z.m ? Math.max(0, h('m')) : 0, hl: z.hl, L: a.L + (z.L - a.L) * u, F: a.f + (z.f - a.f) * u, w: w, i: i, u: u, f: 1 };
     }
     /* seberapa terlihat unsur yang hanya tampil di posisi tertentu */
     function tampil3(di, w) { if (!Array.isArray(di) || !di.length) return 1; var g = w['>']; if (g && di.indexOf(g[0]) > -1 && di.indexOf(g[1]) > -1) return 1; return di.reduce(function (m, i) { return Math.max(m, w[i] || 0); }, 0); }
@@ -525,18 +529,35 @@ var Undangan = (function () {
       hw = r.width / z / 2; hh = r.height / z / 2; cx = (r.left - bd.left) / z + hw; cy = (r.top - bd.top) / z + hh;
       a.th.x = (hw * 2 + 16 <= w ? Math.max(hw + 8, Math.min(w - hw - 8, cx)) : Math.max(w * .3, Math.min(w * .7, cx))) - cx; a.th.y = Math.max(hh + 8, Math.min(h - hh - 8, cy)) - cy; return a.th;
     }
+    /* Gerak luwes (v2.20): elemen yang diubah di adegan salinan (h.dr = id elemen asalnya) tidak memudar silang, tetapi bergerak dari letak,
+       ukuran, dan putaran di adegan asal ke keadaan barunya. Hanya untuk pasangan yang masing-masing ada di satu sisi perpindahan. */
+    function luwes3(a, c, w, px, py, Cx, Cy, d3) {
+      var A = c.w['>'][0], Z = c.w['>'][1], R = null, punya = function (o, id) { return Array.isArray(o.c.di) && o.c.di.indexOf(id) > -1; }, L = a.l.filter(function (o) { return o.hs && !o.c.lekat && (o.c.dr || a.dr3 && a.dr3[o.c.id]); }); if (!L.length) return null;
+      var dari = L.filter(function (o) { return punya(o, A) && !punya(o, Z); }), ke = L.filter(function (o) { return punya(o, Z) && !punya(o, A); }), e = c.u * c.u * (3 - 2 * c.u);
+      var rupa = function (o) { var q = d3(dalam(o.c), ruang3(o.c)); return { x: px + (o.x - px) * q.s - Cx * q.g, y: py + (o.y - py) * q.s - Cy * q.g, s: q.s, o: q.o }; };
+      ke.forEach(function (b) {
+        var s = dari.filter(function (o) { return b.c.dr === o.c.id || o.c.dr === b.c.id || b.c.dr && b.c.dr === o.c.dr; })[0]; if (!s) return; dari.splice(dari.indexOf(s), 1); R = R || {};
+        var teks = b.c.aset === 'teks' && s.c.aset === 'teks', sama = s.c.aset === b.c.aset && (!teks || s.c.tk === b.c.tk) && JSON.stringify(s.c.bt || 0) === JSON.stringify(b.c.bt || 0), rs = teks ? angka((s.c.ts || {}).uk, 1.5, 60, 7) / angka((b.c.ts || {}).uk, 1.5, 60, 7) : (s.e.offsetWidth || 1) / (b.e.offsetWidth || 1), p0 = rupa(s), p1 = rupa(b), r0 = angka(s.c.rot, -360, 360, 0), dr = angka(b.c.rot, -360, 360, 0) - r0; if (dr > 180) dr -= 360; if (dr < -180) dr += 360;
+        var x = p0.x + (p1.x - p0.x) * e, y = p0.y + (p1.y - p0.y) * e, sk = Math.exp(Math.log(Math.max(.001, p0.s * rs)) * (1 - e) + Math.log(Math.max(.001, p1.s)) * e), op = p0.o * (1 - e) + p1.o * e, o0 = angka(s.c.op, 0, 100, 100) / 100, o1 = angka(b.c.op, 0, 100, 100) / 100, campur = o0 + (o1 - o0) * e;
+        var pasang = function (k, rasio, f) { return { f: function (o, q, g) { g.pakai = true; g.o = op * f * campur / Math.max(.01, k); g.b = 0; taruhLuwes(o, w, x - o.x, y - o.y, sk / rasio, r0 + dr * e - angka(o.c.rot, -360, 360, 0), g); } }; };
+        R[b.c.id] = pasang(o1, 1, sama ? 1 : Math.min(1, e * 1.6)); R[s.c.id] = pasang(o0, rs, sama ? 0 : Math.min(1, (1 - e) * 1.6));
+      }); return R;
+    }
+    function taruhLuwes(o, w, x, y, s, r, g) { var y0 = o.e.style; y0.translate = (x + g.x * w / 100).toFixed(2) + 'px ' + (y + g.y * w / 100).toFixed(2) + 'px'; y0.scale = (s * g.s).toFixed(4); y0.rotate = (r + g.r).toFixed(2) + 'deg'; y0.opacity = (angka(o.c.op, 0, 100, 100) / 100 * g.o).toFixed(3); y0.filter = ''; }
     function lukis3(a, c, gx, gy, py, gerak) {
       var k = a.b.kam, w = a.w, j = angka(k.kuat, .2, 2, 1), Cx = c.x * w / 100 + gx, Cy = c.y * w / 100 + gy, px = w / 2, blur = k.fokus !== 0 && !a.hemat && !ringan;
-      var LEKAT = { d: 1000, s: 1, g: 0, o: 1 }, d3 = function (z, L) { var d0 = 1000 - Math.min(750, z * 4 * j), d = d0 + (L || 0) - c.D; return { d: d, s: d > 20 ? d0 / d : 1, g: d > 20 ? 1000 / d : 0, o: Math.max(0, Math.min(1, (d - 90) / 130)) }; }, fokus = Math.max(120, d3(c.F || 0, c.L).d) * .8;
+      var M = c.m ? Math.exp(c.m) : 1, LEKAT = { d: 1000, s: 1, g: 0, o: 1 }, d3 = function (z, L) { var d0 = 1000 - Math.min(750, z * 4 * j), d = d0 + (L || 0) - c.D; return { d: d, s: d > 20 ? d0 / d * M : 1, g: d > 20 ? 1000 / d * M : 0, o: Math.max(0, Math.min(1, (d - 90) / 130)) }; }, fokus = Math.max(120, d3(c.F || 0, c.L).d) * .8;
+      var luwes = c.u < 1 && !a.cepat && c.hl !== 0 && c.w['>'] ? luwes3(a, c, w, px, py, Cx, Cy, d3) : null;
       a.l.forEach(function (o) {
         var g = gerak ? gerak(o) : { x: 0, y: 0, s: 1, r: 0, o: 1, b: 0 }; if (!o.hs) { if (g.c3 !== undefined || o.e.__c3) rinci3(o.e, g); return taruh(o, w, 0, 0, 1, g); } var q = o.c.lekat ? LEKAT : d3(dalam(o.c), ruang3(o.c)), f = q.o * tampil3(o.c.di, c.w) * c.f; if (a.pilih === o.c.id) f = Math.max(f, .4);
+        var hl = luwes && luwes[o.c.id]; if (hl) { hl.f(o, q, g); f = Math.min(1, g.o); lihat3(o.e, f); return; }
         g.pakai = true; g.o *= f; if (blur && q.d < fokus) g.b += Math.round(Math.min(4.5, (1 - q.d / fokus) * 7) * 2) / 2; lihat3(o.e, f); if (f < .012) return; if (g.c3 !== undefined || g.h3 || o.e.__c3 || o.e.__p3) rinci3(o.e, g); taruh(o, w, (o.x - px) * (q.s - 1) - Cx * q.g, (o.y - py) * (q.s - 1) - Cy * q.g, q.s, g);
       });
-      if (a.isi) { var y = a.isi.style, ak = akhir3(a.b), m = (ak ? c.w[ak.id] || 0 : a.b.tipe === 'sampul' ? 1 : tampil3(k.di, c.w)) * c.f; if (ak) { var gs3 = 1000 / Math.max(200, 1000 - c.D + ak.L) * w / 100; var A0 = ak.a, r0 = A0 ? ak.s / A0[2] : 1, cy0 = A0 ? a.isi.offsetTop + a.isi.offsetHeight / 2 : 0, tx = ak.g ? (ak.x - c.x) * gs3 : 0, ty = ak.g ? (ak.y - c.y) * gs3 : 0;
+      if (a.isi) { var y = a.isi.style, ak = akhir3(a.b), m = (ak ? c.w[ak.id] || 0 : a.b.tipe === 'sampul' ? 1 : tampil3(k.di, c.w)) * c.f; if (ak) { var gs3 = 1000 / Math.max(200, 1000 - c.D + ak.L) * M * w / 100; var A0 = ak.a, r0 = A0 ? ak.s / A0[2] : 1, cy0 = A0 ? a.isi.offsetTop + a.isi.offsetHeight / 2 : 0, tx = ak.g ? (ak.x - c.x) * gs3 : 0, ty = ak.g ? (ak.y - c.y) * gs3 : 0;
           /* a = kamera saat isi tampil pada ukuran aslinya. Tanpa a (desain lama) isi tetap persis seperti sebelumnya */
           if (A0) { var x0 = (A0[0] - ak.x) * ak.s * w / 100, y0 = (cy0 - py) * (r0 - 1) + (A0[1] - ak.y) * ak.s * w / 100, th = tahanTombol3(a, r0, x0, y0); tx += x0 + th.x; ty += y0 + th.y; }
           y.scale = A0 ? r0.toFixed(4) : ''; y.translate = ak.g || A0 ? tx.toFixed(2) + 'px ' + ty.toFixed(2) + 'px' : ''; } else if (isiDiam(a.b)) { y.translate = ''; y.scale = ''; } else { var n = d3(0, ruangIsi3(a.b)), cy = a.isi.offsetTop + a.isi.offsetHeight / 2; m *= n.o; y.scale = n.s.toFixed(4); y.translate = (-Cx * n.g).toFixed(2) + 'px ' + ((cy - py) * (n.s - 1) - Cy * n.g).toFixed(2) + 'px'; } y.opacity = m < 1 ? m.toFixed(3) : ''; y.pointerEvents = m < .5 ? 'none' : ''; lihat3(a.isi, m); }
-      if (a.lat) { var Dl = a.dalam3 ? 600 * (1 - Math.exp(-c.D / 2500)) : c.D, sl = Math.max(1.06, 1.08 * 1700 / (1700 - Dl)), bx = w * (sl - 1) / 2, by = a.h * (sl - 1) / 2; a.lat.style.scale = sl.toFixed(4); a.lat.style.translate = Math.max(-bx, Math.min(bx, -Cx * 1000 / (1700 - Dl))).toFixed(2) + 'px ' + Math.max(-by, Math.min(by, -Cy * 1000 / (1700 - Dl))).toFixed(2) + 'px'; }
+      if (a.lat) { var Dl = a.dalam3 ? 600 * (1 - Math.exp(-c.D / 2500)) : c.D, sl = Math.max(1.06, 1.08 * 1700 / (1700 - Dl)) * M, bx = w * (sl - 1) / 2, by = a.h * (sl - 1) / 2; a.lat.style.scale = sl.toFixed(4); a.lat.style.translate = Math.max(-bx, Math.min(bx, -Cx * 1000 / (1700 - Dl) * M)).toFixed(2) + 'px ' + Math.max(-by, Math.min(by, -Cy * 1000 / (1700 - Dl) * M)).toFixed(2) + 'px'; }
     }
     function pusat3(a, atas) { if (a.sec.__papan) return Math.min(a.h,a.sec.__papan.__ref)/2; var vh = window.innerHeight, t = Math.min(a.h, vh) / 2; return Math.max(t, Math.min(a.h - t, vh / 2 - atas)); }
     // Bagian penutup yang pendek tidak dapat digulir hingga puncak layar.
@@ -638,11 +659,11 @@ var Undangan = (function () {
     S.tiga = {
       cari: function (id) { return root.querySelector('.bag[data-id="' + id + '"]'); },
       siap: function (id) { var sec = this.cari(id), a = adegan.filter(function (y) { return y.sec === sec && y.beku; })[0]; if (!a) { kamera(sec, true); a = adegan.filter(function (y) { return y.sec === sec; })[0]; if (!a) return null; a.beku = true; a.sampai = 0; } susun3(sec); return a; },
-      tatap: function (id, p, pilih) { var a = this.siap(id); if (!a) return; ukur3(a); a.pilih = pilih; var c = titik3(p), w = {}; w[c.id] = 1; lukis3(a, { x: c.x, y: c.y, D: c.D, L: c.L, F: c.f, w: w, i: 0, u: 1, f: 1 }, 0, 0, pusat3(a, a.sec.getBoundingClientRect().top)); },
+      tatap: function (id, p, pilih) { var a = this.siap(id); if (!a) return; ukur3(a); a.pilih = pilih; var c = titik3(p), w = {}; w[c.id] = 1; lukis3(a, { x: c.x, y: c.y, D: c.D, m: c.m, L: c.L, F: c.f, w: w, i: 0, u: 1, f: 1 }, 0, 0, pusat3(a, a.sec.getBoundingClientRect().top)); },
       putar: function (id, dari, saat) { var sec = this.cari(id); kamera(sec, true); var a = adegan.filter(function (y) { return y.sec === sec; })[0]; if (!a || !a.jl) return 0; a.t = performance.now() - (dari || 0) * 1000; a.sampai = a.t + (a.jl.T + .4) * 1000; a.saat = saat; return a.jl.T; },
       jadwal: function (b) { var P = jalur3(b); return P ? jadwal3(P) : null; },
       /* letak & ukuran satu gambar di layar untuk posisi kamera p: dipakai saat menggeser gambar di dalam pandangan kamera */
-      skala: function (h, k, p) { if (h.lekat) return { d0: 1000, d: 1000, s: 1, g: 0 }; var d0 = 1000 - Math.min(750, dalam(h) * 4 * angka(k.kuat, .2, 2, 1)), d = d0 + ruang3(h) - titik3(p).D; return { d0: d0, d: d, s: d > 20 ? d0 / d : 0, g: d > 20 ? 1000 / d : 0 }; },
+      skala: function (h, k, p) { if (h.lekat) return { d0: 1000, d: 1000, s: 1, g: 0 }; var d0 = 1000 - Math.min(750, dalam(h) * 4 * angka(k.kuat, .2, 2, 1)), t = titik3(p), d = d0 + ruang3(h) - t.D, M = Math.exp(t.m); return { d0: d0, d: d, s: d > 20 ? d0 / d * M : 0, g: d > 20 ? 1000 / d * M : 0 }; },
       babak: babak3, susun: susun3, isiDi: isiDi3,
       dalam: dalam,
       ditahan: function (id) { var sec = this.cari(id), a = adegan.filter(function (y) { return y.sec === sec; })[0]; return !!(a && a.th && Math.abs(a.th.x) + Math.abs(a.th.y) > .5); },
