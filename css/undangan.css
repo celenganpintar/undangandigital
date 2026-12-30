@@ -254,6 +254,8 @@ html:has(.und.edit.prop-acuan)::-webkit-scrollbar{display:none}
 .und:not(.edit) .menyiapkan-lapis>.hz,.und:not(.edit) .menyiapkan-lapis>.papan-hp>.hz{visibility:hidden}
 .und:not(.edit) .menyiapkan-lapis.b-sampul .isi{visibility:hidden}
 .und:not(.edit) .menyiapkan-lapis .hs-u{animation-play-state:paused}
+/* sampul menunggu halaman pertama siap: tombolnya berdenyut pelan */
+.und.menunggu-isi .b-sampul .buka{animation:tungguIsi 1.1s ease-in-out infinite alternate!important}@keyframes tungguIsi{to{opacity:.55}}
 .und:not(.edit) .luar.jalan3 .hs,.und:not(.edit) .luar.jalan3 .isi{will-change:auto}
 @media (max-height:480px){:is(.kanvas-hp .und.edit.magnet)>.bag:not(.b-sampul):not(.b-utama)>.isi,:is(.kanvas-hp .und.edit.magnet)>.bag:not(.b-sampul):not(.b-utama)>.papan-hp>.isi{min-height:var(--lh);justify-content:center}:is(.kanvas-hp .und.edit.magnet)>.bag:not(.b-sampul):not(.b-utama):has(>.lt-w[class*=tp-])>.isi,:is(.kanvas-hp .und.edit.magnet)>.bag:not(.b-sampul):not(.b-utama):has(>.lt-w[class*=tp-])>.papan-hp>.isi{min-height:calc(var(--lh) + 26px)}:is(.kanvas-hp .und.edit.magnet)>.b-penutup.v-foto>.isi,:is(.kanvas-hp .und.edit.magnet)>.b-penutup.v-foto>.papan-hp>.isi{justify-content:flex-end!important}}
 

@@ -850,6 +850,13 @@ var Undangan = (function () {
       s.forEach(function (x, i) { var t = x.offsetTop; if (y !== null && Math.abs(t - y) > 6) br++; y = t; mainkan(x, cara, cara === 'huruf' ? { opacity: [0, 1], y: [16, 0] } : { opacity: [0, 1], y: [cara === 'baris' ? 30 : 20, 0] }, { duration: d * .8, delay: j + (cara === 'baris' ? br * .16 : i * (cara === 'huruf' ? .035 : .09)), ease: ease }); });
     }
     function wadah(o) { if (S.gul) o.container = S.gul; return o; }
+    /* foto biasa: selesai saat termuat dan terbaca, paling lama 3 detik supaya foto yang gagal tidak menahan halaman */
+    function siapFoto(i) {
+      i.loading = 'eager'; return new Promise(function (ok) {
+        var t = setTimeout(ok, 3000), jadi = function () { if (!i.naturalWidth) return; i.removeEventListener('load', jadi); (i.decode ? i.decode() : Promise.resolve()).then(ok, ok); };
+        S.lepas.push(function () { clearTimeout(t); ok(); }); i.addEventListener('load', jadi); if (i.complete) jadi();
+      });
+    }
     // Gate hanya lapisan gambar yang benar-benar dipakai. Batas waktu menjaga interaksi saat jaringan putus.
     function siapLapisan(sec, lanjut) {
       var daftar = Array.from(sec.querySelectorAll('.hs:not([hidden]) img,.lt>.ft:not(.lt-slide) img,.sl.on img,.amp-k img,.sbk img'))
@@ -858,10 +865,15 @@ var Undangan = (function () {
         var dasar = S.tetap.querySelector('.sl.on img,.lt>.ft:not(.lt-slide) img');
         if (dasar && dasar.__siap) daftar.push(dasar);
       }
-      if (!daftar.length || edit) return lanjut();
+      /* Lapisan 3D harus tampil serempak. Dengan 'async' browser boleh mengecat layar sebelum semua gambar terbaca, lalu menempelkannya
+         satu per satu dari belakang: di HP terlihat sebagai kedipan adegan yang salah. */
+      if (sec.classList.contains('tiga-d')) sec.querySelectorAll('.hs img,.lt img').forEach(function (i) { i.decoding = 'sync'; });
+      /* foto latar sampul dan halaman pertama ikut ditunggu, supaya tidak menyusul belakangan */
+      var latarAwal = edit || !(sec === S.sampul || sec === S.hal1) ? [] : Array.from(sec.querySelectorAll('.lt>.ft:not(.lt-slide) img')).filter(function (i) { return !i.__siap; });
+      if (!daftar.length && !latarAwal.length || edit) return lanjut();
       var sampul = sec === S.sampul, waktu, aktif = true, tIsi, beriTahu;
       sec.__lapisanSiap = new Promise(function (ok) { beriTahu = ok; });
-      var tunggu = daftar.map(function (i) { return i.__siap; });
+      var tunggu = daftar.map(function (i) { return i.__siap; }).concat(latarAwal.map(siapFoto));
       // Pembuka langsung tidak punya jeda transisi untuk menyiapkan adegan berikutnya.
       // Hanya tunggu tugas yang sudah masuk antrean, paralel dengan sampul.
       if (sampul && S.d.tema.buka === 'langsung' && sec.classList.contains('tiga-d')) {
@@ -879,7 +891,7 @@ var Undangan = (function () {
         if (selesaiSesi || !sec.isConnected || (sampul && S.terbuka)) return;
         pasLayar(); lanjut();
       }
-      waktu = setTimeout(buka, sampul ? 3200 : 1800);
+      waktu = setTimeout(buka, sampul ? 3200 : sec.classList.contains('tiga-d') ? 12000 : 1800);
       S.lepas.push(function () { aktif = false; clearTimeout(waktu); clearTimeout(tIsi); beriTahu(); });
       Promise.all(tunggu).then(buka,buka);
     }
@@ -889,6 +901,18 @@ var Undangan = (function () {
        Sekarang keadaan awalnya dipasang sejak sampul mulai dibuka, dan gerak masuknya menunggu sampai sampul benar-benar menyingkir. */
     function tahan(sec, f) { if (S.tahan && sec === S.hal1) S.tahan.push(f); else f(); }
     function siapHal1() { if (S.hal1 || edit) return; S.hal1 = root.querySelector('.bag:not(.b-sampul)'); if (!S.hal1) return; S.tahan = []; hidupkan(S.hal1); }
+    /* Halaman pertama yang 3D disiapkan di balik sampul selagi tamu masih membaca sampulnya. Bila tamu menekan Buka sebelum siap,
+       sampul menahan diri sampai semua lapisannya terpasang (paling lama 7 detik), jadi tidak pernah membuka ke layar kosong. */
+    function hal1Tiga() { var h = root.querySelector('.bag:not(.b-sampul)'); return h && h.classList.contains('tiga-d') ? h : null; }
+    function hangatkanHal1() {
+      if (edit || o.diam || S.terbuka || S.hal1 || !hal1Tiga()) return; var t = setTimeout(function () { if (selesaiSesi || S.terbuka || S.hal1) return; siapHal1(); siapBuka(); }, 400);
+      S.lepas.push(function () { clearTimeout(t); S.hal1 = null; S.tahan = null; });
+    }
+    function siapBuka() {
+      var h = S.hal1; if (!h || !h.classList.contains('tiga-d') || !h.__lapisanSiap || h.__terlukis) return null;
+      h.__janjiLukis = h.__janjiLukis || h.__lapisanSiap.then(function () { return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(function () { h.__terlukis = true; ok(); }, 180); }); }); }); });
+      return new Promise(function (ok) { var t = setTimeout(ok, 7000); h.__janjiLukis.then(function () { clearTimeout(t); ok(); }); S.lepas.push(function () { clearTimeout(t); }); });
+    }
     function lepasHal1() { var L = S.tahan; if (!L) return; S.tahan = null; adegan.forEach(function (a) { if (a.sec === S.hal1) { a.t = null; a.kn = null; } }); L.forEach(function (f) { if (!selesaiSesi) f(); }); }
     function lihatMasuk(sec, e, f, op) { tahan(sec, function () { S.lepas.push(M.inView(e, f, op)); }); }
     function praSembunyi(sec) {
@@ -1252,18 +1276,21 @@ var Undangan = (function () {
             if (e.__an && gerakan.delete(e.__an)) { try { e.__an.stop(); } catch (_) {} }
           });
           lepasMedia(s); if (s.__papan) pantauHP.unobserve(s.__papan); s.remove(); } root.classList.remove('terkunci'); document.documentElement.classList.remove('kunci'); window.scrollTo(0, 0); if (S.gul) { S.gul.scrollTop = 0; S.gul.focus({ preventScroll: true }); } pasLayar(); root.querySelectorAll('.bag').forEach(function (e) { hidupkan(e); }); lepasHal1(); S.pantauLuar(); if (window.ScrollTrigger) window.ScrollTrigger.refresh(); };
-      if (!s) return selesai(); s.style.pointerEvents = 'none'; var cara = S.d.tema.buka; if (cara === 'langsung') return selesai(); siapHal1(); if (!gs || tenang) { lepasHal1(); s.style.transition = 'opacity .35s'; s.style.opacity = 0; var pudar = setTimeout(selesai, 360); S.lepas.push(function () { clearTimeout(pudar); }); return; }
+      if (!s) return selesai(); s.style.pointerEvents = 'none'; var cara = S.d.tema.buka; if (cara !== 'langsung' || hal1Tiga()) siapHal1(); var jeda = siapBuka(), tambah = jeda ? 7200 : 0, sesudah = function (f) { if (!jeda) return f(); root.classList.add('menunggu-isi'); jeda.then(function () { root.classList.remove('menunggu-isi'); if (!selesaiSesi && !usai && s.isConnected) f(); }); };
+      if (cara === 'langsung') return sesudah(selesai); if (!gs || tenang) return sesudah(function () { lepasHal1(); s.style.transition = 'opacity .35s'; s.style.opacity = 0; var pudar = setTimeout(selesai, 360); S.lepas.push(function () { clearTimeout(pudar); }); });
       var siapT = cara === 'peran' ? siapPeran() : null; if (cara === 'peran' && !siapT) cara = 'pudar'; else if (siapT) siapT.eventCallback('onComplete', selesai);
       window.addEventListener('pointerup', S.ulangMusik, { once: true });
-      var lama = angka(S.d.tema.bukaD, .4, 3, 1), tl = siapT || gs.timeline({ onComplete: selesai }), jaga = setTimeout(function () { if (!selesaiSesi && !usai && s.isConnected) { tl.kill(); selesai(); } }, 5200 * Math.max(1, lama)); tl.timeScale(1 / lama); S.lepas.push(function () { clearTimeout(jaga); if (!siapT) tl.kill(); });
-      if (siapT) { clearTimeout(jaga); jaga = setTimeout(function () { if (!selesaiSesi && !usai && s.isConnected) { tl.kill(); selesai(); } }, (tl.duration() * lama + 1.5) * 1000); tl.play(); }
+      var lama = angka(S.d.tema.bukaD, .4, 3, 1), tl = siapT || gs.timeline({ onComplete: selesai }), jaga = setTimeout(function () { if (!selesaiSesi && !usai && s.isConnected) { tl.kill(); selesai(); } }, 5200 * Math.max(1, lama) + tambah); tl.timeScale(1 / lama); if (jeda) tl.pause(); S.lepas.push(function () { clearTimeout(jaga); if (!siapT) tl.kill(); });
+      if (siapT) { clearTimeout(jaga); jaga = setTimeout(function () { if (!selesaiSesi && !usai && s.isConnected) { tl.kill(); selesai(); } }, (tl.duration() * lama + 1.5) * 1000 + tambah); }
+      /* belahan kanan tirai/pintu adalah salinan: gambar yang baru termuat selama menunggu disalin juga */
+      if (siapT || jeda) sesudah(function () { if (k) { var asal = s.querySelectorAll('img'); k.querySelectorAll('img').forEach(function (i, n) { var x = asal[n]; if (!x) return; if (x.src && i.src !== x.src) i.src = x.src; i.className = x.className; i.style.visibility = x.style.visibility; }); } tl.play(); });
       var amp = s.querySelector('.amp'), segel = s.querySelector('.amp-s'), tb = s.querySelector('.buka'); if (tb && !siapT) tl.to(tb, { opacity: 0, duration: .3 });      // hanya memudar: GSAP menggandakan geseran dari editor bila ikut mengubah ukuran
       /* sampul berhenti di keadaan terakhirnya, supaya kedua belahan tirai dan pintu selalu sama */
       adegan.forEach(function (a) { if (a.sec !== s) return; if (a.io) a.io.disconnect(); a.lihat = false; }); s.classList.add('membuka');
       if (siapT) return; var kapan = cara === 'zoom' ? 1 : cara === 'segel' ? 1.3 : cara === 'amplop' && amp ? 2.3 : .35;      // saat sampul mulai menyingkir, dalam hitungan garis waktu
       var tl1 = setTimeout(function () { if (!selesaiSesi && !usai && tl.call) tl.call(lepasHal1, null, kapan); }, 0); S.lepas.push(function () { clearTimeout(tl1); }); if (cara === 'amplop' && amp) { tl.to(segel, { scale: 1.25, duration: .25, ease: 'power2.out' }).to(segel, { scale: 0, rotate: 50, opacity: 0, duration: .4, ease: 'power2.in' }).to(amp.querySelector('.amp-f'), { rotateX: 180, duration: .7, ease: 'power2.inOut' }).set(amp.querySelector('.amp-f'), { zIndex: 0 }).to(amp.querySelector('.amp-k'), { y: '-58%', duration: .8, ease: 'power3.out' }).to(s, { opacity: 0, scale: 1.12, duration: .7, ease: 'power2.in' }, '-=.15'); }
       else if (cara === 'tirai' || cara === 'pintu') {
-        var k = s.cloneNode(true), ak = s.getAnimations ? s.getAnimations({ subtree: true }).filter(function (x) { return x.animationName; }) : []; s.after(k); if (k.getAnimations) k.getAnimations({ subtree: true }).filter(function (x) { return x.animationName; }).forEach(function (x, i) { try { if (ak[i] && ak[i].animationName === x.animationName) x.currentTime = ak[i].currentTime; } catch (e) { } }); var kb = k.querySelector('.buka'); if (kb) tl.to(kb, { opacity: 0, duration: .3 }, 0); k.removeAttribute('data-id'); s.style.clipPath = 'inset(0 50% 0 0)'; k.style.clipPath = 'inset(0 0 0 50%)'; tl.eventCallback('onComplete', function () { k.remove(); selesai(); }); var salinan = setTimeout(function () { k.remove(); }, 5300 * Math.max(1, lama)); S.lepas.push(function () { clearTimeout(salinan); k.remove(); });
+        var k = s.cloneNode(true), ak = s.getAnimations ? s.getAnimations({ subtree: true }).filter(function (x) { return x.animationName; }) : []; s.after(k); if (k.getAnimations) k.getAnimations({ subtree: true }).filter(function (x) { return x.animationName; }).forEach(function (x, i) { try { if (ak[i] && ak[i].animationName === x.animationName) x.currentTime = ak[i].currentTime; } catch (e) { } }); var kb = k.querySelector('.buka'); if (kb) tl.to(kb, { opacity: 0, duration: .3 }, 0); k.removeAttribute('data-id'); s.style.clipPath = 'inset(0 50% 0 0)'; k.style.clipPath = 'inset(0 0 0 50%)'; tl.eventCallback('onComplete', function () { k.remove(); selesai(); }); var salinan = setTimeout(function () { k.remove(); }, 5300 * Math.max(1, lama) + tambah); S.lepas.push(function () { clearTimeout(salinan); k.remove(); });
         if (cara === 'tirai') tl.to(s, { xPercent: -52, duration: 1.3, ease: 'power3.inOut' }).to(k, { xPercent: 52, duration: 1.3, ease: 'power3.inOut' }, '<'); else { gs.set([s, k], { transformPerspective: 1100 }); tl.to(s, { rotateY: -100, transformOrigin: '0% 50%', duration: 1.4, ease: 'power2.inOut' }).to(k, { rotateY: 100, transformOrigin: '100% 50%', duration: 1.4, ease: 'power2.inOut' }, '<').to([s, k], { opacity: 0, duration: .4 }, '-=.4'); }
       } else if (cara === 'segel') { var sg = el('div', 'segel-b'); sg.innerHTML = Ornamen.svg('segel', [W().aksen]) + Ornamen.svg('segel', [W().aksen]); s.appendChild(sg); var q = sg.children; q[0].style.clipPath = 'polygon(0 0,54% 0,46% 34%,56% 62%,48% 100%,0 100%)'; q[1].style.clipPath = 'polygon(54% 0,100% 0,100% 100%,48% 100%,56% 62%,46% 34%)'; tl.fromTo(sg, { scale: 2.2, opacity: 0 }, { scale: 1, opacity: 1, duration: .4, ease: 'power3.in' }).to(sg, { x: 4, duration: .05, repeat: 5, yoyo: true }).to(q[0], { x: -90, y: 50, rotate: -36, opacity: 0, duration: .7, ease: 'power2.in' }).to(q[1], { x: 90, y: 50, rotate: 36, opacity: 0, duration: .7, ease: 'power2.in' }, '<').to(s, { opacity: 0, duration: .5 }, '-=.3'); }
       else if (cara === 'samping') tl.to(s, { xPercent: -105, duration: 1.1, ease: 'power3.inOut' });
@@ -1301,7 +1328,7 @@ var Undangan = (function () {
     S.mulai = function () { if (!edit) pasangMagnet(); gambar(); if (edit) return S; var ada = !!S.sampul; if (!ada || o.langsung) { S.terbuka = true; if (S.sampul) { if (S.sampul.__papan) pantauHP.unobserve(S.sampul.__papan); lepasMedia(S.sampul); S.sampul.remove(); } root.classList.remove('terkunci'); if (!o.diam) { root.querySelectorAll('.bag').forEach(hidupkan); } S.pantauLuar(); } else { document.documentElement.classList.add('kunci'); var awal = S.sampul;
         mainVideo(awal, true);
         siapLapisan(awal, function () {
-          hidupkanBlok(awal, !tenang); hidupkanHiasan(awal, !tenang); kamera(awal); masukSampul(awal); S.pasangBuka();
+          hidupkanBlok(awal, !tenang); hidupkanHiasan(awal, !tenang); kamera(awal); masukSampul(awal); S.pasangBuka(); hangatkanHal1();
         }); } return S; };
     S.paskan = function () { ukur(); pasLayar(); adegan.forEach(function (a) { a.ukur = 41; }); };
     S.gambar = gambar; S.tema = function () { tema(); proporsi(); }; S.akhir = function () {

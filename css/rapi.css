@@ -61,12 +61,22 @@
   .ed .tutup-panel{display:grid;place-items:center;position:absolute;left:0;top:50%;width:18px;height:52px;translate:0 -50%;border:1px solid var(--garis);border-left:0;border-radius:0 12px 12px 0;background:#fff;color:var(--redup);cursor:pointer;font-size:17px;z-index:5;padding:0}
   .ed.smb{grid-template-columns:84px 0 minmax(0,1fr)}
   .ed.smb .ep{display:none}
-  .ed .kw>.smk.tegak,.ed .kw>.adc.tegak{position:absolute;right:auto;bottom:auto;margin:0;translate:none;width:max-content;max-width:none;flex-direction:column;align-items:stretch;gap:2px;border-radius:18px;padding:4px}
+  .ed .kw>.smk.tegak,.ed .kw>.adc.tegak{position:absolute;right:auto;bottom:auto;margin:0!important;translate:none;width:max-content;max-width:none;flex-direction:column;align-items:stretch;gap:2px;border-radius:18px;padding:4px}
     .ed .kw>.adc.tegak>span{display:block;font-size:11px;text-align:center;padding:4px 2px 2px}
   .ed .kw>.adc.tegak>div{flex-direction:column;overflow:visible}
   .ed .kw>.adc.tegak button{width:100%;min-width:52px;border-radius:13px;padding:0 6px}
   .ed .kw>.smk.tegak button{border-radius:13px;width:100%;min-width:52px;padding:0 10px}
+  .ed .kw>.jajar{position:absolute;right:auto;bottom:auto;margin:0!important;translate:none;width:max-content;max-width:calc(100% - 24px)}
   /* tombol Lapisan cukup satu: yang di panel apung kanan */
   .ed .bil [data-a="edLapisan"]{display:none}
 }
 @media (min-width:901px) and (max-width:1100px){.ed.smb{grid-template-columns:76px 0 minmax(0,1fr)}}
+
+/* editor HP: satu baris pemilih di atas bingkai */
+@media (max-width:900px){
+  .ed .kw>.baris-hp{position:absolute;right:auto;bottom:auto;margin:0!important;translate:none;width:max-content;box-sizing:border-box}
+  .ed .kw>.smk.baris-hp,.ed .kw>.adc.baris-hp{padding:3px;border-radius:99px}
+  .ed .kw>.smk.baris-hp button{min-height:36px;padding:0 13px;font-size:13.5px;border-radius:99px}
+  .ed .kw>.adc.baris-hp>div{overflow-x:auto;min-width:0}
+  .ed .kw>.adc.baris-hp button{min-width:36px;height:36px;flex:none}
+}
